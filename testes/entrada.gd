@@ -26,6 +26,8 @@ func _esperar(seg: float) -> void:
 
 
 func _clicar(pos: Vector2) -> void:
+	# pos vem em coordenadas do jogo (360x640); o evento precisa estar nas da janela
+	pos = get_tree().root.get_final_transform() * pos
 	for apertado in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT

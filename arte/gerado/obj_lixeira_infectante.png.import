@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cqwkhcqg0jv67"
-path="res://.godot/imported/obj_cartaz_coracao.png-0e734364aa2b47333295e8c25eab0929.ctex"
+uid="uid://skriv26bhwrl"
+path="res://.godot/imported/obj_lixeira_infectante.png-29a59e2e6990289af8b45b76ed638808.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://arte/gerado/obj_cartaz_coracao.png"
-dest_files=["res://.godot/imported/obj_cartaz_coracao.png-0e734364aa2b47333295e8c25eab0929.ctex"]
+source_file="res://arte/gerado/obj_lixeira_infectante.png"
+dest_files=["res://.godot/imported/obj_lixeira_infectante.png-29a59e2e6990289af8b45b76ed638808.ctex"]
 
 [params]
 

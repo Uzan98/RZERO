@@ -38,7 +38,7 @@ Precisa do Godot 4.8 (`godot` no PATH) e de Python 3 com Pillow para a arte.
 ```bash
 godot --path .                                                   # jogar
 godot --headless --path . --script res://testes/rodar_testes.gd  # testes do motor
-python3 ferramentas/arte/gerar.py --previa                       # redesenhar a arte
+python3 ferramentas/arte/gerar.py --previa                       # refazer a arte (inclui a convertida do Gemini)
 ```
 
 Testes que abrem o jogo (em servidor sem tela, use `xvfb-run -a` na frente):

@@ -442,7 +442,6 @@ OBJETOS = {
     "planta": obj_planta,
     "banco": obj_banco,
     "bebedouro": obj_bebedouro,
-    "cartaz_coracao": obj_cartaz_coracao,
     "relogio": obj_relogio,
     "eletrocardiografo": obj_eletrocardiografo,
     "balao_alerta": obj_balao_alerta,
@@ -487,6 +486,10 @@ def main():
         f().salvar(f"obj_{nome}.png")
         gerados.append(SAIDA / f"obj_{nome}.png")
     print(f"{len(gerados)} imagens em {SAIDA}")
+    # A arte convertida das referências do Gemini substitui a desenhada aqui
+    # (mesmos nomes de arquivo). Ficam deste script: sombra, brilho do sol e balão.
+    import importar_postinho
+    importar_postinho.main()
     if "--previa" in sys.argv:
         destino = Path(sys.argv[sys.argv.index("--previa") + 1]) if len(sys.argv) > sys.argv.index("--previa") + 1 else SAIDA / "_previa.png"
         previa(gerados).save(destino)

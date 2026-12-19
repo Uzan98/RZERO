@@ -25,13 +25,17 @@ const DISTANCIA_ATENDER := 30.0
 ## Área andável (dentro das paredes) e obstáculos no chão.
 const AREA := Rect2(20, 36, 136, 186)
 const OBSTACULOS := [
-	Rect2(18, 34, 16, 14),  # armário
-	Rect2(118, 38, 36, 16),  # maca
-	Rect2(54, 80, 36, 16),  # mesa
-	Rect2(15, 190, 50, 14),  # banco
-	Rect2(139, 138, 18, 12),  # bebedouro
-	Rect2(140, 202, 16, 10),  # planta de baixo
-	Rect2(18, 110, 16, 10),  # planta de cima
+	Rect2(19, 34, 18, 12),  # armário
+	Rect2(121, 40, 34, 16),  # maca
+	Rect2(55, 80, 34, 18),  # mesa
+	Rect2(91, 94, 10, 6),  # lixeira
+	Rect2(20, 192, 32, 14),  # banco
+	Rect2(20, 160, 32, 14),  # outro banco
+	Rect2(122, 206, 12, 8),  # filtro de barro
+	Rect2(142, 98, 16, 10),  # geladeira de vacinas
+	Rect2(144, 142, 12, 8),  # bebedouro
+	Rect2(142, 204, 16, 8),  # planta de baixo
+	Rect2(16, 116, 16, 8),  # planta de cima
 ]
 
 var mapa: TileMapLayer
@@ -85,7 +89,7 @@ func _montar_mapa() -> void:
 
 	for y in ALTURA:
 		for x in LARGURA:
-			var bloco := PISO if (x + y) % 3 else PISO_B
+			var bloco := PISO_B if (x * 7 + y * 3) % 11 == 0 else PISO
 			if x == 0 or x == LARGURA - 1 or y == ALTURA - 1:
 				bloco = MURO
 			elif y == 0:
@@ -116,23 +120,27 @@ func _montar_objetos() -> void:
 	# coisas presas na parede ficam fora da ordenação
 	var parede := Node2D.new()
 	add_child(parede)
-	_sprite("pia", Vector2(58, 30), parede)
-	_sprite("relogio", Vector2(84, 16), parede)
-	_sprite("cartaz_coracao", Vector2(108, 24), parede)
+	_sprite("pia", Vector2(54, 30), parede)
+	_sprite("relogio", Vector2(88, 16), parede)
+	_sprite("quadro_avisos", Vector2(110, 29), parede)
 
 	objetos = Node2D.new()
 	objetos.y_sort_enabled = true
 	add_child(objetos)
-	_sprite("armario", Vector2(26, 46))
-	_sprite("maca", Vector2(136, 54))
-	ecg_carrinho = _sprite("eletrocardiografo", Vector2(108, 52))
+	_sprite("armario", Vector2(28, 44))
+	_sprite("maca", Vector2(138, 56))
+	ecg_carrinho = _sprite("eletrocardiografo", Vector2(110, 56))
 	_sprite("cadeira", Vector2(72, 80))
-	_sprite("mesa", Vector2(72, 96))
-	_sprite("cadeira", Vector2(44, 100)).name = "cadeira_paciente"
-	_sprite("banco", Vector2(40, 204))
-	_sprite("bebedouro", Vector2(148, 150))
-	_sprite("planta", Vector2(148, 212))
-	_sprite("planta", Vector2(26, 120))
+	_sprite("mesa", Vector2(72, 98))
+	_sprite("lixeira", Vector2(96, 100))
+	_sprite("cadeira_azul", Vector2(44, 100)).name = "cadeira_paciente"
+	_sprite("banco", Vector2(36, 206))
+	_sprite("banco", Vector2(36, 174))
+	_sprite("filtro", Vector2(128, 214))
+	_sprite("geladeira", Vector2(150, 108))
+	_sprite("bebedouro", Vector2(150, 150))
+	_sprite("planta", Vector2(150, 212))
+	_sprite("planta", Vector2(24, 124))
 
 
 func _montar_luz() -> void:
@@ -204,7 +212,7 @@ func _montar_personagens() -> void:
 
 	balao = Sprite2D.new()
 	balao.texture = load("res://arte/gerado/obj_balao_alerta.png")
-	balao.position = Vector2(4, -40)
+	balao.position = Vector2(4, -43)
 	balao.visible = false
 	paciente.add_child(balao)
 
@@ -248,8 +256,8 @@ func _novo_paciente() -> void:
 
 func _tremer_balao() -> void:
 	var tw := create_tween().set_loops()
+	tw.tween_property(balao, "position:y", -45.0, 0.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(balao, "position:y", -42.0, 0.4).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(balao, "position:y", -39.0, 0.4).set_trans(Tween.TRANS_SINE)
 
 
 func _process(delta: float) -> void:

@@ -1,11 +1,14 @@
 class_name Personagem
 extends Node2D
-## Personagem 16x32 com caminhada em 4 direções, a partir de uma folha
-## gerada por ferramentas/arte/gerar.py (linhas: baixo, cima, lado; 4 quadros cada).
+## Personagem com caminhada em 4 direções, a partir de uma folha gerada por
+## ferramentas/arte/importar_postinho.py: quadros de 20x34, linhas baixo, cima,
+## esquerda, direita; coluna 0 = parado, colunas 1-4 = passos.
 
 signal chegou
 
-const LINHAS := {"baixo": 0, "cima": 1, "lado": 2}
+const LINHAS := {"baixo": 0, "cima": 1, "esquerda": 2, "direita": 3}
+const QW := 20
+const QH := 34
 const PES := 1  ## a origem do nó fica nos pés
 
 @export var velocidade := 48.0
@@ -39,16 +42,16 @@ func _montar(textura: Texture2D) -> void:
 			frames.add_animation(anim)
 			frames.set_animation_speed(anim, 8.0)
 			frames.set_animation_loop(anim, true)
-			var quadros := [0] if modo == "parado" else [0, 1, 2, 3]
+			var quadros := [0] if modo == "parado" else [1, 2, 3, 4]
 			for q in quadros:
 				var at := AtlasTexture.new()
 				at.atlas = textura
-				at.region = Rect2(q * 16, LINHAS[nome] * 32, 16, 32)
+				at.region = Rect2(q * QW, LINHAS[nome] * QH, QW, QH)
 				frames.add_frame(anim, at)
 	sprite = AnimatedSprite2D.new()
 	sprite.sprite_frames = frames
 	sprite.centered = false
-	sprite.offset = Vector2(-8, -32 + PES)
+	sprite.offset = Vector2(-QW / 2.0, -QH + PES)
 	add_child(sprite)
 	sprite.play("parado_baixo")
 
@@ -70,9 +73,8 @@ func parar() -> void:
 
 
 func olhar(dir: String) -> void:
-	direcao = dir
-	sprite.flip_h = false
-	sprite.play("parado_" + dir)
+	direcao = "direita" if dir == "lado" else dir
+	sprite.play("parado_" + direcao)
 
 
 func andando() -> bool:
@@ -125,11 +127,9 @@ func _process(delta: float) -> void:
 
 func _animar(vetor: Vector2, andou: bool) -> void:
 	if absf(vetor.x) > absf(vetor.y):
-		direcao = "lado"
-		sprite.flip_h = vetor.x < 0
+		direcao = "esquerda" if vetor.x < 0 else "direita"
 	else:
 		direcao = "baixo" if vetor.y > 0 else "cima"
-		sprite.flip_h = false
 	var anim := ("andando_" if andou else "parado_") + direcao
 	if sprite.animation != anim:
 		sprite.play(anim)
