@@ -1,0 +1,132 @@
+RZERO — PROMPTS PARA O GEMINI (rodada 2: peças para usar direto no jogo)
+
+COMO FAZER
+- Cada prompt diz qual imagem anexar. As imagens vão junto nesta mensagem.
+- Uma conversa nova para cada prompt funciona melhor.
+- Baixe pelo botão de download do Gemini, no tamanho original. Não use print de tela.
+- Se vier com texto, letras ou fundo em degradê, responda:
+  "refaça sem nenhum texto e com fundo magenta puro chapado".
+- Os móveis não precisam ser refeitos: eu uso a folha de objetos que você já mandou
+  e espelho os que precisarem virar para o outro lado.
+
+
+==================================================================
+1) SALA VAZIA DO POSTINHO
+Anexar: 01-postinho-a.jpg
+==================================================================
+Edite esta imagem. Mantenha exatamente o mesmo enquadramento, o mesmo ângulo isométrico, o mesmo tamanho e proporção (9:16), as mesmas cores, a mesma luz e o mesmo estilo pixel art.
+
+Remova completamente as duas pessoas e todos os móveis e objetos: mesa com computador, cadeira, maca, armário, pia, espelho, lixeira, cadeiras azuis de espera, bebedouro, vaso de planta e o capacho.
+
+No lugar deles, continue o piso de cerâmica e a parede com azulejos verdes, sem sombras nem marcas de onde os objetos estavam.
+
+Mantenha só a estrutura da sala: paredes, azulejos, janelas com a luz do sol entrando, piso, ventilador de teto, relógio e o cartaz na parede. Não acrescente nada e não escreva nenhum texto. O fundo fora da sala continua escuro e liso.
+
+
+==================================================================
+2) SEU ANTÔNIO ANDANDO (folha de caminhada)
+Anexar: 06-caminhada-b.jpg e 07-pacientes-b.jpg
+==================================================================
+Crie uma folha de sprites do senhor idoso de camisa polo amarela, calça marrom, cabelo branco e bigode (o primeiro personagem da segunda imagem), no mesmo formato, tamanho e estilo pixel art da folha de caminhada da médica (primeira imagem).
+
+Formato: 4 linhas e 5 colunas. Primeira coluna: parado. As outras 4 colunas: ciclo de caminhada.
+- Linha 1: andando de frente.
+- Linha 2: andando de costas.
+- Linha 3: andando virado para a esquerda.
+- Linha 4: andando virado para a direita.
+
+O personagem deve ter a mesma altura da médica, o mesmo espaçamento entre os quadros, todos alinhados pela linha dos pés. Fundo magenta puro (#FF00FF) chapado, sem degradê, sem sombra no chão, sem nenhum texto ou número.
+
+
+==================================================================
+3) SEU ANTÔNIO — POSES DO ATENDIMENTO
+Anexar: 07-pacientes-b.jpg e 01-postinho-a.jpg
+==================================================================
+Crie poses extras do senhor idoso de camisa polo amarela (o primeiro personagem da primeira imagem), no mesmo estilo pixel art e no mesmo ângulo isométrico da sala da segunda imagem, com o mesmo tamanho de personagem da sala.
+
+Desenhe 4 poses, separadas com bastante espaço entre elas:
+1. Sentado, visto na diagonal de frente, como se estivesse numa cadeira de espera. Desenhe só ele, sem a cadeira.
+2. A mesma pose sentada, com a mão no peito e expressão de dor.
+3. Em pé, com a mão no peito e expressão de dor.
+4. Em pé, aliviado e sorrindo.
+
+Fundo magenta puro (#FF00FF) chapado, sem degradê, sem sombra no chão, sem nenhum texto.
+
+
+==================================================================
+4) OUTROS PACIENTES (repita o prompt 2 trocando a descrição)
+Anexar: 06-caminhada-b.jpg e 07-pacientes-b.jpg
+==================================================================
+Use o prompt 2 inteiro, trocando o trecho entre parênteses por um destes:
+- "a senhora idosa de vestido florido e bolsa marrom"
+- "a jovem de moletom bege e fone de ouvido"
+- "a enfermeira de uniforme branco e touca"
+- "o rapaz de boné azul e colete jeans"
+- "a mulher de óculos, camisa clara e crachá"
+- "o senhor de chapéu de palha e camisa xadrez"
+- "o menino de camiseta clara e bermuda"
+Comece pela senhora de vestido florido. Os outros podem ficar para depois.
+
+
+==================================================================
+5) KIT DA TELA PRINCIPAL (barra do topo e caixa de diálogo), SEM TEXTO
+Anexar: 09-hud-b.jpg
+==================================================================
+Usando exatamente o mesmo estilo da interface desta imagem (madeira, papel creme, contornos escuros, pixel art), crie uma folha com as peças da interface separadas, de frente e retas, sem perspectiva, com bastante espaço entre elas. Sem nenhum texto, letra, número ou ícone dentro das peças.
+
+1. A barra de madeira do topo, vazia: só a moldura e os encaixes.
+2. Um encaixe pequeno vazio, como os das moedas e da reputação.
+3. O encaixe maior vazio, como o do dia e da hora.
+4. O botão quadrado de madeira vazio, em duas versões: normal e apertado.
+5. A caixa de diálogo de papel da parte de baixo, vazia, com a moldura do retrato vazia e a plaquinha do nome vazia.
+6. O botão verde grande vazio, em duas versões: normal e apertado.
+7. O mesmo botão grande em dourado, normal e apertado.
+8. O mesmo botão grande em cinza, como desativado.
+
+Fundo magenta puro (#FF00FF) chapado, sem degradê e sem sombra no fundo.
+
+
+==================================================================
+6) KIT DA PRANCHETA DO ATENDIMENTO, SEM TEXTO
+Anexar: 10-atendimento-b.jpg
+==================================================================
+Usando exatamente o mesmo estilo desta tela de atendimento, crie uma folha com as peças separadas, de frente e retas, com bastante espaço entre elas. Sem nenhum texto, letra, número ou ícone dentro das peças.
+
+1. A prancheta de madeira com o prendedor de metal e a folha de papel em branco, sem nada escrito nem desenhado no papel.
+2. As abas de cima, vazias, nas quatro cores (azul, verde-água, laranja e vermelho), cada cor em duas versões: selecionada e não selecionada.
+3. A linha de ação vazia (o retângulo com borda colorida), nas quatro cores: azul, verde-água, laranja e vermelho.
+4. O balão de fala vazio.
+5. A moldura do retrato vazia.
+6. A etiqueta de papel do título "prontuário", vazia.
+7. A plaquinha de madeira do canto de cima, vazia.
+8. O papel rosa quadriculado do eletrocardiograma, vazio, sem traçado.
+
+Fundo magenta puro (#FF00FF) chapado, sem degradê e sem sombra no fundo.
+
+
+==================================================================
+7) KIT DA TELA DE RESULTADO, SEM TEXTO
+Anexar: 11-resultado-a.jpg e 11-resultado-b.jpg
+==================================================================
+Usando exatamente o mesmo estilo destas telas de resultado, crie uma folha com as peças separadas, de frente e retas, com bastante espaço entre elas. Sem nenhum texto, letra ou número.
+
+1. A estrela grande dourada cheia e a mesma estrela vazia (apagada).
+2. A faixa verde-água do título, vazia.
+3. O painel de papel creme principal, com a moldura verde-água, vazio.
+4. Um quadrinho de recompensa vazio, como os de XP e moedas.
+5. A caixa "o que aconteceu" vazia, com a etiqueta de cima vazia.
+6. As três faixas de feedback vazias: verde, vermelha e amarela.
+7. O botão grande laranja vazio, normal e apertado.
+8. Os confetes coloridos soltos.
+
+Fundo magenta puro (#FF00FF) chapado, sem degradê e sem sombra no fundo.
+
+
+==================================================================
+8) ILUSTRAÇÕES DO DESFECHO, SEM TEXTO
+Anexar: 11-resultado-a.jpg
+==================================================================
+No mesmo estilo pixel art da ilustração do meio desta imagem (o paciente indo embora na ambulância), crie 3 ilustrações separadas, cada uma num quadro retangular deitado (proporção 16:9), sem nenhum texto:
+1. O senhor idoso de camisa polo amarela indo embora de ambulância na frente do postinho, acenando, tranquilo.
+2. O mesmo senhor saindo a pé do postinho, sorrindo, com uma receita na mão.
+3. O mesmo senhor numa maca dentro da ambulância, com cara de preocupado, e a ambulância com a sirene ligada.
