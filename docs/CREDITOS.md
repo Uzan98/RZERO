@@ -14,3 +14,7 @@ por `ferramentas/arte/importar_hd.py` para `arte/hd/`.
 
 ## Motor
 Godot Engine 4 — licença MIT (https://godotengine.org/license).
+
+## Sons
+
+Efeitos sonoros da biblioteca SoundWeaver (licença MIT), em `audio/sfx/`.
