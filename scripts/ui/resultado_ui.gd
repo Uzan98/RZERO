@@ -25,11 +25,13 @@ func _ready() -> void:
 	var margem := MarginContainer.new()
 	margem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for lado in ["left", "right", "top", "bottom"]:
-		margem.add_theme_constant_override("margin_" + lado, 14)
+		margem.add_theme_constant_override("margin_" + lado, 8)
 	rol.add_child(margem)
+	var papel := Tema.folha()
+	margem.add_child(papel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
-	margem.add_child(col)
+	papel.add_child(col)
 
 	# placar
 	col.add_child(Estrelas.criar(int(r.estrelas), 36))
@@ -37,29 +39,34 @@ func _ready() -> void:
 	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(nota)
 
-	var ganhos := HBoxContainer.new()
-	ganhos.add_theme_constant_override("separation", 6)
+	var ganhos := GridContainer.new()
+	ganhos.columns = 2
+	ganhos.add_theme_constant_override("h_separation", 6)
+	ganhos.add_theme_constant_override("v_separation", 6)
 	var rep: int = r.reputacao
-	for g in [["+%d" % int(r.xp), "XP"], ["+%d" % int(r.moedas), "moedas"], [("+%d" % rep) if rep > 0 else str(rep), "reputação"], [str(int(r.tempo_total)), "min"]]:
+	for g in [["+%d" % int(r.xp), "XP", "estrela"], ["+%d" % int(r.moedas), "moedas", "moeda"], [("+%d" % rep) if rep > 0 else str(rep), "reputação", "coracao"], [str(int(r.tempo_total)), "minutos", "relogio"]]:
 		var p := PanelContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		p.add_theme_stylebox_override("panel", Tema.caixa(Tema.PAPEL, 10, Tema.LINHA, 1, 6))
-		var v := VBoxContainer.new()
-		v.add_theme_constant_override("separation", 0)
+		p.add_theme_stylebox_override("panel", Tema.cartao())
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		h.add_child(Tema.icone(g[2]))
 		var n := Tema.titulo_pixel(g[0], 18)
-		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		n.autowrap_mode = TextServer.AUTOWRAP_OFF
+		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		h.add_child(n)
 		var l := Tema.rotulo(g[1], 12, Tema.SUAVE)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(n)
-		v.add_child(l)
-		p.add_child(v)
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		h.add_child(l)
+		p.add_child(h)
 		ganhos.add_child(p)
 	col.add_child(ganhos)
 
 	# desfecho
 	var destino: Dictionary = r.destino
 	var cor_borda := Tema.VERDE if destino.resultado == "ideal" else Tema.AMBAR if destino.resultado == "aceitavel" else Tema.VERMELHO
-	var est := Tema.caixa(Tema.PAPEL, 10, Tema.LINHA, 1, 12)
+	var est := Tema.cartao()
 	est.border_width_left = 4
 	est.border_color = cor_borda
 	col.add_child(_bloco("O que aconteceu", [destino.desfecho, destino.porque], est))
@@ -70,9 +77,9 @@ func _ready() -> void:
 	_lista(col, "Você acertou", r.acertos, Tema.VERDE_CLARO)
 	_lista(col, "Sem o equipamento", r.trancadas, Tema.FUNDO)
 
-	col.add_child(_bloco("Para levar", [caso.ensinamento], Tema.caixa(Tema.PAPEL, 10, Tema.VERDE, 1, 12)))
+	col.add_child(_bloco("Para levar", [caso.ensinamento], Tema.cartao(Color("#fffaf0"), Tema.VERDE)))
 	var refs: Array = caso.referencias.map(func(x): return "• " + x.texto)
-	col.add_child(_bloco("Referências", refs, Tema.caixa(Tema.PAPEL, 10, Tema.LINHA, 1, 12), 12))
+	col.add_child(_bloco("Referências", refs, Tema.cartao(), 12))
 	if caso.revisao.status == "rascunho":
 		col.add_child(Tema.rotulo("Caso em rascunho, aguardando revisão médica. Conteúdo educacional; não substitui orientação médica.", 12, Tema.SUAVE))
 

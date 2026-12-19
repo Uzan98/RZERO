@@ -51,6 +51,8 @@ var _rotulo_dia: Label
 var _rotulo_moedas: Label
 var _rotulo_rep: Label
 var _dica: Label
+var _retrato_dica: PanelContainer
+var _desfecho_bom := true
 var _botao: Button
 var _tela: Control
 
@@ -243,6 +245,7 @@ func _novo_paciente() -> void:
 	paciente.livre = func(_p): return true
 	balao.visible = false
 	_dica.text = "Alguém está chegando..."
+	_mostrar_retrato("")
 	_botao.visible = false
 	var caminho: Array[Vector2] = [Vector2(88, 170), Vector2(60, 120), LUGAR_PACIENTE]
 	paciente.seguir(caminho)
@@ -251,6 +254,7 @@ func _novo_paciente() -> void:
 	balao.visible = true
 	fase = "esperando"
 	_dica.text = "Seu Antônio parece mal. Vá até ele."
+	_mostrar_retrato("dor")
 	_tremer_balao()
 
 
@@ -311,6 +315,7 @@ func atender() -> void:
 
 
 func _ao_terminar(r: Dictionary) -> void:
+	_desfecho_bom = r.destino.resultado in ["ideal", "aceitavel"]
 	Jogo.registrar_resultado(caso.id, r)
 	var ui := ResultadoUI.criar(caso, r)
 	ui.name = "resultado"
@@ -322,12 +327,14 @@ func _ao_fechar_resultado() -> void:
 	_fechar()
 	fase = "saindo"
 	_dica.text = "Plantão quase no fim."
+	_mostrar_retrato("aliviado" if _desfecho_bom else "preocupado")
 	var caminho: Array[Vector2] = [Vector2(60, 120), Vector2(88, 170), PORTA]
 	paciente.seguir(caminho)
 	await paciente.chegou
 	paciente.visible = false
 	fase = "fim"
 	_dica.text = "Fim do plantão do dia %d." % Jogo.dia
+	_mostrar_retrato("")
 	_botao.text = "Começar o dia %d" % (Jogo.dia + 1)
 	_botao.visible = true
 
@@ -367,48 +374,55 @@ func _montar_hud() -> void:
 	raiz.theme = Tema.tema()
 	hud.add_child(raiz)
 
-	# barra de cima
+	# barra de cima (placa de madeira)
 	var topo := PanelContainer.new()
 	topo.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	topo.offset_left = 10
-	topo.offset_right = -10
-	topo.offset_top = 10
-	topo.add_theme_stylebox_override("panel", Tema.caixa(Color(0.12, 0.23, 0.23, 0.92), 12, Color.TRANSPARENT, 0, 8))
+	topo.offset_left = 8
+	topo.offset_right = -8
+	topo.offset_top = 8
+	topo.add_theme_stylebox_override("panel", Tema.pixel("madeira", 10, 10))
 	raiz.add_child(topo)
 	var linha := HBoxContainer.new()
-	linha.add_theme_constant_override("separation", 8)
+	linha.add_theme_constant_override("separation", 4)
 	topo.add_child(linha)
-	_rotulo_dia = Tema.titulo_pixel("", 14, Color.WHITE)
+	_rotulo_dia = _rotulo_hud(Color.WHITE)
 	_rotulo_dia.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_rotulo_dia.autowrap_mode = TextServer.AUTOWRAP_OFF
 	linha.add_child(_rotulo_dia)
-	_rotulo_moedas = Tema.titulo_pixel("", 14, Color("#efc35a"))
-	_rotulo_moedas.autowrap_mode = TextServer.AUTOWRAP_OFF
+	linha.add_child(Tema.icone("moeda"))
+	_rotulo_moedas = _rotulo_hud(Color("#ffe08a"))
 	linha.add_child(_rotulo_moedas)
-	_rotulo_rep = Tema.titulo_pixel("", 14, Color("#9fe0c8"))
-	_rotulo_rep.autowrap_mode = TextServer.AUTOWRAP_OFF
+	linha.add_child(Tema.icone("coracao"))
+	_rotulo_rep = _rotulo_hud(Color("#ffd2c8"))
 	linha.add_child(_rotulo_rep)
 	var loja := Button.new()
-	loja.text = "Loja"
 	loja.name = "loja"
-	loja.custom_minimum_size = Vector2(52, 32)
+	loja.icon = load("res://arte/interface/icone_loja.png")
+	loja.tooltip_text = "Loja"
+	loja.custom_minimum_size = Vector2(44, 36)
+	loja.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	loja.pressed.connect(_abrir_loja)
 	linha.add_child(loja)
 
-	# barra de baixo
+	# barra de baixo: caixa de fala (com retrato) e botão principal
 	var baixo := VBoxContainer.new()
 	baixo.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	baixo.offset_left = 14
-	baixo.offset_right = -14
-	baixo.offset_bottom = -14
+	baixo.offset_left = 10
+	baixo.offset_right = -10
+	baixo.offset_bottom = -10
 	baixo.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	baixo.add_theme_constant_override("separation", 8)
+	baixo.add_theme_constant_override("separation", 6)
 	raiz.add_child(baixo)
 	var caixa_dica := PanelContainer.new()
-	caixa_dica.add_theme_stylebox_override("panel", Tema.caixa(Color(1, 0.99, 0.97, 0.94), 12, Tema.LINHA, 1, 10))
+	caixa_dica.add_theme_stylebox_override("panel", Tema.pixel("papel", 10, 10))
+	var linha_dica := HBoxContainer.new()
+	linha_dica.add_theme_constant_override("separation", 10)
+	caixa_dica.add_child(linha_dica)
+	_retrato_dica = Tema.retrato_emoldurado("seu_antonio", "dor")
+	linha_dica.add_child(_retrato_dica)
 	_dica = Tema.rotulo("", 14)
-	_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caixa_dica.add_child(_dica)
+	_dica.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dica.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	linha_dica.add_child(_dica)
 	baixo.add_child(caixa_dica)
 	_botao = Tema.botao_primario("Atender")
 	_botao.name = "botao_principal"
@@ -417,10 +431,27 @@ func _montar_hud() -> void:
 	baixo.add_child(_botao)
 
 
+func _rotulo_hud(cor: Color) -> Label:
+	var l := Tema.titulo_pixel("", 14, cor)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_outline_color", Tema.MADEIRA_ESCURA)
+	l.add_theme_constant_override("outline_size", 6)
+	return l
+
+
+## Mostra o paciente na caixa de fala com a expressão do momento (ou esconde).
+func _mostrar_retrato(humor: String) -> void:
+	_retrato_dica.visible = humor != ""
+	if humor != "":
+		var r: TextureRect = _retrato_dica.get_node("retrato")
+		r.texture = load("res://arte/interface/retrato_seu_antonio_%s.png" % humor)
+
+
 func _atualizar_hud() -> void:
 	_rotulo_dia.text = "Dia %d · Postinho" % Jogo.dia
-	_rotulo_moedas.text = "%d moedas" % Jogo.moedas
-	_rotulo_rep.text = "%d rep" % Jogo.reputacao
+	_rotulo_moedas.text = str(Jogo.moedas)
+	_rotulo_rep.text = str(Jogo.reputacao)
 	if ecg_carrinho:
 		ecg_carrinho.visible = Jogo.tem("eletrocardiografo")
 

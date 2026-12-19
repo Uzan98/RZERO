@@ -7,6 +7,7 @@
   "dificuldade": 2,
   "paciente": {
     "nome": "Seu Antônio",
+    "retrato": "seu_antonio",
     "idade": 58,
     "sexo": "M",
     "queixa": "Doutor(a), tô com um aperto aqui no meio do peito que não passa. Comecei a suar frio no caminho pra cá."

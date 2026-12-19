@@ -40,37 +40,50 @@ func _ready() -> void:
 	var margem := MarginContainer.new()
 	margem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for lado in ["left", "right", "top", "bottom"]:
-		margem.add_theme_constant_override("margin_" + lado, 14)
+		margem.add_theme_constant_override("margin_" + lado, 8)
 	add_child(margem)
+	var papel := Tema.folha()
+	margem.add_child(papel)
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
-	margem.add_child(col)
+	papel.add_child(col)
 
 	# cabeçalho
 	var topo := HBoxContainer.new()
+	topo.add_theme_constant_override("separation", 10)
 	col.add_child(topo)
+	var pac_retrato: String = at.caso.paciente.get("retrato", "")
+	if pac_retrato != "":
+		topo.add_child(Tema.retrato_emoldurado(pac_retrato, "dor"))
 	var nomes := VBoxContainer.new()
 	nomes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nomes.add_theme_constant_override("separation", 0)
 	var pac: Dictionary = at.caso.paciente
-	nomes.add_child(Tema.titulo_pixel("%s, %d anos" % [pac.nome, int(pac.idade)], 20))
+	nomes.add_child(Tema.titulo_pixel("%s, %d anos" % [pac.nome, int(pac.idade)], 17))
 	nomes.add_child(Tema.rotulo("Postinho · %s" % at.caso.titulo, 13, Tema.SUAVE))
 	topo.add_child(nomes)
 	var caixa_relogio := PanelContainer.new()
-	caixa_relogio.add_theme_stylebox_override("panel", Tema.caixa(Tema.VERDE_CLARO, 10, Color.TRANSPARENT, 0, 8))
+	caixa_relogio.add_theme_stylebox_override("panel", Tema.cartao(Tema.VERDE_CLARO, Tema.VERDE))
+	caixa_relogio.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var linha_relogio := HBoxContainer.new()
+	linha_relogio.add_theme_constant_override("separation", 4)
+	linha_relogio.add_child(Tema.icone("relogio"))
 	_relogio = Tema.titulo_pixel("0 min", 18, Tema.VERDE_ESCURO)
 	_relogio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_relogio.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_relogio.autowrap_mode = TextServer.AUTOWRAP_OFF
-	caixa_relogio.add_child(_relogio)
+	linha_relogio.add_child(_relogio)
+	caixa_relogio.add_child(linha_relogio)
 	topo.add_child(caixa_relogio)
 
 	# fala do paciente
 	var fala := PanelContainer.new()
-	var estilo := Tema.caixa(Tema.PAPEL, 10, Tema.LINHA, 1, 12)
-	estilo.border_width_left = 4
-	estilo.border_color = Tema.VERDE
-	fala.add_theme_stylebox_override("panel", estilo)
+	var balao := Tema.pixel("balao", 10, 12)
+	balao.texture_margin_left = 22  # o rabinho do balão não pode esticar
+	balao.texture_margin_bottom = 16
+	balao.content_margin_bottom = 20
+	fala.add_theme_stylebox_override("panel", balao)
 	fala.add_child(Tema.rotulo("“%s”" % pac.queixa, 15))
 	col.add_child(fala)
 
@@ -206,6 +219,7 @@ func _desenhar_prontuario() -> void:
 		return
 	for acao in prontuario:
 		var cartao := PanelContainer.new()
+		cartao.add_theme_stylebox_override("panel", Tema.cartao())
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 4)
 		cartao.add_child(v)

@@ -121,9 +121,11 @@ def _dist(a, b):
     return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2)
 
 
-def eh_fundo(c, fundo, tol=70) -> bool:
+def eh_fundo(c, fundo, tol=70, estrito=False) -> bool:
     if _dist(c, fundo) < tol:
         return True
+    if estrito:
+        return False
     r, g, b = c[:3]
     # magenta/rosa saturado (o Gemini varia o tom do fundo)
     if r > 150 and b > 70 and g < 70 and r - g > 120:
@@ -132,7 +134,7 @@ def eh_fundo(c, fundo, tol=70) -> bool:
     return r > 110 and b > 90 and g < min(r, b) - 45
 
 
-def amostrar(img: Image.Image, caixa, pixel=None, fundo=None, tol=70) -> Image.Image:
+def amostrar(img: Image.Image, caixa, pixel=None, fundo=None, tol=70, estrito=False) -> Image.Image:
     """Recorta `caixa` (x0,y0,x1,y1) e devolve a imagem em resolução nativa (RGBA)."""
     rec = img.crop(caixa)
     px, fx, py, fy = detectar_grade(rec, pixel=pixel)
@@ -155,7 +157,7 @@ def amostrar(img: Image.Image, caixa, pixel=None, fundo=None, tol=70) -> Image.I
                     cores.append(src[xx, yy])
             cores.sort(key=lambda c: c[0] + c[1] + c[2])
             c = cores[len(cores) // 2]
-            if eh_fundo(c, fundo, tol):
+            if eh_fundo(c, fundo, tol, estrito):
                 continue
             out.putpixel((i, j), (*c, 255))
     return aparar(out)
@@ -234,8 +236,8 @@ def maior_componente(img: Image.Image) -> Image.Image:
     return aparar(out)
 
 
-def peca(nome_ref, caixa, cores=20, pixel=None, tol=70, fundo=None, uma_parte=True) -> Image.Image:
-    img = amostrar(ref(nome_ref), caixa, pixel=pixel, tol=tol, fundo=fundo)
+def peca(nome_ref, caixa, cores=20, pixel=None, tol=70, fundo=None, uma_parte=True, estrito=False) -> Image.Image:
+    img = amostrar(ref(nome_ref), caixa, pixel=pixel, tol=tol, fundo=fundo, estrito=estrito)
     img = limpar_orfaos(img)
     if uma_parte:
         img = maior_componente(img)
