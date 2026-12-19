@@ -1,0 +1,267 @@
+{
+  "id": "postinho-dor-toracica",
+  "titulo": "Aperto no peito",
+  "unidade": "postinho",
+  "especialidade": "cardiologia",
+  "pacote": "base",
+  "dificuldade": 2,
+  "paciente": {
+    "nome": "Seu Antônio",
+    "idade": 58,
+    "sexo": "M",
+    "queixa": "Doutor(a), tô com um aperto aqui no meio do peito que não passa. Comecei a suar frio no caminho pra cá."
+  },
+  "tempoIdeal": 25,
+  "acoes": [
+    {
+      "id": "caracterizar-dor",
+      "categoria": "anamnese",
+      "rotulo": "Caracterizar a dor (tipo, local, irradiação)",
+      "tempo": 2,
+      "resposta": "Dor em aperto, retroesternal, que vai para o braço esquerdo e a mandíbula. Nota 8 de 10. Não muda com a respiração nem com a posição.",
+      "peso": "essencial",
+      "porque": "Dor em aperto, retroesternal, com irradiação para braço ou mandíbula, é a dor anginosa típica. É o que levanta a suspeita de síndrome coronariana aguda."
+    },
+    {
+      "id": "inicio-dor",
+      "categoria": "anamnese",
+      "rotulo": "Quando a dor começou?",
+      "tempo": 1,
+      "resposta": "Começou há uns 40 minutos, quando eu subia a ladeira de casa. Parei pra descansar e não melhorou.",
+      "peso": "essencial",
+      "porque": "Dor há mais de 20 minutos e que não cede com repouso sugere infarto, não angina estável. O horário de início também define a janela para reperfusão."
+    },
+    {
+      "id": "sintomas-associados",
+      "categoria": "anamnese",
+      "rotulo": "Sintomas associados",
+      "tempo": 1,
+      "resposta": "Suor frio, um pouco de enjoo e falta de ar leve. Não desmaiou.",
+      "peso": "util",
+      "porque": "Sudorese, náusea e dispneia acompanhando a dor aumentam a probabilidade de origem isquêmica."
+    },
+    {
+      "id": "fatores-risco",
+      "categoria": "anamnese",
+      "rotulo": "Fatores de risco cardiovascular",
+      "tempo": 1,
+      "resposta": "Tem pressão alta e diabetes, fuma um maço por dia há 30 anos. O pai morreu do coração aos 60.",
+      "peso": "util",
+      "porque": "HAS, DM, tabagismo e história familiar precoce aumentam a probabilidade pré-teste de doença coronariana."
+    },
+    {
+      "id": "medicamentos-alergias",
+      "categoria": "anamnese",
+      "rotulo": "Medicamentos em uso e alergias",
+      "tempo": 1,
+      "resposta": "Toma losartana e metformina. Não tem alergia a remédio. Nega uso de sildenafil ou tadalafila.",
+      "peso": "util",
+      "porque": "Antes do AAS é preciso afastar alergia. Antes do nitrato, afastar uso recente de inibidores da fosfodiesterase-5 (sildenafil, tadalafila), que podem causar hipotensão grave."
+    },
+    {
+      "id": "habito-intestinal",
+      "categoria": "anamnese",
+      "rotulo": "Hábito intestinal",
+      "tempo": 1,
+      "resposta": "Funciona normal, todo dia.",
+      "peso": "irrelevante",
+      "porque": "Não muda a conduta numa dor torácica com cara de infarto. Cada minuto conta."
+    },
+    {
+      "id": "sinais-vitais",
+      "categoria": "exame_fisico",
+      "rotulo": "Sinais vitais (PA, FC, FR)",
+      "tempo": 2,
+      "resposta": "PA 152/94 mmHg · FC 98 bpm · FR 20 irpm · Tax 36,4 °C",
+      "peso": "essencial",
+      "requer": "esfigmomanometro",
+      "porque": "Os sinais vitais mostram se o paciente está estável e liberam (ou contraindicam) o nitrato: PAS abaixo de 90 mmHg ou FC abaixo de 50 ou acima de 100 contraindicam."
+    },
+    {
+      "id": "oximetria",
+      "categoria": "exame_fisico",
+      "rotulo": "Saturação de O₂",
+      "tempo": 1,
+      "resposta": "SatO₂ 96% em ar ambiente.",
+      "peso": "util",
+      "requer": "oximetro",
+      "porque": "A saturação define se precisa de oxigênio. Acima de 90%, oxigênio de rotina não traz benefício."
+    },
+    {
+      "id": "ausculta-cardiaca",
+      "categoria": "exame_fisico",
+      "rotulo": "Ausculta cardíaca",
+      "tempo": 1,
+      "resposta": "Ritmo regular em 2 tempos, bulhas normofonéticas, sem sopros.",
+      "peso": "util",
+      "porque": "Um sopro novo pode indicar complicação mecânica do infarto. A ausculta normal é o esperado na maioria dos casos."
+    },
+    {
+      "id": "ausculta-pulmonar",
+      "categoria": "exame_fisico",
+      "rotulo": "Ausculta pulmonar",
+      "tempo": 1,
+      "resposta": "Murmúrio vesicular presente bilateralmente, sem estertores.",
+      "peso": "util",
+      "porque": "Estertores sugerem congestão pulmonar e indicam infarto mais grave (classificação de Killip). Aqui, Killip I."
+    },
+    {
+      "id": "pa-dois-bracos",
+      "categoria": "exame_fisico",
+      "rotulo": "PA nos dois braços e pulsos",
+      "tempo": 2,
+      "resposta": "Braço direito 152/94, esquerdo 148/92. Pulsos simétricos.",
+      "peso": "util",
+      "requer": "esfigmomanometro",
+      "porque": "Diferença grande de PA entre os braços ou pulsos assimétricos levantam suspeita de dissecção de aorta, que contraindica antiagregantes."
+    },
+    {
+      "id": "palpar-torax",
+      "categoria": "exame_fisico",
+      "rotulo": "Palpar a parede torácica",
+      "tempo": 1,
+      "resposta": "Sem dor à palpação.",
+      "peso": "irrelevante",
+      "porque": "Dor que piora à palpação não exclui infarto. Aqui o exame não muda a conduta."
+    },
+    {
+      "id": "ecg",
+      "categoria": "exames",
+      "rotulo": "ECG de 12 derivações",
+      "tempo": 4,
+      "resposta": "Ritmo sinusal, FC ~100 bpm. Supradesnivelamento do segmento ST de V1 a V4, com infradesnivelamento recíproco em DII, DIII e aVF.",
+      "peso": "essencial",
+      "requer": "eletrocardiografo",
+      "prazo": 10,
+      "anexo": { "tipo": "ecg", "padrao": "iamcsst-anterior" },
+      "porque": "Toda dor torácica suspeita deve ter ECG em até 10 minutos da chegada. O supra de ST define IAM com supra, que precisa de reperfusão o quanto antes."
+    },
+    {
+      "id": "glicemia",
+      "categoria": "exames",
+      "rotulo": "Glicemia capilar",
+      "tempo": 1,
+      "resposta": "Glicemia capilar: 186 mg/dL.",
+      "peso": "util",
+      "requer": "glicosimetro",
+      "porque": "Em diabéticos, a glicemia capilar afasta hipoglicemia e é um dado útil para a equipe que vai receber o paciente."
+    },
+    {
+      "id": "troponina",
+      "categoria": "exames",
+      "rotulo": "Pedir troponina no laboratório e aguardar",
+      "tempo": 60,
+      "resposta": "Coleta enviada ao laboratório. Resultado previsto para daqui a algumas horas.",
+      "peso": "irrelevante",
+      "porque": "A troponina não deve atrasar a conduta. Com quadro típico (e, se houver ECG, supra de ST), não se espera exame: aciona-se o SAMU."
+    },
+    {
+      "id": "aas",
+      "categoria": "medidas",
+      "rotulo": "AAS 300 mg mastigado",
+      "tempo": 1,
+      "resposta": "Seu Antônio mastigou 300 mg de AAS.",
+      "peso": "essencial",
+      "porque": "O AAS mastigado logo no início reduz a mortalidade do infarto. Só não se dá em alergia ou suspeita de dissecção de aorta."
+    },
+    {
+      "id": "nitrato",
+      "categoria": "medidas",
+      "rotulo": "Dinitrato de isossorbida 5 mg sublingual",
+      "tempo": 2,
+      "resposta": "Nitrato sublingual administrado. A dor caiu para 6 de 10.",
+      "peso": "util",
+      "porque": "O nitrato alivia a dor isquêmica. Contraindicações: PAS abaixo de 90, FC abaixo de 50 ou acima de 100, suspeita de infarto de ventrículo direito e uso recente de inibidores da PDE-5."
+    },
+    {
+      "id": "acesso-monitor",
+      "categoria": "medidas",
+      "rotulo": "Repouso, acesso venoso e observação contínua",
+      "tempo": 3,
+      "resposta": "Paciente em repouso no leito, acesso venoso periférico puncionado, reavaliação a cada poucos minutos.",
+      "peso": "util",
+      "porque": "O risco de arritmia grave é maior nas primeiras horas do infarto. O paciente não deve ficar sozinho até a chegada do SAMU."
+    },
+    {
+      "id": "oxigenio",
+      "categoria": "medidas",
+      "rotulo": "Oxigênio por cateter nasal",
+      "tempo": 1,
+      "resposta": "Cateter nasal de O₂ instalado.",
+      "peso": "irrelevante",
+      "porque": "Oxigênio só é indicado se a SatO₂ estiver abaixo de 90% ou houver desconforto respiratório. Em paciente saturando bem, não traz benefício."
+    },
+    {
+      "id": "dipirona",
+      "categoria": "medidas",
+      "rotulo": "Dipirona IM para a dor",
+      "tempo": 2,
+      "resposta": "Dipirona IM aplicada. A dor não mudou.",
+      "peso": "irrelevante",
+      "porque": "A dor do infarto não responde a analgésico comum. O tratamento é a reperfusão."
+    },
+    {
+      "id": "diclofenaco",
+      "categoria": "medidas",
+      "rotulo": "Diclofenaco IM para a dor",
+      "tempo": 2,
+      "resposta": "Diclofenaco IM aplicado.",
+      "peso": "contraindicada",
+      "porque": "Anti-inflamatórios não esteroidais aumentam o risco de eventos cardiovasculares e são contraindicados na síndrome coronariana aguda."
+    },
+    {
+      "id": "diazepam",
+      "categoria": "medidas",
+      "rotulo": "Diazepam para a ansiedade",
+      "tempo": 1,
+      "resposta": "Diazepam administrado. Seu Antônio ficou sonolento.",
+      "peso": "contraindicada",
+      "porque": "Tratar como crise de ansiedade mascara o quadro e atrasa o diagnóstico. A sudorese e a dor típica pedem outra investigação."
+    }
+  ],
+  "destinos": [
+    {
+      "id": "samu",
+      "rotulo": "Acionar o SAMU (192) e manter em observação até a chegada",
+      "resultado": "ideal",
+      "desfecho": "O SAMU chegou em 15 minutos e levou Seu Antônio para um hospital com hemodinâmica. Ele fez angioplastia e teve alta em 4 dias. A família voltou ao postinho para agradecer.",
+      "porque": "Suspeita de infarto exige transporte com equipe e monitor para um serviço com reperfusão. O SAMU também regula o destino certo."
+    },
+    {
+      "id": "meios-proprios",
+      "rotulo": "Encaminhar para a UPA de carro com o filho",
+      "resultado": "inadequada",
+      "desfecho": "No caminho, Seu Antônio passou mal no carro. Chegou à UPA em arritmia e precisou ser reanimado. Sobreviveu, mas com sequela no coração.",
+      "porque": "O risco de arritmia fatal é alto nas primeiras horas. Paciente com suspeita de infarto não deve ser transportado sem equipe e desfibrilador."
+    },
+    {
+      "id": "retorno-exames",
+      "rotulo": "Pedir exames e marcar retorno com os resultados",
+      "resultado": "perigosa",
+      "desfecho": "Seu Antônio foi para casa. À noite, a família chamou o SAMU: ele teve uma parada cardíaca em casa.",
+      "porque": "Dor torácica típica em curso é emergência. Não é caso para investigação ambulatorial."
+    },
+    {
+      "id": "liberar",
+      "rotulo": "Liberar com analgésico (provável dor muscular)",
+      "resultado": "perigosa",
+      "desfecho": "Seu Antônio foi liberado. Horas depois, deu entrada no hospital com um infarto extenso e insuficiência cardíaca.",
+      "porque": "Dispensar uma dor típica com fatores de risco é o erro mais grave na dor torácica."
+    }
+  ],
+  "ensinamento": "Na atenção primária, o papel diante de uma dor torácica típica é reconhecer, fazer o ECG em até 10 minutos se houver aparelho, dar AAS, aliviar a dor com nitrato quando não houver contraindicação, e acionar o SAMU sem atrasar com exames que o postinho não resolve.",
+  "referencias": [
+    {
+      "texto": "Brasil. Ministério da Saúde. Acolhimento à demanda espontânea: queixas mais comuns na Atenção Básica. Cadernos de Atenção Básica, n. 28, v. II. Brasília, 2013."
+    },
+    {
+      "texto": "Sociedade Brasileira de Cardiologia. V Diretriz da SBC sobre Tratamento do Infarto Agudo do Miocárdio com Supradesnível do Segmento ST. Arq Bras Cardiol. 2015;105(2 Supl 1):1-105."
+    },
+    {
+      "texto": "Nicolau JC et al. Diretrizes da SBC sobre Angina Instável e Infarto Agudo do Miocárdio sem Supradesnível do Segmento ST – 2021. Arq Bras Cardiol. 2021;117(1):181-264."
+    }
+  ],
+  "revisao": {
+    "status": "rascunho"
+  }
+}
