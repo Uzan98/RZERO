@@ -3,6 +3,8 @@
 Jogo educativo de carreira médica em pixel art, para estudantes de medicina. Android e iOS, feito em **Godot 4**.
 O design completo está em [`docs/GDD.md`](docs/GDD.md).
 
+**Jogar no navegador:** https://uzan98.github.io/RZERO/ (funciona no celular; publicado automaticamente a cada atualização da `main`).
+
 ![Postinho, atendimento com ECG e resultado](docs/capturas/v0-postinho.png)
 
 ## O que já funciona (versão 0)
@@ -44,6 +46,12 @@ Testes que abrem o jogo (em servidor sem tela, use `xvfb-run -a` na frente):
 ```bash
 godot --path . --audio-driver Dummy --resolution 360x640 res://testes/entrada.tscn
 godot --path . --audio-driver Dummy --resolution 720x1280 res://testes/capturas.tscn -- /pasta/das/capturas
+```
+
+Exportar a versão web (precisa dos modelos de exportação web do Godot 4.8):
+
+```bash
+godot --headless --path . --export-release "Web" build/web/index.html
 ```
 
 ## Adicionar um caso
