@@ -1,4 +1,4 @@
-"""Paleta fixa do Plantão. Toda a arte usa só estas cores.
+"""Paleta fixa do RZERO. Toda a arte usa só estas cores.
 
 Para mudar o clima do jogo, mude aqui e rode `python3 ferramentas/arte/gerar.py`.
 """

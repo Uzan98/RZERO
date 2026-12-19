@@ -1,7 +1,7 @@
-# Plantão
+# RZERO
 
 Jogo educativo de carreira médica em pixel art, para estudantes de medicina. Android e iOS, feito em **Godot 4**.
-Nome provisório. O design completo está em [`docs/GDD.md`](docs/GDD.md).
+O design completo está em [`docs/GDD.md`](docs/GDD.md).
 
 ![Postinho, atendimento com ECG e resultado](docs/capturas/v0-postinho.png)
 

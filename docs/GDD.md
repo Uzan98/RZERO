@@ -1,6 +1,6 @@
-# Plantão — Documento de Design (GDD)
+# RZERO — Documento de Design (GDD)
 
-> Nome provisório. Jogo educativo de carreira médica em pixel art, para estudantes de medicina.
+> Jogo educativo de carreira médica em pixel art, para estudantes de medicina.
 > Versão do documento: 0.3 (dezembro de 2026) · motor: Godot 4
 
 ## 1. Visão
@@ -143,6 +143,6 @@ Cada escolha pode valer pontos, custar tempo ou mudar o estado do paciente.
 
 ## 11. Decisões em aberto
 
-- Nome definitivo (checar @ do Instagram e domínio).
+- Nome definido: RZERO. Falta checar o @ do Instagram e o domínio.
 - Personagem: gênero e aparência personalizáveis desde o início?
 - Música: pacote CC0 ou sem música na versão 1.

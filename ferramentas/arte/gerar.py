@@ -1,4 +1,4 @@
-"""Gera toda a pixel art do Plantão em arte/gerado/.
+"""Gera toda a pixel art do RZERO em arte/gerado/.
 
     python3 ferramentas/arte/gerar.py            # gera os PNGs
     python3 ferramentas/arte/gerar.py --previa   # também salva uma prévia ampliada

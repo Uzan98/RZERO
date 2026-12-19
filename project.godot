@@ -1,9 +1,9 @@
-; Plantão — configuração do projeto Godot.
+; RZERO — configuração do projeto Godot.
 config_version=5
 
 [application]
 
-config/name="Plantão"
+config/name="RZERO"
 config/description="Jogo educativo de carreira médica em pixel art."
 run/main_scene="res://cenas/postinho.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
