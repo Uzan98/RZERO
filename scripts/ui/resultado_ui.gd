@@ -57,7 +57,14 @@ func _ready() -> void:
 	col.add_child(faixa)
 
 	# placar
-	col.add_child(Estrelas.criar(int(r.estrelas), 54))
+	var estrelas := Estrelas.criar(int(r.estrelas), 54)
+	col.add_child(estrelas)
+	estrelas.animar()
+	var n_estrelas := int(r.estrelas)
+	var depois := 0.35 + 0.28 * n_estrelas
+	Som.tocar("success-celebrate" if n_estrelas == 3 else "success-warm-chime" if n_estrelas >= 1 else "error-soft-thud", depois)
+	if int(r.moedas) > 0:
+		Som.tocar("coin-collect", depois + 0.5)
 	var nota := Tema.contornado(Tema.titulo_pixel("%d/100" % int(r.nota), 40, Tema.OURO), Color("#5a3510"), 10)
 	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(nota)
@@ -103,7 +110,7 @@ func _ready() -> void:
 		ilu.custom_minimum_size = Vector2(0, 150)
 		miolo.add_child(ilu)
 	miolo.add_child(Tema.rotulo(destino.desfecho, 13))
-	miolo.add_child(Tema.rotulo(destino.porque, 12, Tema.SUAVE))
+	miolo.add_child(Tema.rotulo(destino.porque, 13, Tema.SUAVE))
 	col.add_child(caixa)
 
 	_faixa(col, "Você acertou", r.acertos, "verde", "certo")
@@ -118,14 +125,15 @@ func _ready() -> void:
 	var refs: Array = caso.referencias.map(func(x): return "• " + x.texto)
 	col.add_child(Tema.rotulo("Referências", 13, Tema.TINTA, true))
 	for t in refs:
-		col.add_child(Tema.rotulo(t, 11, Tema.SUAVE))
+		col.add_child(Tema.rotulo(t, 12, Tema.SUAVE))
 	if caso.revisao.status == "rascunho":
-		col.add_child(Tema.rotulo("Caso em rascunho, aguardando revisão médica. Conteúdo educacional; não substitui orientação médica.", 11, Tema.SUAVE))
+		col.add_child(Tema.rotulo("Caso em rascunho, aguardando revisão médica. Conteúdo educacional; não substitui orientação médica.", 12, Tema.SUAVE))
 
 	var voltar := Tema.botao_laranja("Voltar ao postinho")
 	voltar.name = "voltar"
 	voltar.custom_minimum_size = Vector2(240, 46)
 	voltar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	voltar.set_meta("som", "modal-close-fall")
 	voltar.pressed.connect(func(): fechou.emit())
 	col.add_child(voltar)
 
@@ -160,7 +168,7 @@ func _faixa(col: VBoxContainer, titulo: String, itens: Array, cor: String, icone
 	h.add_child(ic)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 4)
+	v.add_theme_constant_override("separation", 8)
 	h.add_child(v)
 	v.add_child(Tema.titulo_pixel(titulo.to_upper(), 14))
 	for item in itens:

@@ -134,7 +134,10 @@
       "peso": "essencial",
       "requer": "eletrocardiografo",
       "prazo": 10,
-      "anexo": { "tipo": "ecg", "padrao": "iamcsst-anterior" },
+      "anexo": {
+        "tipo": "ecg",
+        "padrao": "iamcsst-anterior"
+      },
       "porque": "Toda dor torácica suspeita deve ter ECG em até 10 minutos da chegada. O supra de ST define IAM com supra, que precisa de reperfusão o quanto antes."
     },
     {
@@ -260,6 +263,12 @@
     },
     {
       "texto": "Nicolau JC et al. Diretrizes da SBC sobre Angina Instável e Infarto Agudo do Miocárdio sem Supradesnível do Segmento ST – 2021. Arq Bras Cardiol. 2021;117(1):181-264."
+    },
+    {
+      "texto": "Byrne RA et al. 2023 ESC Guidelines for the management of acute coronary syndromes. Eur Heart J. 2023;44(38):3720-3826. doi:10.1093/eurheartj/ehad191"
+    },
+    {
+      "texto": "Hofmann R et al. Oxygen therapy in suspected acute myocardial infarction (DETO2X-AMI). N Engl J Med. 2017;377(13):1240-1249. doi:10.1056/NEJMoa1706222"
     }
   ],
   "revisao": {

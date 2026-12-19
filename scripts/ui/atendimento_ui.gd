@@ -91,7 +91,7 @@ func _ready() -> void:
 	# fala do paciente num balão
 	var fala := PanelContainer.new()
 	fala.add_theme_stylebox_override("panel", Tema.peca("balao", 0.27, [17.0, 7.0, 10.0, 8.0]))
-	fala.add_child(Tema.rotulo("“%s”" % pac.queixa, 12))
+	fala.add_child(Tema.rotulo("“%s”" % pac.queixa, 13))
 	direita.add_child(fala)
 
 	# abas coloridas
@@ -104,7 +104,7 @@ func _ready() -> void:
 		b.name = "aba_" + a[0]
 		b.text = String(a[1]).to_upper()
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 28
+		b.custom_minimum_size.y = 40
 		b.add_theme_font_override("font", Tema.fonte_pixel)
 		b.add_theme_font_size_override("font_size", 15)
 		for estado in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
@@ -112,6 +112,7 @@ func _ready() -> void:
 		b.add_theme_color_override("font_outline_color", Tema.TINTAS_ABA[Tema.CORES_ABA[a[0]]].darkened(0.3))
 		b.add_theme_constant_override("outline_size", 5)
 		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		b.set_meta("som", "tab-switch")
 		b.pressed.connect(_trocar_aba.bind(a[0]))
 		abas.add_child(b)
 		_botoes_aba[a[0]] = b
@@ -220,6 +221,7 @@ func _desenhar_acoes() -> void:
 		var b := _botao_acao(icone, acao.rotulo, nota, cor, com_relogio)
 		b.name = "acao_" + acao.id
 		b.disabled = feita or not livre
+		b.set_meta("som", "select-item")
 		b.pressed.connect(_executar.bind(acao.id))
 		_acoes.add_child(b)
 
@@ -228,7 +230,7 @@ func _desenhar_acoes() -> void:
 		sep.add_theme_constant_override("separation", 10)
 		_acoes.add_child(sep)
 		_acoes.add_child(Tema.titulo_pixel("DECISÃO FINAL", 16))
-		_acoes.add_child(Tema.rotulo("Escolher o destino encerra o atendimento. Toque duas vezes para confirmar.", 12, Tema.SUAVE))
+		_acoes.add_child(Tema.rotulo("Escolher o destino encerra o atendimento. Toque duas vezes para confirmar.", 13, Tema.SUAVE))
 		for d in at.caso.destinos:
 			var armado: bool = _armado == d.id
 			var b := _botao_acao("alerta" if armado else "ambulancia" if d.id == "samu" else "casa",
@@ -283,5 +285,5 @@ func _desenhar_prontuario() -> void:
 			rol.custom_minimum_size.y = g.custom_minimum_size.y + 10
 			rol.add_child(g)
 			v.add_child(rol)
-			v.add_child(Tema.rotulo("Arraste para o lado para ver todas as derivações.", 11, Tema.SUAVE))
+			v.add_child(Tema.rotulo("Arraste para o lado para ver todas as derivações.", 12, Tema.SUAVE))
 		_pront.add_child(v)

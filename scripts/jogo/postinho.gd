@@ -233,6 +233,7 @@ func _novo_paciente() -> void:
 	await paciente.chegou
 	_sentar("sentado_dor")
 	balao.visible = true
+	Som.tocar("notification-gentle-bell")
 	fase = "esperando"
 	_falar("dor", "Seu Antônio parece mal. Vá até ele.")
 	_tremer_balao()
@@ -293,6 +294,7 @@ func atender() -> void:
 	ui.name = "atendimento"
 	ui.terminou.connect(_ao_terminar)
 	_abrir(ui)
+	Som.tocar("modal-open-rise")
 
 
 func _ao_terminar(r: Dictionary) -> void:
@@ -430,6 +432,30 @@ func _montar_hud() -> void:
 	loja.pressed.connect(_abrir_loja)
 	raiz.add_child(loja)
 
+	# botão de som, logo abaixo da loja
+	var som := Button.new()
+	som.name = "som"
+	som.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	som.offset_left = -56
+	som.offset_right = -8
+	som.offset_top = loja.offset_bottom + 4
+	som.offset_bottom = som.offset_top + 36
+	som.add_theme_stylebox_override("normal", q)
+	som.add_theme_stylebox_override("hover", q.copia_com_tom(Color(1.05, 1.05, 1.05)))
+	som.add_theme_stylebox_override("pressed", Tema.peca("botao_quadrado_apertado", 0.29, [6.0, 6.0, 6.0, 8.0]))
+	som.add_theme_font_override("font", Tema.fonte_pixel)
+	som.add_theme_font_size_override("font_size", 14)
+	for cor in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		som.add_theme_color_override(cor, Color("#fff4cf"))
+	som.add_theme_color_override("font_outline_color", Tema.MADEIRA_ESCURA)
+	som.add_theme_constant_override("outline_size", 4)
+	som.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	som.text = "SOM" if Jogo.som_ligado else "MUDO"
+	som.pressed.connect(func():
+		Som.alternar_mudo()
+		som.text = "SOM" if Jogo.som_ligado else "MUDO")
+	raiz.add_child(som)
+
 	# caixa de fala embaixo: retrato, plaquinha com o nome e a dica
 	_caixa_dica = Tema.imagem_ui("caixa_dialogo", 344)
 	_caixa_dica.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -531,17 +557,27 @@ func _abrir_loja() -> void:
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.add_theme_constant_override("separation", 0)
 		v.add_child(Tema.rotulo(itens[chave][0], 15, Tema.TINTA, true))
-		v.add_child(Tema.rotulo(itens[chave][1], 12, Tema.SUAVE))
+		v.add_child(Tema.rotulo(itens[chave][1], 13, Tema.SUAVE))
 		h.add_child(v)
 		var b := Tema.botao_dourado("%d" % Jogo.PRECOS[chave])
 		b.name = "comprar_" + chave
 		b.custom_minimum_size = Vector2(78, 40)
 		b.add_theme_font_size_override("font_size", 20)
 		if Jogo.tem(chave):
-			b.text = "OK"
+			# já comprado: um "certo" verde no lugar do preço
+			b.text = ""
+			b.tooltip_text = "Comprado"
 			b.disabled = true
+			var certo := Tema.icone("certo", 26)
+			certo.set_anchors_preset(Control.PRESET_CENTER)
+			certo.offset_left = -13
+			certo.offset_right = 13
+			certo.offset_top = -15
+			certo.offset_bottom = 11
+			b.add_child(certo)
 		else:
 			b.disabled = Jogo.moedas < Jogo.PRECOS[chave]
+			b.set_meta("som", "confirm-unlock")
 			b.pressed.connect(func():
 				Jogo.comprar(chave)
 				_abrir_loja())
@@ -553,6 +589,7 @@ func _abrir_loja() -> void:
 	col.add_child(espaco)
 	var fechar := Tema.botao_laranja("Voltar")
 	fechar.name = "fechar_loja"
+	fechar.set_meta("som", "modal-close-fall")
 	fechar.pressed.connect(_fechar)
 	col.add_child(fechar)
 	_abrir(painel)

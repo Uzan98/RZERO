@@ -15,6 +15,7 @@ var unidade := "postinho"
 var equipamentos: Array = ["esfigmomanometro"]
 ## id do caso -> melhor nota
 var melhores: Dictionary = {}
+var som_ligado := true
 
 const PRECOS := {"oximetro": 40, "glicosimetro": 35, "eletrocardiografo": 120}
 
@@ -50,7 +51,7 @@ func comprar(equipamento: String) -> bool:
 func salvar() -> void:
 	var dados := {
 		"versao": VERSAO, "dia": dia, "xp": xp, "moedas": moedas, "reputacao": reputacao,
-		"unidade": unidade, "equipamentos": equipamentos, "melhores": melhores,
+		"unidade": unidade, "equipamentos": equipamentos, "melhores": melhores, "som_ligado": som_ligado,
 	}
 	var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
 	if f:
@@ -70,6 +71,7 @@ func carregar() -> void:
 	unidade = dados.get("unidade", unidade)
 	equipamentos = dados.get("equipamentos", equipamentos)
 	melhores = dados.get("melhores", melhores)
+	som_ligado = bool(dados.get("som_ligado", som_ligado))
 
 
 func reiniciar() -> void:

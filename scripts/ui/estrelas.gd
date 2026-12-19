@@ -15,5 +15,20 @@ static func criar(n: int, tam := 56.0) -> Estrelas:
 		var lado := tam * (1.18 if i == 1 else 1.0)
 		t.custom_minimum_size = Vector2(lado, lado)
 		t.size_flags_vertical = Control.SIZE_SHRINK_END if i != 1 else Control.SIZE_SHRINK_BEGIN
+		t.pivot_offset = Vector2(lado, lado) / 2.0
 		e.add_child(t)
 	return e
+
+
+## Faz as estrelas cheias saltarem uma a uma, com som.
+func animar(atraso := 0.25) -> void:
+	for i in 3:
+		var t: Control = get_child(i)
+		if i >= cheias:
+			continue
+		t.scale = Vector2.ZERO
+		var tw := create_tween()
+		tw.tween_interval(atraso + 0.28 * i)
+		tw.tween_callback(Som.tocar.bind("popover-pop"))
+		tw.tween_property(t, "scale", Vector2.ONE * 1.25, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(t, "scale", Vector2.ONE, 0.12)
