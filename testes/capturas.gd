@@ -63,7 +63,7 @@ func _rodar() -> void:
 	await _esperar(0.2)
 	await _foto("5-conduta")
 	ui._destino("samu")
-	await _esperar(0.4)
+	await _esperar(2.2)
 	await _foto("6-resultado")
 	var res: ResultadoUI = cena._tela
 	var rol_res: ScrollContainer = res.get_child(0)

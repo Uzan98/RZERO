@@ -251,6 +251,12 @@ func _executar(acao_id: String) -> void:
 	prontuario.push_front(acao)
 	_desenhar_acoes()
 	_desenhar_prontuario()
+	# a anotação nova "cai" no prontuário com um pequeno pop
+	if _pront.get_child_count() > 0:
+		var nova: Control = _pront.get_child(0)
+		nova.modulate = Color(1, 1, 1, 0)
+		var tw := create_tween()
+		tw.tween_property(nova, "modulate:a", 1.0, 0.18)
 
 
 func _destino(destino_id: String) -> void:

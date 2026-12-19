@@ -100,6 +100,18 @@ func _ready() -> void:
 		p.add_child(v)
 		ganhos.add_child(p)
 	col.add_child(ganhos)
+	# os quadros saltam um a um depois das estrelas (eased pop, sem mexer no layout)
+	var inicio := 0.35 + 0.28 * int(r.estrelas) + 0.25
+	for i in ganhos.get_child_count():
+		var q: Control = ganhos.get_child(i)
+		q.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_interval(inicio + 0.12 * i)
+		tw.tween_callback(func():
+			q.pivot_offset = q.size / 2.0
+			q.scale = Vector2(0.6, 0.6))
+		tw.tween_property(q, "modulate:a", 1.0, 0.1)
+		tw.parallel().tween_property(q, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	# o que aconteceu (com ilustração)
 	var destino: Dictionary = r.destino
