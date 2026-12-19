@@ -97,7 +97,7 @@ Cada escolha pode valer pontos, custar tempo ou mudar o estado do paciente.
 
 - **Estilo:** pixel art com iluminação, sombras suaves, partículas e animações fluidas.
 - **Interface:** moderna e limpa, com **texto nítido** (fonte normal, não pixelada) para os casos serem fáceis de ler.
-- **Fontes da arte:** pixel art desenhada por código (scripts em `ferramentas/arte/`, paleta fixa, reproduzível). Para definir o clima de cada cenário, artes conceituais geradas no Gemini servem só de referência; o que entra no jogo é redesenhado em pixel art.
+- **Fontes da arte:** pixel art gerada no Gemini e usada em resolução original (visão isométrica, como os mockups). As folhas vêm com fundo magenta liso e são recortadas por `ferramentas/arte/importar_hd.py`; a disposição de cada sala fica em `content/mapas/`.
 - **Escala:** blocos de 16×16; personagens com cerca de 16×32.
 - **ECG e esquemas:** desenhados por código dentro do Godot. Sem problema de licença e variações ilimitadas.
 - Jogo original: inspirado no gênero de simulação aconchegante, sem copiar arte, nomes ou elementos de outros jogos.

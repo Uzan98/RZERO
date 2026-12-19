@@ -1,0 +1,199 @@
+{
+  "sala": "res://arte/hd/mundo/sala.jpg",
+  "escala_personagens": 1.6,
+  "andavel": [
+    [
+      560,
+      745
+    ],
+    [
+      1100,
+      1015
+    ],
+    [
+      1100,
+      1575
+    ],
+    [
+      560,
+      1835
+    ],
+    [
+      25,
+      1578
+    ],
+    [
+      25,
+      1012
+    ]
+  ],
+  "moveis": [
+    {
+      "nome": "espelho",
+      "x": 1008,
+      "y": 690,
+      "escala": 0.78,
+      "parede": true
+    },
+    {
+      "nome": "mesa",
+      "x": 306,
+      "y": 1140,
+      "escala": 1.17,
+      "pe": [
+        0,
+        -120,
+        170,
+        70
+      ]
+    },
+    {
+      "nome": "cadeira_escritorio",
+      "x": 212,
+      "y": 1110,
+      "escala": 1.0,
+      "pe": [
+        0,
+        -30,
+        45,
+        40
+      ]
+    },
+    {
+      "nome": "lixeira",
+      "x": 62,
+      "y": 1022,
+      "escala": 0.66,
+      "pe": [
+        0,
+        -20,
+        35,
+        30
+      ]
+    },
+    {
+      "nome": "maca",
+      "x": 504,
+      "y": 886,
+      "escala": 1.1,
+      "pe": [
+        0,
+        -80,
+        160,
+        60
+      ]
+    },
+    {
+      "nome": "armario",
+      "x": 808,
+      "y": 918,
+      "escala": 1.14,
+      "pe": [
+        0,
+        -50,
+        60,
+        60
+      ]
+    },
+    {
+      "nome": "pia",
+      "x": 982,
+      "y": 880,
+      "escala": 1.05,
+      "pe": [
+        0,
+        -40,
+        50,
+        50
+      ]
+    },
+    {
+      "nome": "eletrocardiografo",
+      "x": 690,
+      "y": 1010,
+      "escala": 1.0,
+      "pe": [
+        0,
+        -25,
+        50,
+        40
+      ],
+      "requer": "eletrocardiografo"
+    },
+    {
+      "nome": "longarina",
+      "x": 384,
+      "y": 1532,
+      "escala": 1.3,
+      "pe": [
+        0,
+        -150,
+        190,
+        50
+      ]
+    },
+    {
+      "nome": "longarina",
+      "x": 1010,
+      "y": 1445,
+      "escala": 1.3,
+      "pe": [
+        0,
+        -150,
+        190,
+        50
+      ],
+      "id": "longarina_paciente"
+    },
+    {
+      "nome": "bebedouro",
+      "x": 108,
+      "y": 1604,
+      "escala": 1.23,
+      "pe": [
+        0,
+        -35,
+        60,
+        50
+      ]
+    },
+    {
+      "nome": "planta",
+      "x": 528,
+      "y": 1812,
+      "escala": 1.27,
+      "pe": [
+        0,
+        -30,
+        70,
+        50
+      ]
+    }
+  ],
+  "pontos": {
+    "porta": [
+      905,
+      1800
+    ],
+    "entrada": [
+      850,
+      1600
+    ],
+    "antes_de_sentar": [
+      872,
+      1488
+    ],
+    "assento": [
+      962,
+      1392
+    ],
+    "perto_paciente": [
+      760,
+      1330
+    ],
+    "jogador": [
+      560,
+      1230
+    ]
+  }
+}

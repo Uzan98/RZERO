@@ -1,27 +1,19 @@
 class_name Estrelas
-extends Control
-## Fileira de 3 estrelas desenhadas (não depende de fonte).
+extends HBoxContainer
+## Fileira de 3 estrelas (arte/hd/ui/estrela.png), a do meio um pouco maior.
 
 var cheias := 0
-var tamanho := 36.0
 
 
-static func criar(n: int, tam := 36.0) -> Estrelas:
+static func criar(n: int, tam := 56.0) -> Estrelas:
 	var e := Estrelas.new()
 	e.cheias = n
-	e.tamanho = tam
-	e.custom_minimum_size = Vector2(tam * 3 + 16, tam)
-	return e
-
-
-func _draw() -> void:
-	var largura := tamanho * 3 + 16
-	var x0 := (size.x - largura) / 2.0
+	e.alignment = BoxContainer.ALIGNMENT_CENTER
+	e.add_theme_constant_override("separation", 6)
 	for i in 3:
-		var centro := Vector2(x0 + tamanho / 2.0 + i * (tamanho + 8), tamanho / 2.0)
-		var pts := PackedVector2Array()
-		for k in 10:
-			var raio := tamanho / 2.0 if k % 2 == 0 else tamanho / 4.6
-			var ang := -PI / 2.0 + k * PI / 5.0
-			pts.append(centro + Vector2(cos(ang), sin(ang)) * raio)
-		draw_colored_polygon(pts, Tema.AMBAR if i < cheias else Tema.LINHA)
+		var t := Tema.textura("res://arte/hd/ui/%s.png" % ("estrela" if i < n else "estrela_vazia"))
+		var lado := tam * (1.18 if i == 1 else 1.0)
+		t.custom_minimum_size = Vector2(lado, lado)
+		t.size_flags_vertical = Control.SIZE_SHRINK_END if i != 1 else Control.SIZE_SHRINK_BEGIN
+		e.add_child(t)
+	return e

@@ -1,8 +1,16 @@
 class_name ResultadoUI
 extends Panel
-## Tela de resultado do atendimento: nota, ganhos, desfecho e feedback.
+## Tela de resultado do atendimento: estrelas, nota, ganhos, desfecho (com
+## ilustração) e o que acertou, faltou ou atrasou.
 
 signal fechou
+
+## Ilustração de cada destino (arte/hd/ilustracoes); sem entrada = sem imagem.
+const ILUSTRACOES := {
+	"samu": "desfecho_ambulancia",
+	"retorno-exames": "desfecho_a_pe",
+	"liberar": "desfecho_a_pe",
+}
 
 var caso: Dictionary
 var r: Dictionary
@@ -17,6 +25,7 @@ static func criar(caso_: Dictionary, resultado: Dictionary) -> ResultadoUI:
 
 func _ready() -> void:
 	theme = Tema.tema()
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var rol := ScrollContainer.new()
 	rol.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -24,102 +33,146 @@ func _ready() -> void:
 	add_child(rol)
 	var margem := MarginContainer.new()
 	margem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for lado in ["left", "right", "top", "bottom"]:
+	for lado in ["left", "right", "bottom"]:
 		margem.add_theme_constant_override("margin_" + lado, 8)
+	margem.add_theme_constant_override("margin_top", 6)
 	rol.add_child(margem)
-	var papel := Tema.folha()
-	margem.add_child(papel)
+	var painel := PanelContainer.new()
+	painel.add_theme_stylebox_override("panel", Tema.peca("painel_resultado", 0.3, [18.0, 12.0, 18.0, 20.0]))
+	margem.add_child(painel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
-	papel.add_child(col)
+	painel.add_child(col)
+
+	# faixa do título
+	var faixa := Tema.imagem_ui("faixa_titulo", 300)
+	faixa.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var titulo := Tema.contornado(Tema.titulo_pixel("ATENDIMENTO CONCLUÍDO!", 15, Color("#fff4cf")), Color("#1d4a45"), 6)
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	titulo.autowrap_mode = TextServer.AUTOWRAP_OFF
+	titulo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	titulo.offset_bottom = -6
+	faixa.add_child(titulo)
+	col.add_child(faixa)
 
 	# placar
-	col.add_child(Estrelas.criar(int(r.estrelas), 36))
-	var nota := Tema.titulo_pixel("%d/100" % int(r.nota), 40)
+	col.add_child(Estrelas.criar(int(r.estrelas), 54))
+	var nota := Tema.contornado(Tema.titulo_pixel("%d/100" % int(r.nota), 40, Tema.OURO), Color("#5a3510"), 10)
 	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(nota)
+	var frases := ["Revise o caso com calma", "Dá para melhorar", "Bom atendimento!", "Desempenho perfeito!"]
+	var sub := PanelContainer.new()
+	sub.add_theme_stylebox_override("panel", Tema.peca("fita", 0.24, [16.0, 3.0, 16.0, 3.0]))
+	sub.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sub.add_child(Tema.titulo_pixel(String(frases[clampi(int(r.estrelas), 0, 3)]).to_upper(), 13))
+	col.add_child(sub)
 
-	var ganhos := GridContainer.new()
-	ganhos.columns = 2
-	ganhos.add_theme_constant_override("h_separation", 6)
-	ganhos.add_theme_constant_override("v_separation", 6)
+	# ganhos: quatro quadrinhos
+	var ganhos := HBoxContainer.new()
+	ganhos.add_theme_constant_override("separation", 4)
 	var rep: int = r.reputacao
-	for g in [["+%d" % int(r.xp), "XP", "estrela"], ["+%d" % int(r.moedas), "moedas", "moeda"], [("+%d" % rep) if rep > 0 else str(rep), "reputação", "coracao"], [str(int(r.tempo_total)), "minutos", "relogio"]]:
+	for g in [["XP", "+%d" % int(r.xp), "estrela"], ["MOEDAS", "+%d" % int(r.moedas), "moeda"],
+			["REPUTAÇÃO", ("+%d" % rep) if rep > 0 else str(rep), "coracao"], ["TEMPO", "%d min" % int(r.tempo_total), "relogio"]]:
 		var p := PanelContainer.new()
 		p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		p.add_theme_stylebox_override("panel", Tema.cartao())
-		var h := HBoxContainer.new()
-		h.add_theme_constant_override("separation", 8)
-		h.add_child(Tema.icone(g[2]))
-		var n := Tema.titulo_pixel(g[0], 18)
+		p.add_theme_stylebox_override("panel", EstiloHD.vertical("quadro_recompensa", 90, 40, [4.0, 3.0, 4.0, 8.0]))
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 3)
+		var cab := Tema.titulo_pixel(g[0], 10, Tema.MADEIRA_ESCURA)
+		cab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cab.autowrap_mode = TextServer.AUTOWRAP_OFF
+		v.add_child(cab)
+		var ic := Tema.icone(g[2], 26)
+		ic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(ic)
+		var n := Tema.titulo_pixel(g[1], 13)
+		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		n.autowrap_mode = TextServer.AUTOWRAP_OFF
-		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		h.add_child(n)
-		var l := Tema.rotulo(g[1], 12, Tema.SUAVE)
-		l.autowrap_mode = TextServer.AUTOWRAP_OFF
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		h.add_child(l)
-		p.add_child(h)
+		v.add_child(n)
+		p.add_child(v)
 		ganhos.add_child(p)
 	col.add_child(ganhos)
 
-	# desfecho
+	# o que aconteceu (com ilustração)
 	var destino: Dictionary = r.destino
-	var cor_borda := Tema.VERDE if destino.resultado == "ideal" else Tema.AMBAR if destino.resultado == "aceitavel" else Tema.VERMELHO
-	var est := Tema.cartao()
-	est.border_width_left = 4
-	est.border_color = cor_borda
-	col.add_child(_bloco("O que aconteceu", [destino.desfecho, destino.porque], est))
+	var caixa := _caixa_com_aba("O QUE ACONTECEU")
+	var miolo: VBoxContainer = caixa.get_meta("miolo")
+	if ILUSTRACOES.has(destino.id):
+		var ilu := Tema.textura("res://arte/hd/ilustracoes/%s.jpg" % ILUSTRACOES[destino.id])
+		ilu.custom_minimum_size = Vector2(0, 150)
+		miolo.add_child(ilu)
+	miolo.add_child(Tema.rotulo(destino.desfecho, 13))
+	miolo.add_child(Tema.rotulo(destino.porque, 12, Tema.SUAVE))
+	col.add_child(caixa)
 
-	_lista(col, "Faltou", r.faltou, Tema.VERMELHO_CLARO)
-	_lista(col, "Erros", r.erros, Tema.VERMELHO_CLARO)
-	_lista(col, "Fora do prazo", r.atrasos, Tema.AMBAR_CLARO)
-	_lista(col, "Você acertou", r.acertos, Tema.VERDE_CLARO)
-	_lista(col, "Sem o equipamento", r.trancadas, Tema.FUNDO)
+	_faixa(col, "Você acertou", r.acertos, "verde", "certo")
+	_faixa(col, "Faltou", r.faltou, "vermelha", "alerta")
+	_faixa(col, "Erros", r.erros, "vermelha", "errado")
+	_faixa(col, "Fora do prazo", r.atrasos, "amarela", "relogio")
+	_faixa(col, "Sem o equipamento", r.trancadas, "amarela", "cadeado")
 
-	col.add_child(_bloco("Para levar", [caso.ensinamento], Tema.cartao(Color("#fffaf0"), Tema.VERDE)))
+	var levar := _caixa_com_aba("PARA LEVAR")
+	(levar.get_meta("miolo") as VBoxContainer).add_child(Tema.rotulo(caso.ensinamento, 13))
+	col.add_child(levar)
 	var refs: Array = caso.referencias.map(func(x): return "• " + x.texto)
-	col.add_child(_bloco("Referências", refs, Tema.cartao(), 12))
+	col.add_child(Tema.rotulo("Referências", 13, Tema.TINTA, true))
+	for t in refs:
+		col.add_child(Tema.rotulo(t, 11, Tema.SUAVE))
 	if caso.revisao.status == "rascunho":
-		col.add_child(Tema.rotulo("Caso em rascunho, aguardando revisão médica. Conteúdo educacional; não substitui orientação médica.", 12, Tema.SUAVE))
+		col.add_child(Tema.rotulo("Caso em rascunho, aguardando revisão médica. Conteúdo educacional; não substitui orientação médica.", 11, Tema.SUAVE))
 
-	var voltar := Tema.botao_primario("Voltar ao postinho")
+	var voltar := Tema.botao_laranja("Voltar ao postinho")
 	voltar.name = "voltar"
+	voltar.custom_minimum_size = Vector2(240, 46)
+	voltar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	voltar.pressed.connect(func(): fechou.emit())
 	col.add_child(voltar)
 
 
-func _bloco(titulo: String, textos: Array, estilo: StyleBox, tamanho := 14) -> PanelContainer:
+func _caixa_com_aba(titulo: String) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", estilo)
+	p.add_theme_stylebox_override("panel", EstiloHD.vertical("caixa_aconteceu", 90, 40, [14.0, 4.0, 14.0, 12.0]))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
-	v.add_child(Tema.rotulo(titulo, 15, Tema.TINTA, true))
-	for i in textos.size():
-		v.add_child(Tema.rotulo(textos[i], tamanho, Tema.TINTA if i == 0 else Tema.SUAVE))
+	var t := Tema.titulo_pixel(titulo, 13, Tema.MADEIRA_ESCURA)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.autowrap_mode = TextServer.AUTOWRAP_OFF
+	v.add_child(t)
+	var espaco := Control.new()
+	espaco.custom_minimum_size.y = 2
+	v.add_child(espaco)
 	p.add_child(v)
+	p.set_meta("miolo", v)
 	return p
 
 
-func _lista(col: VBoxContainer, titulo: String, itens: Array, cor: Color) -> void:
+func _faixa(col: VBoxContainer, titulo: String, itens: Array, cor: String, icone: String) -> void:
 	if itens.is_empty():
 		return
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", Tema.caixa(cor, 10, Color.TRANSPARENT, 0, 12))
+	p.add_theme_stylebox_override("panel", Tema.peca("faixa_" + cor, 0.3, [12.0, 9.0, 12.0, 10.0]))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	p.add_child(h)
+	var ic := Tema.icone(icone, 26)
+	ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(ic)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	v.add_child(Tema.rotulo(titulo, 15, Tema.TINTA, true))
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 4)
+	h.add_child(v)
+	v.add_child(Tema.titulo_pixel(titulo.to_upper(), 14))
 	for item in itens:
 		var rt := RichTextLabel.new()
 		rt.bbcode_enabled = true
 		rt.fit_content = true
 		rt.scroll_active = false
-		rt.add_theme_font_size_override("normal_font_size", 14)
-		rt.add_theme_font_size_override("bold_font_size", 14)
+		rt.add_theme_font_size_override("normal_font_size", 12)
+		rt.add_theme_font_size_override("bold_font_size", 12)
 		var rotulo: String = item.rotulo
 		if not (rotulo.ends_with(".") or rotulo.ends_with("?")):
 			rotulo += "."
 		rt.text = "[b]%s[/b] %s" % [rotulo.replace("[", "[lb]"), String(item.porque).replace("[", "[lb]")]
 		v.add_child(rt)
-	p.add_child(v)
 	col.add_child(p)

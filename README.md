@@ -21,11 +21,12 @@ O design completo está em [`docs/GDD.md`](docs/GDD.md).
 
 ```
 content/casos/        casos clínicos em JSON (o conteúdo médico)
+content/mapas/        disposição das salas (móveis, área andável, caminhos)
 scripts/motor/        motor de atendimento, validação de casos, gerador de ECG
 scripts/jogo/         estado global (autoload Jogo), personagem, cena do postinho
 scripts/ui/           tema, telas de atendimento e resultado, ECG, estrelas
-ferramentas/arte/     scripts Python que desenham toda a pixel art
-arte/gerado/          PNGs gerados (não editar à mão: rode o gerador)
+ferramentas/arte/     recorte das imagens do Gemini (referencias/) e prévia do mapa
+arte/hd/              arte do jogo em resolução original (gerada: rode o importador)
 arte/fontes/          fontes OFL
 testes/               testes do motor, teste de cliques reais e roteiro de capturas
 docs/                 design, créditos e capturas
@@ -33,12 +34,13 @@ docs/                 design, créditos e capturas
 
 ## Comandos
 
-Precisa do Godot 4.8 (`godot` no PATH) e de Python 3 com Pillow para a arte.
+Precisa do Godot 4.8 (`godot` no PATH) e de Python 3 com Pillow, NumPy e SciPy para a arte.
 
 ```bash
 godot --path .                                                   # jogar
 godot --headless --path . --script res://testes/rodar_testes.gd  # testes do motor
-python3 ferramentas/arte/gerar.py --previa                       # refazer a arte (inclui a convertida do Gemini)
+python3 ferramentas/arte/importar_hd.py                          # recortar a arte do Gemini para arte/hd
+python3 ferramentas/arte/previa_mapa.py previa.png --pes         # conferir a sala e os obstáculos
 ```
 
 Testes que abrem o jogo (em servidor sem tela, use `xvfb-run -a` na frente):

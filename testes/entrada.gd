@@ -49,13 +49,13 @@ func _rodar() -> void:
 
 	# tocar no chão faz o jogador andar
 	var antes: Vector2 = cena.jogador.position
-	var tela: Vector2 = cena.get_canvas_transform() * Vector2(120, 170)
+	var tela: Vector2 = cena.get_canvas_transform() * Vector2(700, 1180)
 	await _clicar(tela)
 	await _esperar(1.2)
 	checar(cena.jogador.position.distance_to(antes) > 10, "tocar no chão move o jogador")
 
 	# tocar no paciente leva o jogador até ele e libera o botão Atender
-	await _clicar(cena.get_canvas_transform() * (cena.paciente.position + Vector2(0, -12)))
+	await _clicar(cena.get_canvas_transform() * cena.ponto_toque_paciente())
 	await _esperar(2.5)
 	checar(cena._botao.visible, "perto do paciente aparece o botão Atender")
 	await _clicar_no(cena._botao)
@@ -68,11 +68,7 @@ func _rodar() -> void:
 	await _clicar_no(b)
 	checar(ui.prontuario.size() == 1, "clicar numa ação registra no prontuário")
 
-	var abas: TabBar = ui.find_child("*TabBar*", true, false)
-	if abas == null:
-		for n in ui.find_children("*", "TabBar", true, false):
-			abas = n
-	await _clicar(abas.get_global_rect().position + abas.get_tab_rect(3).get_center())
+	await _clicar_no(ui.find_child("aba_medidas", true, false))
 	await _esperar(0.1)
 	checar(ui.aba == "medidas", "tocar na aba Conduta troca de aba")
 

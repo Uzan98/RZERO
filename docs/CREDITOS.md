@@ -1,8 +1,10 @@
 # Créditos e licenças
 
 ## Arte
-Toda a pixel art (cenário, móveis, personagens, ícones) é desenhada por código em
-`ferramentas/arte/`, com a paleta de `ferramentas/arte/paleta.py`. Feita para este projeto.
+A arte (sala, móveis, personagens, retratos, ícones, interface e ilustrações) foi
+gerada no Gemini para este projeto, a partir dos pedidos em `docs/arte/`. As imagens
+originais ficam em `ferramentas/arte/referencias/` e são recortadas, sem redesenho,
+por `ferramentas/arte/importar_hd.py` para `arte/hd/`.
 
 ## Fontes
 | Fonte | Uso | Licença |

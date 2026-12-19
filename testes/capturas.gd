@@ -36,7 +36,7 @@ func _rodar() -> void:
 	await _foto("1-chegando")
 	while cena.fase != "esperando":
 		await _esperar(0.2)
-	cena.jogador.andar_para(Vector2(64, 112))
+	cena.jogador.andar_para(cena.ponto("perto_paciente"))
 	await _esperar(1.6)
 	await _foto("2-perto-do-paciente")
 
@@ -66,6 +66,13 @@ func _rodar() -> void:
 	await _esperar(0.4)
 	await _foto("6-resultado")
 	var res: ResultadoUI = cena._tela
+	var rol_res: ScrollContainer = res.get_child(0)
+	rol_res.scroll_vertical = 520
+	await _esperar(0.2)
+	await _foto("6b-resultado-meio")
+	rol_res.scroll_vertical = 100000
+	await _esperar(0.2)
+	await _foto("6c-resultado-fim")
 	print("nota: ", res.r.nota, " estrelas: ", res.r.estrelas)
 	res.fechou.emit()
 	await _esperar(0.3)
