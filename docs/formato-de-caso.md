@@ -36,6 +36,7 @@ Um arquivo JSON por caso em `content/casos/`. `nucleo/validador.gd` recusa o que
 ## Bom caso
 
 - A hipótese mais óbvia na chegada **não** é sempre a certa, mas a pista que vira o jogo está ao alcance.
-- 1 ou 2 pistas neutras tentadoras. Nenhuma pista sozinha fecha o caso, exceto exame caro (`custo` 2).
+- Pelo menos 1 **pista-isca**: achado verdadeiro que pesa mais para uma hipótese errada. O `porque` diz por que ela engana. Se o achado também cabe na correta, dê a ela um peso positivo menor. O validador exige; `ferramentas/simular.gd` mostra com que frequência a liderança troca.
+- Até 2 pistas neutras tentadoras. Nenhuma pista sozinha fecha o caso, exceto exame caro (`custo` 2).
 - Cada noite mostra 6 das pistas. Precisa haver sorteio com um tipo de cada em que a correta passa de 80% dentro das `acoes` (os testes conferem 200 sorteios por caso).
 - As condutas perigosas são erros que gente boa comete, não absurdos.

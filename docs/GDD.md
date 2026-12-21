@@ -43,7 +43,7 @@ Depois vem a **conduta**: ideal, aceitável ou perigosa. O tamanho do texto não
 
 Sair no meio não desfaz nada: pistas, leituras e aposta voltam como estavam.
 
-**Conferido em `ferramentas/simular.gd`** (1.000 plantões por estratégia): quem não lê acerta 25%; quem lê ao acaso, 50%; quem lê bem 70% das vezes, 88%. Para esse jogador, apostar conforme a barra rende mais que cravar Certeza sempre (1.757 contra 1.658 pontos) e termina 93% dos plantões, contra 58%. Para quem lê 85%, os dois empatam.
+**Conferido em `ferramentas/simular.gd`** (1.000 plantões por estratégia): quem não lê acerta 25%; quem lê ao acaso, 48%; quem lê bem 70% das vezes, 81%. Para esse jogador, apostar conforme a barra rende mais que cravar Certeza sempre (1.541 contra 1.405 pontos) e termina 82% dos plantões, contra 40%. A hipótese da frente troca em 19% dos atendimentos lidos certo, cerca de uma vez a cada plantão. Para quem lê 85%, os dois empatam.
 
 ### A cada paciente: a melhoria
 Entre um paciente e outro, escolha 1 de 3 melhorias (comum, rara ou lendária). Elas se combinam e fazem cada plantão ser diferente.

@@ -98,21 +98,35 @@
       "tipo": "perguntar",
       "rotulo": "Alergias e doenças",
       "custo": 1,
-      "achado": "“Tenho bombinha de asma na bolsa, faz tempo que não uso. Camarão já me deu umas bolinhas.”",
+      "achado": "“Tenho asma desde criança. Esse mês usei a bombinha quase todo dia.”",
       "leitura": {
         "sentido": "favorece",
         "alvos": [
-          "asma",
-          "anafilaxia",
+          "asma"
+        ]
+      },
+      "efeitos": {
+        "asma": 2,
+        "anafilaxia": 1
+      },
+      "porque": "Asma descontrolada favorece crise de asma. Ela também aumenta o risco de anafilaxia grave, então não encerre a busca aqui."
+    },
+    {
+      "id": "antes",
+      "tipo": "perguntar",
+      "rotulo": "Já teve placas assim antes?",
+      "custo": 1,
+      "achado": "“Já, duas vezes. Só placa e coceira. Tomei antialérgico e no outro dia tinha sumido.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
           "urticaria"
         ]
       },
       "efeitos": {
-        "asma": 1,
-        "anafilaxia": 1,
-        "urticaria": 1
+        "urticaria": 2
       },
-      "porque": "Asma e reação antiga a camarão deixam em aberto crise de asma, urticária e anafilaxia. E a asma aumenta o risco de anafilaxia grave."
+      "porque": "Crises antigas só de pele favorecem urticária. Mas reação leve no passado não garante que a de hoje também seja."
     },
     {
       "id": "pele",

@@ -34,13 +34,13 @@
       "id": "demencia",
       "nome": "Demência avançando",
       "previa": 3,
-      "porque_nao": "Demência leva meses ou anos. Ele jogava truco no domingo e trocou tudo em um dia: isso é delirium, e delirium tem causa."
+      "porque_nao": "Demência leva meses ou anos. Ele esquecia coisas, mas jogava truco no domingo e trocou tudo em um dia: isso é delirium, e delirium tem causa."
     },
     {
       "id": "pneumonia",
       "nome": "Pneumonia com sepse",
       "previa": 2,
-      "porque_nao": "A saturação de 93% puxa para o pulmão, mas sem tosse e com ausculta pobre o foco era outro. A sepse sozinha já acelera a respiração."
+      "porque_nao": "A saturação de 93% e o estertor puxavam para o pulmão, mas a bexiga cheia e o flanco dolorido mostraram outro foco. A sepse sozinha já acelera a respiração."
     },
     {
       "id": "sepse",
@@ -88,21 +88,21 @@
       "porque": "Remédio é causa comum de delirium e a pergunta é obrigatória. Nada mudou, mas os da pressão precisam parar hoje."
     },
     {
-      "id": "tosse",
+      "id": "memoria",
       "tipo": "perguntar",
-      "rotulo": "Tosse, catarro ou engasgo?",
+      "rotulo": "Como andava a memória dele?",
       "custo": 1,
-      "achado": "A filha conta: “Não tossiu nenhuma vez. Come sozinho e não engasga.”",
+      "achado": "A filha conta: “Faz uns dois anos que repete história e esquece panela no fogo. Mas se vira sozinho.”",
       "leitura": {
-        "sentido": "afasta",
+        "sentido": "favorece",
         "alvos": [
-          "pneumonia"
+          "demencia"
         ]
       },
       "efeitos": {
-        "pneumonia": -1
+        "demencia": 2
       },
-      "porque": "Idoso pode ter pneumonia sem tosse, então ela só perde força. Não descarte ainda."
+      "porque": "Esquecimento de anos favorece demência. E é ela o maior risco para delirium: memória ruim antes não explica a piora de agora."
     },
     {
       "id": "urina",
@@ -126,13 +126,17 @@
       "tipo": "examinar",
       "rotulo": "Auscultar os pulmões",
       "custo": 1,
-      "achado": "Alguns estertores finos nas bases, que somem depois que ele tosse.",
+      "achado": "Estertores finos na base direita, mais fracos depois que ele tosse.",
       "leitura": {
-        "sentido": "neutra",
-        "alvos": []
+        "sentido": "favorece",
+        "alvos": [
+          "pneumonia"
+        ]
       },
-      "efeitos": {},
-      "porque": "Estertor que some com a tosse é pulmão mal aberto de quem ficou deitado. Tentador, mas não é foco."
+      "efeitos": {
+        "pneumonia": 2
+      },
+      "porque": "Estertor de um lado, com saturação de 93%, favorece pneumonia. Mas pulmão mal aberto de quem ficou deitado faz igual: procure outro foco."
     },
     {
       "id": "atencao",

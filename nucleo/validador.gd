@@ -41,6 +41,7 @@ static func caso(c: Dictionary) -> Array[String]:
 		_exigir(e, n >= 2, "menos de 2 pistas do tipo '%s'" % tipo)
 	for p: Dictionary in c.pistas:
 		_pista(e, p, ids)
+	_exigir(e, c.pistas.any(func(p: Dictionary) -> bool: return e_isca(c, p)), "falta uma pista-isca")
 
 	var qualidades: Array = c.condutas.map(func(k: Dictionary) -> String: return k.qualidade)
 	_exigir(e, c.condutas.size() == 4 and qualidades.count("ideal") == 1 and qualidades.count("aceitavel") == 1
@@ -58,6 +59,11 @@ static func caso(c: Dictionary) -> Array[String]:
 	_exigir(e, c.revisao.status in ["rascunho", "aprovado"], "status de revisão inválido")
 	_exigir(e, c.revisao.status == "rascunho" or c.revisao.revisor != "", "aprovado sem revisor")
 	return e
+
+
+## Achado verdadeiro que pesa mais para uma hipótese errada do que para a certa.
+static func e_isca(c: Dictionary, p: Dictionary) -> bool:
+	return p.leitura.sentido == "favorece" and not p.leitura.alvos.has(c.diagnostico)
 
 
 ## O tamanho do texto não pode entregar a resposta: a ideal não é a mais longa

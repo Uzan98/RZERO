@@ -131,17 +131,40 @@
       "porque": "A infecção antiga pode deixar cicatriz na trompa, e o embrião fica preso no caminho. Também marca risco de nova infecção."
     },
     {
+      "id": "cisto-antigo",
+      "tipo": "perguntar",
+      "rotulo": "Já fez ultrassom antes?",
+      "custo": 1,
+      "achado": "“Faz dois meses. Deu um cisto de quatro centímetros no ovário direito. Mandaram só acompanhar.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "cisto"
+        ]
+      },
+      "efeitos": {
+        "cisto": 2
+      },
+      "porque": "Cisto conhecido do mesmo lado da dor favorece cisto roto. Mas ele não exclui gravidez: o beta-hCG continua obrigatório."
+    },
+    {
       "id": "abdome",
       "tipo": "examinar",
       "rotulo": "Palpar o abdome",
       "custo": 1,
-      "achado": "Tenso, doloroso embaixo e à direita, com dor ao soltar a mão.",
+      "achado": "Dor maior embaixo e à direita, no ponto de McBurney, com dor ao soltar a mão.",
       "leitura": {
-        "sentido": "neutra",
-        "alvos": []
+        "sentido": "favorece",
+        "alvos": [
+          "apendicite"
+        ]
       },
-      "efeitos": {},
-      "porque": "Sangue, pus ou cisto roto irritam o peritônio do mesmo jeito. O exame avisa que é grave, mas não diz de onde veio."
+      "efeitos": {
+        "apendicite": 2,
+        "ectopica": 1,
+        "cisto": 1
+      },
+      "porque": "Esse ponto lembra apendicite. Mas sangue de trompa ou de cisto irrita o peritônio do mesmo jeito: o exame diz que é grave, não de onde veio."
     },
     {
       "id": "perfusao",

@@ -222,9 +222,19 @@ func teste_leitura_tem_sentido() -> void:
 
 
 func teste_leitura_neutra() -> void:
+	var a := Atendimento.new(_conteudo.caso("tep"))
+	a.pedir("ecg")
+	ok(a.ler("").acertou, "taquicardia sinusal não separa as hipóteses")
+
+
+## Quem lê a isca e depois o exame certo precisa ver a liderança trocar.
+func teste_isca_e_virada() -> void:
 	var a := _iam()
-	a.pedir("comida")
-	ok(a.ler("").acertou, "feijoada não muda nada")
+	a.pedir("azia")
+	ok(not a.ler("drge").virou, "a primeira líder não é virada")
+	ok(Atendimento.lider(a.probabilidades()) == "drge", "azia antiga põe o refluxo na frente")
+	a.pedir("ecg")
+	ok(a.ler("iam").virou, "o ECG vira o jogo")
 
 
 func teste_acoes_acabam() -> void:

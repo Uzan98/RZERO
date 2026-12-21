@@ -98,17 +98,18 @@
       "tipo": "perguntar",
       "rotulo": "Já teve derrame ou convulsão?",
       "custo": 1,
-      "achado": "“Nunca, meu bem. Só a pressão e o açúcar, faz vinte anos.”",
+      "achado": "A neta conta: “Convulsão, nunca. Ano passado a boca entortou e voltou em uma hora. Falaram em princípio de derrame.”",
       "leitura": {
-        "sentido": "afasta",
+        "sentido": "favorece",
         "alvos": [
-          "convulsao"
+          "avc"
         ]
       },
       "efeitos": {
+        "avc": 2,
         "convulsao": -1
       },
-      "porque": "Nunca ter convulsionado enfraquece a crise epiléptica. Pressão alta e diabetes são risco para AVC, mas o remédio do açúcar também derruba a glicemia."
+      "porque": "Um ataque isquêmico transitório antes favorece AVC agora. Mas quem tem risco de AVC também toma remédio que derruba a glicemia. Meça."
     },
     {
       "id": "comida",

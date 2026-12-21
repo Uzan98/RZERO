@@ -9,7 +9,7 @@ extends Control
 ## Falha se um botão visível for menor que o alvo mínimo, se algo sair da tela
 ## ou encostar na borda, ou se a partida travar.
 
-const PASSOS_MAXIMOS := 400
+const PASSOS_POR_PLANTAO := 400
 
 var _pasta := ""
 var _erra := false
@@ -96,7 +96,7 @@ func _ir_ao_chefe() -> void:
 
 
 func _jogar() -> void:
-	for passo in PASSOS_MAXIMOS:
+	for passo in PASSOS_POR_PLANTAO * maxi(1, _ate):
 		await _assentar()
 		await _conferir()
 		if _retoma and _jogo.tela is TelaInicio:

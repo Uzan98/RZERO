@@ -62,19 +62,18 @@
       "tipo": "perguntar",
       "rotulo": "Doenças e hábitos",
       "custo": 1,
-      "achado": "“Pressão alta faz trinta anos. Larguei o remédio porque dava tosse. Fumo desde os quinze.”",
+      "achado": "“Pressão alta faz trinta anos, larguei o remédio. Fumo desde os quinze. Meu irmão morreu do coração aos cinquenta.”",
       "leitura": {
         "sentido": "favorece",
         "alvos": [
-          "iam",
-          "disseccao"
+          "iam"
         ]
       },
       "efeitos": {
-        "iam": 1,
+        "iam": 2,
         "disseccao": 1
       },
-      "porque": "Pressão alta sem controle é o principal risco da dissecção e também leva a infarto. Serve para os dois lados."
+      "porque": "Cigarro e morte cedo na família pesam para infarto. Mas pressão alta sem controle é o principal risco da dissecção, e ninguém disse do que o irmão morreu."
     },
     {
       "id": "caminho",
@@ -210,11 +209,15 @@
       "custo": 2,
       "achado": "31 ng/L (referência: até 14).",
       "leitura": {
-        "sentido": "neutra",
-        "alvos": []
+        "sentido": "favorece",
+        "alvos": [
+          "iam"
+        ]
       },
-      "efeitos": {},
-      "porque": "Troponina mede dano no músculo, não a causa. Ela também sobe na dissecção, e aqui empurra você para a heparina."
+      "efeitos": {
+        "iam": 2
+      },
+      "porque": "Troponina alta favorece infarto, mas mede dano no músculo, não a causa. Ela também sobe na dissecção, e aqui empurra você para a heparina."
     },
     {
       "id": "usg",

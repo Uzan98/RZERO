@@ -34,7 +34,7 @@
       "id": "gastroenterite",
       "nome": "Gastroenterite",
       "previa": 3,
-      "porque_nao": "Faltaram diarreia, febre e alguém mais doente. E gastroenterite não faz ninguém perder sete quilos em um mês."
+      "porque_nao": "A virose da irmã enganou, mas faltaram diarreia e febre. E gastroenterite não faz ninguém perder sete quilos em um mês."
     },
     {
       "id": "apendicite",
@@ -128,6 +128,23 @@
       "porque": "Vômito sem diarreia não fecha gastroenterite. Procure a causa fora do tubo digestivo."
     },
     {
+      "id": "contato",
+      "tipo": "perguntar",
+      "rotulo": "Alguém em casa esteve doente?",
+      "custo": 1,
+      "achado": "“Minha irmã pegou uma virose essa semana. Vomitou dois dias e melhorou.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "gastroenterite"
+        ]
+      },
+      "efeitos": {
+        "gastroenterite": 2
+      },
+      "porque": "Contato com virose favorece gastroenterite. Só que infecção também é gatilho de cetoacidose: ter uma não exclui a outra."
+    },
+    {
       "id": "abdome",
       "tipo": "examinar",
       "rotulo": "Palpar o abdome",
@@ -189,11 +206,16 @@
       "custo": 1,
       "achado": "Leucócitos 14.900/mm³, sem desvio importante. Hematócrito 51%.",
       "leitura": {
-        "sentido": "neutra",
-        "alvos": []
+        "sentido": "favorece",
+        "alvos": [
+          "apendicite"
+        ]
       },
-      "efeitos": {},
-      "porque": "A própria cetoacidose sobe os leucócitos, mesmo sem infecção. O hematócrito alto só mostra que ele está seco."
+      "efeitos": {
+        "apendicite": 2,
+        "cetoacidose": 1
+      },
+      "porque": "Leucócito alto com dor na barriga lembra apendicite. Mas a própria cetoacidose sobe os leucócitos sem infecção, e o hematócrito mostra que ele está seco."
     },
     {
       "id": "gasometria",

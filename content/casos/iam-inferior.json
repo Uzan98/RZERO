@@ -115,13 +115,47 @@
       "tipo": "perguntar",
       "rotulo": "O que comeu hoje?",
       "custo": 1,
-      "achado": "“Dois pratos de feijoada no almoço. Minha mulher comeu igual e tá ótima.”",
+      "achado": "“Dois pratos de feijoada no almoço. Passei a tarde arrotando azedo, queimando até a garganta.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "drge"
+        ]
+      },
+      "efeitos": {
+        "drge": 2
+      },
+      "porque": "Azedo que sobe depois de comer muito favorece refluxo. Mas quem tem refluxo também infarta: isso não dispensa o ECG."
+    },
+    {
+      "id": "azia",
+      "tipo": "perguntar",
+      "rotulo": "Já sentiu isso antes?",
+      "custo": 1,
+      "achado": "“Azia eu tenho há anos, sempre que exagero. Tomo omeprazol quando lembro. Hoje tá mais forte.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "drge"
+        ]
+      },
+      "efeitos": {
+        "drge": 2
+      },
+      "porque": "Azia antiga favorece refluxo. O perigo é parar aí: dor mais forte que a de costume pede ECG, mesmo em quem já tem azia."
+    },
+    {
+      "id": "familia",
+      "tipo": "perguntar",
+      "rotulo": "Mais alguém passou mal?",
+      "custo": 1,
+      "achado": "“Minha mulher comeu igual e tá ótima.”",
       "leitura": {
         "sentido": "neutra",
         "alvos": []
       },
       "efeitos": {},
-      "porque": "A feijoada é a explicação do paciente, não um achado. Comer muito não protege ninguém de infarto."
+      "porque": "Isso só enfraquece comida estragada, que nem está na lista. Não separa infarto de refluxo."
     },
     {
       "id": "abdome",

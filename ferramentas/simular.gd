@@ -4,6 +4,7 @@ extends SceneTree
 ## Rodar sempre que mudar pontos, ações, leitura ou melhorias.
 
 const PLANTOES := 1000
+const ATENDIMENTOS_POR_CASO := 300
 ## nome, quantas pistas, como lê, como decide, certeza (0 = pela barra), conduta
 const ESTRATEGIAS := [
 	["sem ler, segue a barra, Certeza", 99, "nada", "barra", 3, "longa"],
@@ -40,8 +41,30 @@ func _initialize() -> void:
 		var v: Array = _calibragem["0.7"].get(faixa, [0, 0])
 		if v[1] > 0:
 			print("  %d a %d%%: %3.0f%%  (%d casos)" % [faixa * 10, faixa * 10 + 10, 100.0 * v[0] / v[1], v[1]])
+	_viradas()
 	_conteudo.free()
 	quit()
+
+
+## Em quantos atendimentos a hipótese da frente troca, lendo tudo certo em ordem sorteada.
+func _viradas() -> void:
+	var soma := 0
+	var linhas: Array[String] = []
+	for c: Dictionary in _conteudo.casos:
+		var n := 0
+		for semente in ATENDIMENTOS_POR_CASO:
+			_rng.seed = semente
+			var a := Atendimento.new(c, null, 0, semente)
+			var virou := false
+			while a.tem_pista_possivel():
+				var livres: Array = a.pistas.filter(a.pode_pedir)
+				a.pedir(livres[_rng.randi() % livres.size()].id)
+				virou = _ler(a, "1.0").virou or virou
+			n += int(virou)
+		soma += n
+		linhas.append("  %-16s %3.0f%%" % [c.id, 100.0 * n / ATENDIMENTOS_POR_CASO])
+	print("\nA hipótese da frente troca em %.0f%% dos atendimentos lidos certo:" % (100.0 * soma / ATENDIMENTOS_POR_CASO / _conteudo.casos.size()))
+	print("\n".join(linhas))
 
 
 func _simular(e: Array, n: int) -> void:

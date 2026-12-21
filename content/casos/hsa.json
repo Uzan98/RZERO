@@ -119,15 +119,33 @@
       "leitura": {
         "sentido": "favorece",
         "alvos": [
-          "crise-hipertensiva",
-          "hsa"
+          "crise-hipertensiva"
         ]
       },
       "efeitos": {
-        "crise-hipertensiva": 1,
+        "crise-hipertensiva": 2,
         "hsa": 1
       },
-      "porque": "Cigarro e pressão alta são risco para aneurisma e também para crise hipertensiva. Preocupa, mas não separa."
+      "porque": "Largar o remédio favorece crise hipertensiva. Mas cigarro e pressão alta também são risco para um aneurisma romper."
+    },
+    {
+      "id": "sintomas",
+      "tipo": "perguntar",
+      "rotulo": "O que veio junto com a dor?",
+      "custo": 1,
+      "achado": "“Vomitei duas vezes e a luz tá me matando. Nas minhas crises também é assim.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "enxaqueca"
+        ]
+      },
+      "efeitos": {
+        "enxaqueca": 2,
+        "hsa": 1,
+        "meningite": 1
+      },
+      "porque": "Vômito e fotofobia são a cara da enxaqueca. Mas sangue ou pus na meninge dão os dois: pergunte como a dor começou."
     },
     {
       "id": "nuca",

@@ -82,13 +82,17 @@
       "tipo": "perguntar",
       "rotulo": "Anda muito estressada?",
       "custo": 1,
-      "achado": "“Fim de semestre, né? Tô dormindo mal. Ontem chorei por causa de uma prova.”",
+      "achado": "“Fim de semestre, né? Já tive duas crises de ansiedade este ano, com falta de ar e formigamento.”",
       "leitura": {
-        "sentido": "neutra",
-        "alvos": []
+        "sentido": "favorece",
+        "alvos": [
+          "ansiedade"
+        ]
       },
-      "efeitos": {},
-      "porque": "Estresse quase todo mundo tem. Ele não explica 91% de saturação, e ansiedade só se fecha depois de explicar esse número."
+      "efeitos": {
+        "ansiedade": 2
+      },
+      "porque": "Crise anterior favorece ansiedade. Mas ela não explica 91% de saturação, e quem é ansiosa também pode ter embolia."
     },
     {
       "id": "semana",

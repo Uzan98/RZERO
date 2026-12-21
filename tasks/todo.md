@@ -106,9 +106,9 @@ Oito momentos hoje passam sem peso. Cada um precisa ter versão com menos movime
 - [x] **3.7 Música que acompanha o risco** (M)
   - **Pronto:** 3 camadas (calma, tensa, chefe) que mudam com a estabilidade; botão separado de música e efeitos; licença anotada em `docs/CREDITOS.md`. **Depende de:** nada. **Arquivos:** `autoload/som.gd`, `telas/tela_ajustes.gd`
 
-- [ ] **3.8 [Você] Pistas-isca** (M)
-  - **Por quê:** medido com leitura toda certa, a hipótese líder só troca em 5% dos atendimentos de hipoglicemia e em 0% dos outros nove casos. Quase nenhuma pista favorece uma hipótese errada, então a primeira leitura já entrega a certa.
-  - **Pronto:** cada caso tem 1 ou 2 achados verdadeiros que favorecem outra hipótese (ex.: a queimação do seu Osvaldo a favor de refluxo); a virada aparece em 30 a 50% dos atendimentos; `ferramentas/simular.gd` ainda premia quem lê bem. **Depende de:** revisão médica (junto da 8.1). **Arquivos:** `content/casos/*.json`, `nucleo/validador.gd`
+- [ ] **3.8 [Você] Revisar as pistas-isca** (M)
+  - **Feito:** 1 ou 2 iscas em rascunho em cada caso; o validador exige pelo menos uma. A liderança troca em 19% dos atendimentos lidos certo (era 0%), cerca de uma vez por plantão. A meta inicial de 30 a 50% foi largada: com a virada em 19%, quem lê tudo certo já caiu de 94% para 88% de acerto, e subir mais puniria quem raciocina bem.
+  - **Pronto:** as 10 perguntas de "Pistas-isca" em `docs/revisao-medica.md` respondidas. **Só depois disso vai para o site.** **Arquivos:** `content/casos/*.json`
 
 **Checkpoint D:** 15 s de tela gravada, sem explicação, fazem alguém querer jogar. Medir quadros por segundo num Android simples.
 

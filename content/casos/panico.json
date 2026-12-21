@@ -62,19 +62,18 @@
       "tipo": "perguntar",
       "rotulo": "Como começou?",
       "custo": 1,
-      "achado": "“Do nada, na fila do mercado. Em dez minutos tava no pior. Agora parece que tá aliviando um pouco.”",
+      "achado": "“Do nada, na fila do mercado. O coração disparou de uma vez, como se ligassem um botão. Em dez minutos tava no pior.”",
       "leitura": {
         "sentido": "favorece",
         "alvos": [
-          "panico",
           "tsv"
         ]
       },
       "efeitos": {
-        "panico": 1,
-        "tsv": 1
+        "tsv": 2,
+        "panico": 1
       },
-      "porque": "Pânico atinge o pico em minutos e depois cede. A taquicardia supraventricular também começa do nada, então falta o ECG."
+      "porque": "Coração que dispara de uma vez favorece taquicardia supraventricular. Pânico também surge do nada e atinge o pico em minutos: falta o ECG."
     },
     {
       "id": "trombose",
@@ -124,6 +123,24 @@
       },
       "efeitos": {},
       "porque": "Estimulante pode imitar pânico, então a pergunta é obrigatória. Dois cafés de rotina não explicam nada."
+    },
+    {
+      "id": "respiracao",
+      "tipo": "perguntar",
+      "rotulo": "Como é a falta de ar?",
+      "custo": 1,
+      "achado": "“O ar não entra até o fundo. E dá uma pontada do lado quando eu puxo.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "tep": 2,
+        "panico": 1
+      },
+      "porque": "Pontada ao respirar obriga a pensar em embolia, mas quem hiperventila também sente. O que decide é a probabilidade clínica."
     },
     {
       "id": "pernas",
