@@ -198,7 +198,7 @@ Modos novos usam os mesmos casos; não criam conteúdo para revisar.
   - **Pronto:** 2 a 3 min só com perguntas rápidas do que está vencendo; sem fôlego e sem bolsa. **Depende de:** 1.10, 7.3. **Arquivos:** `telas/tela_passagem.gd`, `telas/tela_modos.gd`, testes
 - [ ] **7.5 Rigor da Helena, níveis 1 a 3** (M)
   - **Pronto:** cada nível tira uma ajuda (uma ação a menos; barras escondidas; sem Palpite), com recorde próprio. É o que dá vida longa aos mesmos casos. **Depende de:** 7.3 e 20 casos. **Arquivos:** `nucleo/plantao.gd`, `nucleo/atendimento.gd`, `telas/tela_modos.gd`, testes
-- [ ] **7.6 Dois na mesma cama** (M)
+- [ ] **7.6 Duelo no mesmo celular** (M)
   - **Pronto:** duas pessoas no mesmo celular apostam em segredo no mesmo paciente e veem quem acertou com mais certeza; feito para gravar vídeo. **Depende de:** 2.2. **Arquivos:** `telas/tela_dupla.gd`, `telas/jogo.gd`, testes
 - [ ] **7.7 Oito conquistas de raciocínio** (P)
   - **Pronto:** exemplos: 10 certezas certas seguidas, recuperar doença que caiu; nenhuma por tempo ou login. **Depende de:** 5.1. **Arquivos:** `content/conquistas.json`, `autoload/progresso.gd`, `telas/tela_caderno.gd`, testes
