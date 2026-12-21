@@ -60,22 +60,25 @@ Antes dava para acertar 95% abrindo tudo e apostando Certeza, sem saber nada. To
 ---
 
 ## Fase 2: os primeiros 60 segundos
-Hoje são 10 toques e umas 110 palavras antes da primeira decisão.
+Eram 10 toques e umas 110 palavras antes da primeira decisão. Agora ela acontece no 3º toque.
 
-- [ ] **2.1 O jogo abre no paciente** (M)
+- [x] **2.1 O jogo abre no paciente** (M)
   - **Pronto:** na primeira vez, tocar em Jogar leva direto ao Osvaldo, com caso sempre fácil; a cena da Helena vem depois dele; primeira decisão em até 30 s e 3 toques.
   - **Conferir:** contar toques na partida automática. **Depende de:** 1.11. **Arquivos:** `telas/jogo.gd`, `nucleo/plantao.gd`, `telas/tela_inicio.gd`, testes
-- [ ] **2.2 Uma lista só de pistas** (M)
+- [x] **2.2 Uma lista só de pistas** (M)
   - **Pronto:** perguntar, examinar e exame ficam na mesma lista com ícone e custo; pista e leitura custam 2 toques em vez de 4. **Depende de:** 1.3. **Arquivos:** `telas/tela_atendimento.gd`, `ui/folha.gd`
-- [ ] **2.3 Toque em qualquer lugar continua** (P)
+- [x] **2.3 Toque em qualquer lugar continua** (P)
   - **Pronto:** vale na história, no desfecho e na leitura; dica de primeira vez cabe em uma linha. **Depende de:** 2.2. **Arquivos:** `telas/tela.gd`, `telas/tela_historia.gd`
-- [ ] **2.4 Desfecho curto com "Saber mais"** (P)
+- [x] **2.4 Desfecho curto com "Saber mais"** (P)
   - **Pronto:** aparece resultado, pérola e próximo; explicação e referências ficam a um toque. **Depende de:** nada. **Arquivos:** `telas/tela_atendimento.gd`, `ui/ficha_doenca.gd`
-- [ ] **2.5 Acertos de celular** (M)
+- [x] **2.5 Acertos de celular** (M)
   - **Pronto:** voltar do Android fecha a folha ou pausa, sem sair do jogo; no texto Enorme cabem 4 hipóteses e 4 condutas; links de referência com 44 pt; leitor de tela anuncia pista, aposta e resultado.
   - **Conferir:** capturas no texto Enorme. **Depende de:** 2.2. **Arquivos:** `telas/tela.gd`, `ui/folha.gd`, `ui/ficha_doenca.gd`, `telas/tela_atendimento.gd`
-- [ ] **2.6 Primeiro acesso mais leve** (P)
+- [x] **2.6 Primeiro acesso mais leve** (P)
   - **Pronto:** download de até 12 MB (hoje uns 18); imagens sem diferença visível a olho nu. **Conferir:** medir em rede 4G simulada, do link ao primeiro toque. **Depende de:** nada. **Arquivos:** importação das imagens, `export_presets.cfg`
+  - **Medido:** de 18,1 para 11,5 MB; uns 10 s em 4G simulada de 12 Mb/s.
+- [x] **2.8 Bordas seguras em toda tela** (P)
+  - **Pronto:** a web lê o entalhe do aparelho (antes devolvia zero); no mínimo 20 pt dos lados e da base e 16 do topo; em tela larga o jogo vira coluna central; a partida automática reprova o que encostar na borda. **Arquivos:** `ui/area_segura.gd`, `ui/tema.gd`, `ui/folha.gd`, `testes/partida.gd`
 - [ ] **2.7 [Você] Jogar no celular de verdade**
   - **Pronto:** um plantão no Android e um no iPhone, com anotação de travadas, calor, texto pequeno e vibração. **Depende de:** publicar 2.1 a 2.6
 
@@ -181,6 +184,14 @@ Fonte: `docs/historia.md`. As 6 cenas dos episódios 4 a 6 já estão escritas.
   - **Pronto:** doença com domínio 3 faz o paciente deixar um objeto na casa, que não se compra; 10 presentes, um por caso. **Depende de:** 1.10, 5.8. **Arquivos:** `content/casa.json`, `autoload/progresso.gd`, testes
 - [ ] **6.7 Álbum de pessoas** (P)
   - **Pronto:** o caderno ganha aba com quem você conheceu, a frase marcante e quem ainda falta. **Depende de:** 6.4. **Arquivos:** `telas/tela_caderno.gd`
+
+- [ ] **6.8 Árvore do progresso** (M) (pedido seu, 21/12)
+  - **Pronto:** uma tela com o caminho do interno à residência: noites cumpridas, onde você está, o próximo marco e o que ele abre (cena, serviço, chefe); ramos por área clínica crescem com o domínio do caderno; aparece no início e ao fechar um plantão que avança. **Depende de:** 6.4, 6.9. **Arquivos:** `telas/tela_caminho.gd`, `telas/tela_inicio.gd`, `telas/tela_resumo.gd`
+- [ ] **6.9 [Você] Decidir os serviços do caminho** (pedido seu, 21/12)
+  - Hoje os 24 episódios de `docs/historia.md` se passam só no Santa Aurora. A ideia é percorrer serviços até a residência. Sugestão: manter o hospital como casa e fazer estágios fora em alguns episódios: postinho (ato 1), ambulância e UPA (ato 2), hospital grande da capital (ato 3).
+  - **Cada serviço muda a regra, não só o cenário.** Exemplos: no postinho não há exame na hora; na ambulância há poucas ações; na UPA chegam dois pacientes juntos.
+- [ ] **6.10 Estágios fora do hospital** (M por serviço) [Arte]
+  - **Pronto:** cenário próprio, uma regra própria testada no simulador e 2 casos do lugar. **Depende de:** 6.9, 8.3. **Arquivos:** `nucleo/plantao.gd`, `ui/palco.gd`, `content/historia/`, testes
 
 **Checkpoint F:** [Você] jogar do episódio 1 ao 6 e dizer se quer saber quem é L.
 

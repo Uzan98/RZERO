@@ -5,7 +5,14 @@ extends Control
 
 signal terminou(dados: Variant)
 
+## Dedo que anda mais que isto está rolando a tela, não tocando.
+const TOLERANCIA_DO_TOQUE := 12.0
+
 var palco: Palco
+
+var _ao_seguir := Callable()
+var _espera: Tween
+var _toque := Vector2.INF
 
 
 func _ready() -> void:
@@ -20,6 +27,40 @@ func montar() -> void:
 	pass
 
 
+## Botão ou gesto de voltar do Android (Esc no computador). Falso se a tela não tem para onde voltar.
+func voltar() -> bool:
+	return false
+
+
+## Um toque fora dos botões também segue em frente. `espera` (s) evita pular a tela sem querer.
+func tocar_para_seguir(acao: Callable, espera := 0.6) -> void:
+	_ao_seguir = acao
+	if _espera:
+		_espera.kill()
+	_espera = create_tween()
+	_espera.tween_interval(maxf(espera, 0.01))
+
+
+func parar_de_seguir() -> void:
+	_ao_seguir = Callable()
+
+
+func _input(evento: InputEvent) -> void:
+	var e := evento as InputEventMouseButton
+	if e == null or e.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if e.pressed:
+		_toque = e.position
+	elif _ao_seguir.is_valid() and _toque.distance_to(e.position) < TOLERANCIA_DO_TOQUE \
+			and not _espera.is_running() and not _tem_botao_em(e.position):
+		_ao_seguir.call()
+
+
+func _tem_botao_em(ponto: Vector2) -> bool:
+	return find_children("*", "BaseButton", true, false).any(
+		func(b: BaseButton) -> bool: return b.is_visible_in_tree() and b.get_global_rect().has_point(ponto))
+
+
 func remontar() -> void:
 	for filho in get_children():
 		remove_child(filho)
@@ -28,16 +69,9 @@ func remontar() -> void:
 	montar()
 
 
-## Coluna que respeita a área segura; `folga` é a margem extra nos lados.
-func area_segura(folga := 14.0) -> VBoxContainer:
-	var m := MarginContainer.new()
-	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var s := Tema.seguras(self)
-	m.add_theme_constant_override("margin_left", int(s.x + folga))
-	m.add_theme_constant_override("margin_top", int(s.y + 8))
-	m.add_theme_constant_override("margin_right", int(s.z + folga))
-	m.add_theme_constant_override("margin_bottom", int(s.w + 12))
+## Coluna dentro da área segura.
+func area_segura() -> VBoxContainer:
+	var m := AreaSegura.new()
 	add_child(m)
 	var c := Tema.coluna(8)
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE

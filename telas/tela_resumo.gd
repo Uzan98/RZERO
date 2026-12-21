@@ -15,7 +15,7 @@ func montar() -> void:
 	palco.mostrar("")
 	palco.perigo = 0.0
 	palco.escurecer(0.45)
-	var fora := area_segura(16)
+	var fora := area_segura()
 	var c := rolagem(fora)
 	var completou := _plantao.completou()
 	c.add_child(Tema.paragrafo("O sol nasceu na serra" if completou else "A Dra. Helena assumiu o plantão", Tema.T_APOIO, Tema.AMBAR, "negrito"))
@@ -34,6 +34,11 @@ func montar() -> void:
 	Som.tocar("success-celebrate" if completou else "notification-gentle-bell")
 	if completou:
 		confete(Tema.AMBAR, 70)
+
+
+func voltar() -> bool:
+	terminou.emit(null)
+	return true
 
 
 func _exit_tree() -> void:

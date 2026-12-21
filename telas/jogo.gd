@@ -18,6 +18,17 @@ func _ready() -> void:
 	_rodar()
 
 
+## Voltar fecha o que está aberto ou pausa; só sai do jogo na tela inicial.
+func _notification(o_que: int) -> void:
+	if o_que == NOTIFICATION_WM_GO_BACK_REQUEST and tela and not tela.voltar() and tela is TelaInicio:
+		get_tree().quit()
+
+
+func _unhandled_key_input(evento: InputEvent) -> void:
+	if evento.is_action_pressed("ui_cancel") and tela:
+		tela.voltar()
+
+
 func _aplicar_texto() -> void:
 	Tema.fator_texto = Tema.FATORES_TEXTO[clampi(Progresso.tamanho_texto, 0, 3)]
 
@@ -28,7 +39,7 @@ func _rodar() -> void:
 	while true:
 		match await _abrir(TelaInicio.new()):
 			"plantao":
-				await _plantao(Plantao.montar(Conteudo.casos, Progresso.caderno, Calendario.hoje(), randi()))
+				await _plantao(Plantao.montar(Conteudo.casos, Progresso.caderno, Calendario.hoje(), randi(), Progresso.plantoes == 0))
 			"do_dia":
 				await _plantao(Plantao.do_dia_de(Conteudo.casos, Calendario.hoje()))
 			"continuar":
@@ -54,11 +65,15 @@ func _abrir(nova: Tela) -> Variant:
 
 func _plantao(p: Plantao, comecando := true) -> void:
 	if comecando:
-		if not p.do_dia:
+		if not p.do_dia and Progresso.plantoes > 0:
 			await _cena(Progresso.capitulo + 1, "antes")
 			await _passagem(p)
 		_guardar(p)
 	while not p.acabou():
+		if _deve_apresentar(p):
+			await _cena(1, "antes")
+			Progresso.dicas["equipe"] = true
+			_guardar(p)
 		if _deve_melhoria(p):
 			var escolha: Variant = await _abrir(TelaMelhoria.new(p))
 			if escolha == null:
@@ -96,6 +111,11 @@ func _continuar() -> void:
 ## Uma melhoria entre cada dois pacientes: 0 antes do primeiro, 1 antes do segundo…
 func _deve_melhoria(p: Plantao) -> bool:
 	return p.melhorias.size() < p.indice
+
+
+## Na primeira noite o jogo abre no paciente; a equipe se apresenta depois dele.
+func _deve_apresentar(p: Plantao) -> bool:
+	return Progresso.plantoes == 0 and p.indice == 1 and not p.do_dia and not Progresso.dicas.has("equipe")
 
 
 func _cena(numero: int, momento: String) -> void:

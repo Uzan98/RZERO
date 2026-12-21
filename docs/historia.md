@@ -1,6 +1,6 @@
 # RZERO: história
 
-> Complementa a seção 4 do `docs/GDD.md`. As 6 cenas de `content/historia/ato1.json` são cânone e não mudam.
+> Complementa a seção 4 do `docs/GDD.md`. As 6 cenas de `content/historia/ato1.json` são cânone. A primeira passou para depois do primeiro paciente (só mudaram a hora, 19h40, e "Leito dois").
 > Códigos: **E7** = cena do episódio 7; **V3** = visita curta na casa; **(novo)** = caso clínico que ainda não existe.
 
 ## 1. Premissa, tema e promessa

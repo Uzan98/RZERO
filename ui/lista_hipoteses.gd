@@ -1,7 +1,8 @@
 class_name ListaHipoteses
-extends VBoxContainer
+extends GridContainer
 ## As quatro hipóteses com a barra de quanto as pistas apontam para cada uma.
-## `perguntar` transforma cada linha em botão; `ler` mostra as setas de favorece e afasta.
+## `perguntar` transforma cada linha em botão; `ler` mostra as setas de favorece e afasta;
+## `resumir` encolhe tudo em duas colunas, para sobrar espaço às pistas.
 
 signal escolheu(id: String)
 signal leu(id: String, sentido: String)
@@ -10,7 +11,8 @@ var _linhas: Dictionary = {}
 
 
 func _init(hipoteses: Array, probabilidades: Dictionary) -> void:
-	add_theme_constant_override("separation", 5)
+	add_theme_constant_override("h_separation", 5)
+	add_theme_constant_override("v_separation", 5)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for h: Dictionary in hipoteses:
 		var l := LinhaHipotese.new(h.nome, probabilidades[h.id])
@@ -20,8 +22,18 @@ func _init(hipoteses: Array, probabilidades: Dictionary) -> void:
 		add_child(l)
 
 
+func resumir() -> void:
+	_arrumar(false, true)
+
+
 func perguntar(ligado: bool) -> void:
+	_arrumar(ligado, false)
+
+
+func _arrumar(ligado: bool, compacta: bool) -> void:
+	columns = 2 if compacta else 1
 	for l: LinhaHipotese in _linhas.values():
+		l.compacta = compacta
 		l.interativa = ligado and not l.riscada
 		l.lendo = false
 		l.marca = ""

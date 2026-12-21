@@ -43,6 +43,11 @@ func _bolso() -> Control:
 	return fila
 
 
+func voltar() -> bool:
+	terminou.emit(null)
+	return true
+
+
 func _exit_tree() -> void:
 	palco.escurecer(0.0)
 

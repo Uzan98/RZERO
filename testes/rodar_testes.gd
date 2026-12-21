@@ -277,6 +277,15 @@ func teste_plantao_traz_o_que_venceu() -> void:
 	ok(p.casos.has("c7"), "o inédito deveria entrar")
 
 
+func teste_estreia_abre_sempre_no_mesmo_paciente() -> void:
+	for semente in 50:
+		var p := Plantao.montar(_conteudo.casos, Caderno.new(), 10, semente, true)
+		ok(p.casos[0] == Plantao.PRIMEIRO_CASO, "a estreia abriu em " + p.casos[0])
+		ok(p.casos.size() == Plantao.PACIENTES + 1, "a estreia tem %d pacientes" % p.casos.size())
+		ok(p.casos.count(Plantao.PRIMEIRO_CASO) == 1, "paciente repetido na estreia")
+		ok(_conteudo.caso(p.casos[-1]).chefe, "a estreia não fecha com chefe")
+
+
 func teste_ofertas_e_folego() -> void:
 	var p := Plantao.montar(_casos_de_mentira(), Caderno.new(), 10, 1)
 	var o := p.ofertas(_conteudo.melhorias)

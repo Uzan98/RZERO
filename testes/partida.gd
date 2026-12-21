@@ -1,16 +1,21 @@
 extends Control
 ## Joga o jogo de verdade por toques nos botões e tira capturas:
 ##   xvfb-run -a godot --path . --audio-driver Dummy --fixed-fps 20 --resolution 390x844 \
-##     res://testes/partida.tscn -- <pasta> [iphone] [texto 0-3] [ate=N] [erra] [veterano] [retoma] [semente=N]
-## "retoma" sai no meio de cada paciente (na leitura e depois da aposta) e continua.
+##     res://testes/partida.tscn -- <pasta> [iphone] [texto 0-3] [ate=N] [erra] [veterano] [retoma] [livre] [semente=N]
+## "retoma" sai no meio de cada paciente (na leitura e depois da aposta), pelo voltar do Android, e continua.
+## "livre" segue tocando fora dos botões sempre que a tela permite.
 ## Falha se um botão visível for menor que o alvo mínimo, se algo sair da tela
-## ou se a partida travar.
+## ou encostar na borda, ou se a partida travar.
 
 const PASSOS_MAXIMOS := 400
 
 var _pasta := ""
 var _erra := false
 var _retoma := false
+var _livre := false
+var _testou_voltar := false
+var _toques := 0
+var _toques_ate_decidir := -1
 var _pausas: Dictionary = {}
 var _volta := ""
 var _ate := 99
@@ -34,6 +39,8 @@ func _ready() -> void:
 			_envelhecer()
 		elif a == "retoma":
 			_retoma = true
+		elif a == "livre":
+			_livre = true
 		elif a == "erra":
 			_erra = true
 		elif a.begins_with("semente="):
@@ -50,7 +57,7 @@ func _ready() -> void:
 	await _jogar()
 	for p in _problemas:
 		printerr("FALHA: " + p)
-	print("partida: %d telas diferentes, %d plantões, %d XP, %d problemas" % [_vistas.size(), Progresso.plantoes, Progresso.xp, _problemas.size()])
+	print("partida: %d telas diferentes, primeira decisão no toque %d, %d plantões, %d XP, %d problemas" % [_vistas.size(), _toques_ate_decidir, Progresso.plantoes, Progresso.xp, _problemas.size()])
 	get_tree().quit(0 if _problemas.is_empty() else 1)
 
 
@@ -82,8 +89,29 @@ func _jogar() -> void:
 		if b == null:
 			_problemas.append("sem botão para tocar em %s; na tela: %s" % [_onde(), _botoes().map(func(x: BaseButton) -> String: return x.accessibility_name)])
 			return
-		_tocar(b)
+		if _retoma and not _testou_voltar and _botao("Pensar melhor"):
+			await _conferir_voltar()
+			continue
+		if _retoma and b.accessibility_name == "Pausar plantão":
+			_jogo.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		elif _livre and _jogo.tela._ao_seguir.is_valid() and _pode_seguir(b):
+			_tocar_fora()
+		else:
+			_tocar(b)
+		_toques += 1
+		if _toques_ate_decidir < 0 and _jogo.tela is TelaAtendimento and b.accessibility_name.contains(": "):
+			_toques_ate_decidir = _toques
 	_problemas.append("a partida não terminou")
+
+
+## Da certeza o voltar vai para as hipóteses e delas para as pistas, sem sair do paciente.
+func _conferir_voltar() -> void:
+	_testou_voltar = true
+	for esperado: String in ["Buscar mais pistas", "Fechar diagnóstico"]:
+		_jogo.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+		await _assentar()
+		if not _botao(esperado) and not (esperado.begins_with("Buscar") and _botao("Rever os achados")):
+			_anotar("voltar não levou a '%s'" % esperado)
 
 
 func _visitar_menus() -> void:
@@ -131,7 +159,9 @@ func _decidir_atendimento(t: TelaAtendimento) -> BaseButton:
 		_pausas[ponto] = true
 		_volta = ponto
 		return _botao("Pausar plantão")
-	for nome: String in ["Atender", "Continuar", "E agora, a conduta", "O que aconteceu depois", "Próximo", "Fechar o plantão"]:
+	if _tem_convite() and not _vistas.has("TelaAtendimento-saber_mais"):
+		return _botao("Saber mais") if _botao("Saber mais") else _botao("O que passou batido")
+	for nome: String in ["Atender", "Continuar", "E agora, a conduta", "Ver o desfecho", "Próximo", "Fechar o plantão"]:
 		if _botao(nome):
 			return _botao(nome)
 	if not at.pendente.is_empty():
@@ -144,25 +174,23 @@ func _decidir_atendimento(t: TelaAtendimento) -> BaseButton:
 		return _botao("Não muda nada")
 	if _botao("Quanta") or _comeca("Palpite"):
 		return _comeca("Certeza" if at.probabilidades()[at.caso.diagnostico] > 0.8 else "Provável")
-	if _botao("Buscar mais pistas") or (_lista_ligada(t) and not _botao("Fechar diagnóstico")):
+	if _lista_ligada(t):
 		var chute: String = at.caso.hipoteses.filter(func(h: Dictionary) -> bool: return (h.id != at.caso.diagnostico) == _erra)[0].id
 		return t._lista._linhas[chute]
 	var pistas: Array = at.pistas.filter(at.pode_pedir)
 	if _botao("Fechar diagnóstico"):
 		if at.lidas.size() >= 4 or pistas.is_empty():
 			return _botao("Fechar diagnóstico")
-		var ordem := ["Perguntar", "Examinar", "Exames"]
-		for i in 3:
-			var b := _botao(ordem[(at.lidas.size() + i) % 3])
-			if b:
-				return b
-	for p: Dictionary in pistas:
-		if _comeca(p.rotulo):
-			return _comeca(p.rotulo)
+		var p: Dictionary = pistas[(at.lidas.size() * 2) % pistas.size()]
+		return _comeca("%s: %s" % [TelaAtendimento.TIPOS[p.tipo][0], p.rotulo])
 	for k: Dictionary in at.caso.condutas:
 		if (k.qualidade == "ideal") != _erra and _botao(k.texto):
 			return _botao(k.texto)
 	return null
+
+
+func _tem_convite() -> bool:
+	return _botao("Saber mais") != null or _botao("O que passou batido") != null
 
 
 func _lista_ligada(t: TelaAtendimento) -> bool:
@@ -196,6 +224,15 @@ func _comeca(nome: String) -> BaseButton:
 	return null
 
 
+## O botão que o toque livre substitui: só os de seguir em frente.
+func _pode_seguir(b: BaseButton) -> bool:
+	return b.accessibility_name in ["Atender", "Continuar", "E agora, a conduta", "Ver o desfecho", "Próximo", "Fechar o plantão"]
+
+
+func _tocar_fora() -> void:
+	await _clicar(get_viewport().get_screen_transform() * Vector2(get_viewport_rect().size.x / 2, 130))
+
+
 ## Toque de verdade: passa pela rolagem e pelo sistema de entrada do Godot.
 func _tocar(b: BaseButton) -> void:
 	if b == null:
@@ -210,7 +247,10 @@ func _tocar(b: BaseButton) -> void:
 	await get_tree().process_frame
 	if not is_instance_valid(b):
 		return
-	var ponto: Vector2 = get_viewport().get_screen_transform() * b.get_global_rect().get_center()
+	await _clicar(get_viewport().get_screen_transform() * b.get_global_rect().get_center())
+
+
+func _clicar(ponto: Vector2) -> void:
 	for apertado: bool in [true, false]:
 		var e := InputEventMouseButton.new()
 		e.button_index = MOUSE_BUTTON_LEFT
@@ -231,7 +271,11 @@ func _onde() -> String:
 		if t._at.caso.condutas.any(func(k: Dictionary) -> bool: return _botao(k.texto) != null):
 			return nome + "-conduta"
 		nome += "-" + ("leitura" if not t._at.pendente.is_empty() else "")
-		for chave: String in ["Atender", "Continuar", "Fechar diagnóstico", "Buscar mais pistas", "Pensar melhor", "E agora, a conduta", "O que aconteceu depois", "Próximo", "Fechar o plantão", "Voltar"]:
+		if _botao("Fechar diagnóstico") and not t._at.lidas.is_empty():
+			return nome + ("depois_de_errar" if t._at.mal_lidas.has(t._at.lidas[-1]) else "depois_de_ler")
+		if _botao("Próximo") and not _tem_convite():
+			return nome + "saber_mais"
+		for chave: String in ["Atender", "Continuar", "Fechar diagnóstico", "Buscar mais pistas", "Pensar melhor", "E agora, a conduta", "Ver o desfecho", "Próximo", "Fechar o plantão", "Voltar"]:
 			if _botao(chave):
 				return nome + chave
 	return nome if rotulos.is_empty() else nome
@@ -240,14 +284,19 @@ func _onde() -> String:
 func _conferir() -> void:
 	var onde := _onde()
 	var tela := get_viewport_rect()
+	var bordas := Tema.bordas(self)
 	for b: BaseButton in _botoes():
-		if b is LinkButton:
-			continue
 		if b.size.x < 44 or b.size.y < 44:
 			_anotar("%s: '%s' tem %dx%d" % [onde, b.accessibility_name, b.size.x, b.size.y])
 		var r := b.get_global_rect()
 		if r.position.x < -1 or r.end.x > tela.size.x + 1:
 			_anotar("%s: '%s' sai pelos lados" % [onde, b.accessibility_name])
+		if b.scale != Vector2.ONE:
+			continue
+		if r.position.x < bordas.x - 1 or r.end.x > tela.size.x - bordas.z + 1:
+			_anotar("%s: '%s' encosta na lateral" % [onde, b.accessibility_name])
+		if _solto(b) and (r.position.y < bordas.y - 1 or r.end.y > tela.size.y - bordas.w + 1):
+			_anotar("%s: '%s' encosta no topo ou na base" % [onde, b.accessibility_name])
 	for l: Label in _jogo.tela.find_children("*", "Label", true, false):
 		if l.is_visible_in_tree() and not _saindo(l) and l.get_global_rect().end.x > tela.size.x + 1:
 			_anotar("%s: texto '%s' sai da tela" % [onde, l.text.left(30)])
@@ -256,6 +305,16 @@ func _conferir() -> void:
 		_foto += 1
 		get_viewport().get_texture().get_image().save_png("%s/%02d-%s.png" % [_pasta, _foto, onde.replace(" ", "_")])
 	_vistas[onde] = true
+
+
+## Fora de rolagem e já parado, um botão precisa estar inteiro dentro da área segura.
+func _solto(no: Control) -> bool:
+	var pai := no.get_parent()
+	while pai and pai != _jogo:
+		if pai is ScrollContainer or (pai is Folha and pai.altura < pai.size.y - 1):
+			return false
+		pai = pai.get_parent()
+	return true
 
 
 func _anotar(p: String) -> void:

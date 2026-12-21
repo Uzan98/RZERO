@@ -6,6 +6,7 @@ extends Button
 signal leu(sentido: String)
 
 const SENTIDOS := {"favorece": ["sobe", Tema.VERDE], "afasta": ["desce", Tema.CORAL]}
+const ALTURA_COMPACTA := 48.0
 const TEXTO_NIVEL := ["quase descartada", "pouco provável", "possível", "provável", "muito provável"]
 
 var interativa := false:
@@ -18,6 +19,16 @@ var lendo := false:
 		lendo = v
 		_setas.visible = v
 		_rotulo.offset_right = -(Tema.ALVO * 2 + 14) if v else -40.0
+## Meia largura, com o nome em até duas linhas menores.
+var compacta := false:
+	set(v):
+		compacta = v
+		custom_minimum_size.y = ALTURA_COMPACTA if v else Tema.ALVO
+		_rotulo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if v else TextServer.AUTOWRAP_OFF
+		_rotulo.max_lines_visible = 2 if v else -1
+		_rotulo.add_theme_font_size_override("font_size", Tema.tam(Tema.T_NOTA + 1, 1.1) if v else Tema.tam(Tema.T_CORPO, 1.2))
+		_rotulo.offset_left = 10.0 if v else 14.0
+		_rotulo.offset_right = -10.0 if v else -40.0
 var marca := "":
 	set(v):
 		marca = v
@@ -40,6 +51,7 @@ func _init(nome: String, valor: float) -> void:
 	_nome = nome
 	_valor = valor
 	set_meta("som", "")
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	custom_minimum_size.y = Tema.ALVO
 	for estado: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		add_theme_stylebox_override(estado, StyleBoxEmpty.new())
@@ -118,4 +130,4 @@ func _draw() -> void:
 		draw_style_box(contorno, area)
 	_rotulo.modulate.a = 0.55 if riscada else 1.0
 	if riscada:
-		draw_line(Vector2(14, size.y / 2), Vector2(minf(size.x - 40, 14 + _rotulo.get_minimum_size().x), size.y / 2), Tema.SUAVE, 2)
+		draw_line(Vector2(14, size.y / 2), Vector2(size.x - 14 if compacta else minf(size.x - 40, 14 + _rotulo.get_minimum_size().x), size.y / 2), Tema.SUAVE, 2)

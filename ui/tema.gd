@@ -29,6 +29,11 @@ const T_CORPO := 17
 const T_APOIO := 15
 const T_NOTA := 13
 const ALVO := 46.0
+## Folga mínima entre o conteúdo e a borda da tela, mesmo sem entalhe.
+const FOLGA_LADO := 20.0
+const FOLGA_TOPO := 16.0
+const FOLGA_BASE := 20.0
+const LARGURA_MAXIMA := 480.0
 const FATORES_TEXTO := [0.88, 1.0, 1.18, 1.4]
 const NOMES_TEXTO := ["Pequeno", "Normal", "Grande", "Enorme"]
 ## Teto do ajuste para o que tem largura fixa (placar, monitor).
@@ -37,18 +42,30 @@ const TETO_FIXO := 1.15
 static var fator_texto := 1.0
 ## Área segura forçada nos testes: esquerda, topo, direita, baixo.
 static var seguras_simuladas := Vector4(-1, -1, -1, -1)
+static var _seguras := Vector4.ZERO
+static var _seguras_ate := 0
 static var _fontes: Dictionary = {}
+
+## Na web só o CSS sabe o tamanho do entalhe; lê de um elemento invisível, em pixels reais.
+const LER_BORDAS_DA_PAGINA := """(() => {
+	let e = document.getElementById("bordas");
+	if (!e) {
+		e = document.createElement("div");
+		e.id = "bordas";
+		e.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+		document.body.appendChild(e);
+	}
+	const c = getComputedStyle(e);
+	return [c.paddingLeft, c.paddingTop, c.paddingRight, c.paddingBottom].map(v => (parseFloat(v) || 0) * devicePixelRatio).join(",");
+})()"""
 
 
 static func fonte(papel: String) -> Font:
 	if _fontes.is_empty():
-		var display := FontVariation.new()
-		display.base_font = load("res://arte/fontes/BricolageGrotesque.ttf")
-		display.variation_opentype = {"wght": 800, "wdth": 88}
 		_fontes = {
 			"texto": load("res://arte/fontes/AtkinsonHyperlegible-Regular.ttf"),
 			"negrito": load("res://arte/fontes/AtkinsonHyperlegible-Bold.ttf"),
-			"titulo": display,
+			"titulo": load("res://arte/fontes/BricolageGrotesque.ttf"),
 		}
 	return _fontes[papel]
 
@@ -70,17 +87,43 @@ static func tema() -> Theme:
 	return t
 
 
+## Entalhe, cantos e barras do sistema em unidades da tela: esquerda, topo, direita, baixo.
 static func seguras(no: Node) -> Vector4:
 	if seguras_simuladas.x >= 0:
 		return seguras_simuladas
+	var agora := Time.get_ticks_msec()
+	if agora >= _seguras_ate:
+		_seguras_ate = agora + 500
+		var escala := no.get_tree().root.get_final_transform().get_scale().x
+		_seguras = _medir_seguras() / escala if escala > 0 else Vector4.ZERO
+	return _seguras
+
+
+static func _medir_seguras() -> Vector4:
+	if OS.has_feature("web"):
+		var lados := String(JavaScriptBridge.eval(LER_BORDAS_DA_PAGINA, true)).split_floats(",")
+		return Vector4(lados[0], lados[1], lados[2], lados[3]) if lados.size() == 4 else Vector4.ZERO
 	if not OS.has_feature("mobile"):
 		return Vector4.ZERO
 	var area := DisplayServer.get_display_safe_area()
 	var janela := DisplayServer.window_get_size()
-	var escala := no.get_tree().root.get_final_transform().get_scale().x
-	if escala <= 0 or area.size.x <= 0:
+	if area.size.x <= 0:
 		return Vector4.ZERO
-	return Vector4(area.position.x, area.position.y, janela.x - area.end.x, janela.y - area.end.y) / escala
+	return Vector4(area.position.x, area.position.y, janela.x - area.end.x, janela.y - area.end.y).max(Vector4.ZERO)
+
+
+## Quanto sobra de cada lado quando a tela é mais larga que a coluna do jogo.
+static func sobra_lateral(no: Node) -> float:
+	return maxf(0.0, (no.get_viewport().get_visible_rect().size.x - LARGURA_MAXIMA) / 2.0)
+
+
+## Distância da borda da tela até onde o conteúdo pode começar.
+static func bordas(no: Node) -> Vector4:
+	var s := seguras(no)
+	var sobra := sobra_lateral(no)
+	return Vector4(
+		maxf(sobra, s.x) + FOLGA_LADO, maxf(FOLGA_TOPO, s.y + 8.0),
+		maxf(sobra, s.z) + FOLGA_LADO, maxf(FOLGA_BASE, s.w + 8.0))
 
 
 # -------------------------------------------------------------------- peças
@@ -108,8 +151,8 @@ static func rotulo(texto: String, tamanho: float = T_CORPO, cor := CREME, papel 
 	return l
 
 
-static func paragrafo(texto: String, tamanho: float = T_CORPO, cor := CREME, papel := "texto") -> Label:
-	var l := rotulo(texto, tamanho, cor, papel)
+static func paragrafo(texto: String, tamanho: float = T_CORPO, cor := CREME, papel := "texto", teto := 9.0) -> Label:
+	var l := rotulo(texto, tamanho, cor, papel, teto)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
@@ -140,6 +183,12 @@ static func espaco_elastico() -> Control:
 	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return c
+
+
+## O leitor de tela fala `texto` assim que o bloco aparece.
+static func anunciar(no: Control, texto: String) -> void:
+	no.accessibility_name = texto
+	no.accessibility_live = AccessibilityServer.LIVE_POLITE
 
 
 ## Aviso curto que sobe e some (pontos ganhos, combo).

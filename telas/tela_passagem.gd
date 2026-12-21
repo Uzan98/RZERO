@@ -36,7 +36,7 @@ func montar() -> void:
 
 
 func _process(_delta: float) -> void:
-	palco.topo = Tema.seguras(self).y + 30
+	palco.topo = Tema.bordas(self).y + 14
 	palco.piso = size.y - _folha.altura
 
 
@@ -68,8 +68,10 @@ func _responder(j: int) -> void:
 	c.add_child(fila)
 	c.add_child(Tema.paragrafo(q.porque))
 	_folha.acao(Botao.criar("Continuar", _seguir, "primario"))
+	tocar_para_seguir(_seguir)
 
 
 func _seguir() -> void:
+	parar_de_seguir()
 	_i += 1
 	_perguntar()

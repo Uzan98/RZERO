@@ -15,7 +15,8 @@ var _corpo: MarginContainer
 
 
 ## `centro` alinha ao meio (ações); sem ele, o texto fica à esquerda (listas).
-static func criar(texto: String, ao_tocar: Callable, estilo := "secundario", icone := "", detalhe := "", centro := true) -> Botao:
+## `teto` limita o ajuste de texto onde várias opções precisam caber juntas.
+static func criar(texto: String, ao_tocar: Callable, estilo := "secundario", icone := "", detalhe := "", centro := true, teto := 9.0) -> Botao:
 	var b := Botao.new()
 	var cores: Array = ESTILOS[estilo]
 	b.accessibility_name = texto if detalhe == "" else "%s. %s" % [texto, detalhe]
@@ -39,14 +40,14 @@ static func criar(texto: String, ao_tocar: Callable, estilo := "secundario", ico
 	textos.alignment = BoxContainer.ALIGNMENT_CENTER
 	textos.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if centro else Control.SIZE_EXPAND_FILL
 	fila.add_child(textos)
-	var principal := Tema.rotulo(texto, Tema.T_CORPO, cores[2], "negrito")
+	var principal := Tema.rotulo(texto, Tema.T_CORPO, cores[2], "negrito", teto)
 	textos.add_child(principal)
 	if centro:
 		principal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	else:
 		principal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if detalhe != "":
-		var l := Tema.rotulo(detalhe, Tema.T_NOTA, Color(cores[2], 0.85))
+		var l := Tema.rotulo(detalhe, Tema.T_NOTA, Color(cores[2], 0.85), "texto", 1.2 if centro else 9.0)
 		if centro:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		else:

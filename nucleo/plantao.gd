@@ -6,6 +6,8 @@ extends RefCounted
 const FOLEGOS := 5
 const PACIENTES := 4
 const OFERTAS := 3
+## Quem chega ao jogo começa sempre por este: queixa comum e pistas claras.
+const PRIMEIRO_CASO := "iam-inferior"
 ## Chance de cada raridade por oferta; o desempenho empurra para cima.
 const PESOS_RARIDADE := {"comum": 70.0, "rara": 25.0, "lendaria": 5.0}
 
@@ -30,7 +32,8 @@ var _mods_antes: Dictionary = {}
 
 
 ## Escolhe os casos: vencidos no caderno, depois inéditos, depois o resto; o chefe fecha.
-static func montar(todos: Array, caderno: Caderno, hoje: int, semente_: int) -> Plantao:
+## Na `estreia`, o primeiro paciente é sempre o mesmo.
+static func montar(todos: Array, caderno: Caderno, hoje: int, semente_: int, estreia := false) -> Plantao:
 	var p := Plantao.new()
 	p.semente = semente_
 	var rng := RandomNumberGenerator.new()
@@ -43,6 +46,10 @@ static func montar(todos: Array, caderno: Caderno, hoje: int, semente_: int) -> 
 	chefes = _por_urgencia(chefes, caderno, hoje)
 	var escolhidos: Array = comuns.slice(0, PACIENTES)
 	escolhidos.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.dificuldade < b.dificuldade)
+	if estreia:
+		escolhidos = comuns.filter(func(c: Dictionary) -> bool: return c.id == PRIMEIRO_CASO) \
+			+ escolhidos.filter(func(c: Dictionary) -> bool: return c.id != PRIMEIRO_CASO)
+		escolhidos = escolhidos.slice(0, PACIENTES)
 	for c: Dictionary in escolhidos + chefes.slice(0, 1):
 		p.casos.append(c.id)
 	return p

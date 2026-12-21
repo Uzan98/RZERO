@@ -35,7 +35,7 @@ func montar() -> void:
 
 
 func _process(_delta: float) -> void:
-	palco.topo = Tema.seguras(self).y + 70
+	palco.topo = Tema.bordas(self).y + 54
 	palco.piso = size.y - _folha.altura
 
 
@@ -55,11 +55,12 @@ func _falar() -> void:
 	var quem: Dictionary = Conteudo.elenco[f.quem]
 	palco.mostrar("" if quem.arte == "" else "res://arte/elenco/%s.webp" % quem.arte)
 	var c := _dizer(quem.nome if quem.arte != "" else "", f.texto)
+	parar_de_seguir()
 	if f.has("opcoes"):
 		for o: Dictionary in f.opcoes:
 			c.add_child(Botao.criar(o.texto, _responder.bind(f.chave, o), "secundario", "", "", false).som("select-item"))
 	else:
-		_folha.acao(Botao.criar("Continuar", _avancar, "primario").som("tab-switch"))
+		_deixar_seguir()
 
 
 func _responder(chave: String, opcao: Dictionary) -> void:
@@ -67,7 +68,12 @@ func _responder(chave: String, opcao: Dictionary) -> void:
 	Progresso.salvar()
 	var quem: Dictionary = Conteudo.elenco[_falas[_i].quem]
 	_dizer(quem.nome if quem.arte != "" else "", opcao.resposta)
+	_deixar_seguir()
+
+
+func _deixar_seguir() -> void:
 	_folha.acao(Botao.criar("Continuar", _avancar, "primario").som("tab-switch"))
+	tocar_para_seguir(_avancar, 0)
 
 
 func _dizer(nome: String, texto: String) -> VBoxContainer:

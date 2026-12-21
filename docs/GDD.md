@@ -54,6 +54,15 @@ Quatro pacientes e um **caso-chefe**. No fim: resumo, uma cena da história e as
 ### Entre plantões: a passagem de plantão
 A preceptora faz até 3 perguntas rápidas sobre doenças que você já viu e que estão vencendo na repetição espaçada, nunca sobre uma que cai naquela noite. Acertar dá vantagem no plantão. É a revisão, disfarçada de história.
 
+### A primeira noite
+O jogo abre direto no seu Osvaldo e a primeira decisão vem no 3º toque. A equipe se apresenta depois dele, quando o jogador já sabe o que está em jogo.
+
+### Menos toques
+- As 6 pistas ficam numa lista só, com ícone do tipo e custo. Um toque pede, outro lê, e a resposta aparece em cima da própria lista.
+- Quando só há um caminho, tocar em qualquer lugar segue em frente.
+- O desfecho mostra o resultado e a pérola. "Saber mais" (ou "O que passou batido", se houve leitura errada) abre a explicação, as outras hipóteses e as referências.
+- Voltar do Android desfaz a escolha aberta ou pausa. Só sai do jogo na tela inicial.
+
 ## 3. Por que prende e por que ensina
 
 O sistema de recompensa responde menos ao prêmio e mais à **diferença entre o esperado e o que veio**. O diagnóstico já é isso: dúvida, aposta, revelação. As mesmas peças que prendem são as que fixam:
@@ -105,6 +114,7 @@ O tema é o mesmo da mecânica: **a distância entre certeza e verdade.**
 - O paciente ocupa o centro. Respira, treme e muda de cor com o estado clínico.
 - O monitor é desenhado por código e mostra a frequência real do caso.
 - Texto em Atkinson Hyperlegible; títulos em Bricolage Grotesque.
+- Nada encosta na borda: `Tema.bordas` soma entalhe, barra do sistema e folga mínima, e centraliza o jogo em tela larga. Toda tela usa `area_segura()`.
 - Regras da `docs/design/hig-resumo.md`: alvos de 44 pt, texto ajustável, menos movimento, nunca só cor.
 
 ## 7. Conteúdo

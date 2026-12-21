@@ -2,6 +2,8 @@ class_name TelaCaderno
 extends Tela
 ## Doenças vistas, domínio de cada uma e o que levar delas.
 
+var _na_ficha := false
+
 
 func montar() -> void:
 	palco.mostrar("")
@@ -13,14 +15,23 @@ func _exit_tree() -> void:
 	palco.escurecer(0.0)
 
 
+func voltar() -> bool:
+	if _na_ficha:
+		_lista()
+	else:
+		terminou.emit(null)
+	return true
+
+
 func _limpar() -> void:
 	for filho in get_children():
 		filho.queue_free()
 
 
 func _lista() -> void:
+	_na_ficha = false
 	_limpar()
-	var fora := area_segura(16)
+	var fora := area_segura()
 	cabecalho(fora, "Caderno")
 	var caderno := Progresso.caderno
 	fora.add_child(Tema.paragrafo("%d de %d doenças vistas, %d dominadas" % [caderno.fichas.size(), Conteudo.casos.size(), caderno.dominadas()], Tema.T_APOIO, Tema.SUAVE))
@@ -44,8 +55,9 @@ func _lista() -> void:
 
 
 func _abrir(caso: Dictionary) -> void:
+	_na_ficha = true
 	_limpar()
-	var fora := area_segura(16)
+	var fora := area_segura()
 	var certa := Atendimento._por_id(caso.hipoteses, caso.diagnostico)
 	var c := rolagem(fora)
 	c.add_child(Tema.rotulo(caso.area, Tema.T_NOTA, Tema.AMBAR, "negrito"))

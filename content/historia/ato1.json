@@ -8,7 +8,7 @@
   },
   "cenas": [
     {
-      "id": "primeira-noite", "plantao": 1, "momento": "antes", "titulo": "Hospital Santa Aurora, 19h02",
+      "id": "primeira-noite", "plantao": 1, "momento": "antes", "titulo": "Hospital Santa Aurora, 19h40",
       "falas": [
         {"quem": "josue", "texto": "Jaleco passado, sapato limpo. Primeira noite, né? Amanhã de manhã ninguém vai reconhecer esse sapato."},
         {"quem": "nanda", "texto": "Deixa, Josué. Oi, sou a Nanda, sua dupla. Já fiz três plantões, então sou praticamente uma lenda. Café?"},
@@ -19,7 +19,7 @@
            {"texto": "Finjo e torço", "marca": "ironico", "resposta": "Pelo menos é sincero sobre não ser sincero. Vou ficar de olho em você."}
          ], "chave": "primeira_resposta"},
         {"quem": "helena", "texto": "Aqui você vai dizer três coisas em voz alta: o que acha, quanta certeza tem e o que vai fazer. Errar com dúvida, a gente conserta."},
-        {"quem": "helena", "texto": "Errar com certeza é o que machuca. Leito um. Vai."}
+        {"quem": "helena", "texto": "Errar com certeza é o que machuca. Leito dois. Vai."}
       ]
     },
     {

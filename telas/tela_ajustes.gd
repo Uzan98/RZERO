@@ -3,10 +3,14 @@ extends Tela
 ## Preferências, créditos e recomeço.
 
 
+var _confirmando := false
+
+
 func montar() -> void:
+	_confirmando = false
 	palco.mostrar("")
 	palco.escurecer(0.6)
-	var fora := area_segura(16)
+	var fora := area_segura()
 	cabecalho(fora, "Ajustes")
 	var c := rolagem(fora)
 	c.add_child(_chave("Sons", "Efeitos e chuva", "som"))
@@ -45,10 +49,19 @@ func _mudar_texto(i: int) -> void:
 	remontar()
 
 
+func voltar() -> bool:
+	if _confirmando:
+		remontar()
+	else:
+		terminou.emit(null)
+	return true
+
+
 func _confirmar() -> void:
+	_confirmando = true
 	for filho in get_children():
 		filho.queue_free()
-	var c := area_segura(16)
+	var c := area_segura()
 	c.alignment = BoxContainer.ALIGNMENT_CENTER
 	c.add_child(Tema.paragrafo("Apagar todo o progresso?", Tema.T_TITULO, Tema.CREME, "titulo"))
 	c.add_child(Tema.paragrafo("XP, caderno e história voltam ao começo. Não dá para desfazer.", Tema.T_CORPO, Tema.SUAVE))

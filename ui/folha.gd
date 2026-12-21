@@ -12,6 +12,8 @@ var altura := 0.0
 
 var _rolagem: ScrollContainer
 var _rodape: VBoxContainer
+var _caixa: StyleBoxFlat
+var _bordas := Vector4(-1, -1, -1, -1)
 
 
 func _init(limite_ := 0.68) -> void:
@@ -32,16 +34,27 @@ func _init(limite_ := 0.68) -> void:
 
 
 func _ready() -> void:
-	var s := Tema.seguras(self)
-	var caixa := Tema.caixa(Tema.PAINEL, 22, Color(Tema.LINHA, 0.7), 1)
-	caixa.corner_radius_bottom_left = 0
-	caixa.corner_radius_bottom_right = 0
-	caixa.border_width_bottom = 0
-	caixa.content_margin_left = 14 + s.x
-	caixa.content_margin_right = 14 + s.z
-	caixa.content_margin_top = 14
-	caixa.content_margin_bottom = 14 + s.w
-	add_theme_stylebox_override("panel", caixa)
+	_caixa = Tema.caixa(Tema.PAINEL, 22, Color(Tema.LINHA, 0.7), 1)
+	_caixa.corner_radius_bottom_left = 0
+	_caixa.corner_radius_bottom_right = 0
+	_caixa.border_width_bottom = 0
+	_caixa.content_margin_top = 18
+	add_theme_stylebox_override("panel", _caixa)
+	_encostar_nas_bordas()
+
+
+## Em tela larga a folha vira uma coluna no meio; nas outras vai de lado a lado.
+func _encostar_nas_bordas() -> void:
+	var b := Tema.bordas(self)
+	if b == _bordas:
+		return
+	_bordas = b
+	var sobra := Tema.sobra_lateral(self)
+	offset_left = sobra
+	offset_right = -sobra
+	_caixa.content_margin_left = b.x - sobra
+	_caixa.content_margin_right = b.z - sobra
+	_caixa.content_margin_bottom = b.w
 
 
 ## Esvazia e volta ao topo; quem chama monta o novo conteúdo em seguida.
@@ -64,6 +77,7 @@ func acao(botao: Botao) -> void:
 
 
 func _process(delta: float) -> void:
+	_encostar_nas_bordas()
 	var margens := get_theme_stylebox("panel").get_minimum_size().y
 	if _rodape.visible:
 		margens += _rodape.get_combined_minimum_size().y + 10

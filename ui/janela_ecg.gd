@@ -9,12 +9,11 @@ func _init(padrao: String) -> void:
 	fundo.color = Color(Tema.NOITE, 0.94)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fundo)
+	var fora := AreaSegura.new()
+	add_child(fora)
 	var c := Tema.coluna(12)
-	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	c.alignment = BoxContainer.ALIGNMENT_CENTER
-	c.offset_left = 14
-	c.offset_right = -14
-	add_child(c)
+	fora.add_child(c)
 	c.add_child(Tema.rotulo("ECG de 12 derivações", Tema.T_SUBTITULO, Tema.CREME, "titulo"))
 	var r := ScrollContainer.new()
 	r.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

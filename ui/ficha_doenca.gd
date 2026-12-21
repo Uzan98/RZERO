@@ -10,7 +10,7 @@ static func referencias(caso: Dictionary) -> Control:
 		var b := LinkButton.new()
 		b.text = "%s (%d)" % [r.texto, r.ano]
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		b.custom_minimum_size.y = 32
+		b.custom_minimum_size.y = Tema.ALVO
 		b.add_theme_font_size_override("font_size", Tema.tam(Tema.T_NOTA))
 		b.add_theme_color_override("font_color", Tema.VERDE)
 		b.pressed.connect(func() -> void: OS.shell_open(r.url))

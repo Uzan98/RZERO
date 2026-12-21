@@ -6,7 +6,7 @@ extends Tela
 func montar() -> void:
 	palco.mostrar("")
 	palco.perigo = 0.0
-	var c := area_segura(20)
+	var c := area_segura()
 	var topo := Tema.linha()
 	topo.add_child(_sequencia())
 	topo.add_child(Tema.espaco_elastico())
