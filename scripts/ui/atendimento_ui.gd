@@ -25,6 +25,7 @@ var prontuario: Array = []
 var _armado := ""
 
 var _relogio: Label
+var _icone_relogio: TextureRect
 var _acoes: VBoxContainer
 var _pront: VBoxContainer
 var _rolagem: ScrollContainer
@@ -79,7 +80,8 @@ func _ready() -> void:
 	var relogio := HBoxContainer.new()
 	relogio.add_theme_constant_override("separation", 3)
 	relogio.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	relogio.add_child(Tema.icone("relogio", 18))
+	_icone_relogio = Tema.icone("relogio", 18)
+	relogio.add_child(_icone_relogio)
 	_relogio = Tema.titulo_pixel("0 min", 14, Tema.TINTA, Tema.TETO_FIXO)
 	_relogio.autowrap_mode = TextServer.AUTOWRAP_OFF
 	relogio.add_child(_relogio)
@@ -155,6 +157,11 @@ func _pintar_abas() -> void:
 		var cor: String = Tema.CORES_ABA[chave]
 		var b: Button = _botoes_aba[chave]
 		var ativa: bool = chave == aba
+		# não só a cor: a aba escolhida é mais alta e as outras ficam mais claras
+		b.custom_minimum_size.y = Tema.ALVO + (8 if ativa else 0)
+		b.size_flags_vertical = Control.SIZE_SHRINK_END
+		b.modulate = Color.WHITE if ativa else Color(1, 1, 1, 0.72)
+		b.accessibility_name = "Aba %s%s" % [b.text.capitalize(), " (aberta)" if ativa else ""]
 		var est := Tema.peca("aba_%s%s" % [cor, "" if ativa else "_off"], 0.3, [4.0, 6.0 if ativa else 7.0, 4.0, 5.0])
 		for estado in ["normal", "hover", "pressed"]:
 			b.add_theme_stylebox_override(estado, est if estado != "hover" else est.copia_com_tom(Color(1.06, 1.06, 1.06)))
@@ -269,6 +276,9 @@ func _desenhar_prontuario() -> void:
 	_relogio.text = "%d min" % at.minuto
 	var estourado := at.minuto > int(at.caso.tempoIdeal)
 	_relogio.add_theme_color_override("font_color", Tema.VERMELHO if estourado else Tema.TINTA)
+	# não só a cor: passou do tempo ideal, o relógio vira um alerta
+	_icone_relogio.texture = load("res://arte/hd/icones/%s.png" % ("alerta" if estourado else "relogio"))
+	_relogio.accessibility_name = "%d minutos%s" % [at.minuto, ", passou do tempo ideal" if estourado else ""]
 
 	for filho in _pront.get_children():
 		_pront.remove_child(filho)

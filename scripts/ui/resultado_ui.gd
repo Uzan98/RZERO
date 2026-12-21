@@ -65,6 +65,7 @@ func _ready() -> void:
 		Som.tocar("coin-collect", depois + 0.5)
 	var nota := Tema.contornado(Tema.titulo_pixel("%d/100" % int(r.nota), 40, Tema.OURO, Tema.TETO_FIXO), Color("#5a3510"), 10)
 	nota.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nota.accessibility_name = "Nota %d de 100" % int(r.nota)
 	col.add_child(nota)
 	var frases := ["Revise o caso com calma", "Dá para melhorar", "Bom atendimento!", "Desempenho perfeito!"]
 	var sub := PanelContainer.new()
@@ -96,15 +97,20 @@ func _ready() -> void:
 		n.autowrap_mode = TextServer.AUTOWRAP_OFF
 		v.add_child(n)
 		p.add_child(v)
+		p.accessibility_name = "%s: %s" % [String(g[0]).capitalize(), g[1]]
 		ganhos.add_child(p)
 	col.add_child(ganhos)
 	# os quadros saltam um a um depois das estrelas (eased pop, sem mexer no layout)
 	var inicio := 0.35 + 0.28 * int(r.estrelas) + 0.25
+	var reduzido := Jogo.movimento_reduzido()
 	for i in ganhos.get_child_count():
 		var q: Control = ganhos.get_child(i)
 		q.modulate.a = 0.0
 		var tw := create_tween()
 		tw.tween_interval(inicio + 0.12 * i)
+		if reduzido:
+			tw.tween_property(q, "modulate:a", 1.0, 0.2)
+			continue
 		tw.tween_callback(func():
 			q.pivot_offset = q.size / 2.0
 			q.scale = Vector2(0.6, 0.6))

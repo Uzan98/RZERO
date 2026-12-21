@@ -9,8 +9,14 @@ var falhas := 0
 func _ready() -> void:
 	Jogo.reiniciar()
 	Jogo.mudar_tamanho_texto(1)
+	Jogo.movimento_reduzido_forcado = false
+	Jogo.vibracao_ligada = true
 	cena = load("res://cenas/postinho.tscn").instantiate()
 	add_child(cena)
+	if not "fase" in cena:
+		checar(false, "a cena do postinho carregou o script (erro de sintaxe?)")
+		get_tree().quit(1)
+		return
 	await _rodar()
 	print("\nentrada: %s" % ("OK" if falhas == 0 else "%d falha(s)" % falhas))
 	get_tree().quit(1 if falhas else 0)
@@ -131,6 +137,19 @@ func _rodar() -> void:
 	checar(Jogo.som_ligado != som_antes, "botão de efeitos sonoros alterna o som")
 	await _clicar_no(cena._tela.find_child("alternar_som", true, false))
 	await _esperar(0.1)
+	var vib_antes: bool = Jogo.vibracao_ligada
+	await _clicar_no(cena._tela.find_child("alternar_vibracao", true, false))
+	await _esperar(0.1)
+	checar(Jogo.vibracao_ligada != vib_antes, "botão de vibração alterna a vibração")
+	await _clicar_no(cena._tela.find_child("alternar_vibracao", true, false))
+	await _esperar(0.1)
+	await _clicar_no(cena._tela.find_child("alternar_movimento", true, false))
+	await _esperar(0.1)
+	checar(Jogo.movimento_reduzido(), "botão Menos movimento liga o modo reduzido")
+	checar_alvos(cena._tela, "ajustes com tudo")
+	await _clicar_no(cena._tela.find_child("alternar_movimento", true, false))
+	await _esperar(0.1)
+	checar(not Jogo.movimento_reduzido(), "e desliga de novo")
 	await _clicar_no(cena._tela.find_child("texto_3", true, false))
 	await _esperar(0.2)
 	checar(Jogo.tamanho_texto == 3 and is_equal_approx(Tema.fator_texto, 1.41), "escolher Enorme aumenta o texto")
@@ -142,4 +161,21 @@ func _rodar() -> void:
 	await _clicar_no(cena._tela.find_child("fechar_ajustes", true, false))
 	await _esperar(0.1)
 	checar(cena._tela == null, "Voltar fecha os ajustes")
+
+	# menos movimento: estrelas aparecem com fade, sem quique; balão parado
+	Jogo.movimento_reduzido_forcado = true
+	var e := Estrelas.criar(3)
+	add_child(e)
+	e.animar(0.0)
+	await _esperar(0.1)
+	var sem_quique := true
+	for t in e.get_children():
+		sem_quique = sem_quique and (t as Control).scale == Vector2.ONE
+	checar(sem_quique, "com menos movimento as estrelas não quicam")
+	cena._tremer_balao()
+	var y0: float = cena.balao.position.y
+	await _esperar(0.3)
+	checar(is_equal_approx(cena.balao.position.y, y0), "com menos movimento o balão não flutua")
+	Jogo.movimento_reduzido_forcado = false
+	e.queue_free()
 	await _esperar(0.6)  # deixa o último som terminar antes de sair

@@ -41,3 +41,7 @@ Som="*res://scripts/jogo/som.gd"
 texture={
 "mipmaps/generate": true
 }
+
+[audio]
+
+general/ios/mix_with_others=true

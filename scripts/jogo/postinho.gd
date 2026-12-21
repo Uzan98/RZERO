@@ -12,6 +12,8 @@ const ALTURA_SALA := 2000.0
 const DESLOCAMENTO_CAMERA := 110.0
 const DISTANCIA_ATENDER := 190.0
 const POSES := "res://arte/hd/personagens/antonio_%s.png"
+## Como o leitor de tela descreve cada retrato.
+const HUMORES := {"neutro": "tranquilo", "dor": "com dor", "preocupado": "preocupado", "aliviado": "aliviado"}
 
 var mapa: Dictionary
 var pontos := {}
@@ -41,6 +43,8 @@ var _botao: Button
 var _tela: Control
 var _raiz: Control
 var _fala_atual := ["", ""]
+var _tw_balao: Tween
+var _balao_y0 := 0.0
 
 var caso: Dictionary
 ## "chegando", "esperando", "atendendo", "saindo", "fim"
@@ -243,9 +247,19 @@ func _novo_paciente() -> void:
 	_tremer_balao()
 
 
+## Faz o balão de alerta flutuar; com menos movimento, ele fica parado.
+## Pode ser chamada de novo (ex.: ao mudar o ajuste) sem acumular animações.
 func _tremer_balao() -> void:
-	var y0 := balao.position.y
+	if _tw_balao:
+		_tw_balao.kill()
+		_tw_balao = null
+		balao.position.y = _balao_y0
+	_balao_y0 = balao.position.y
+	if Jogo.movimento_reduzido():
+		return
+	var y0 := _balao_y0
 	var tw := create_tween().set_loops()
+	_tw_balao = tw
 	tw.tween_property(balao, "position:y", y0 - 12, 0.45).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(balao, "position:y", y0, 0.45).set_trans(Tween.TRANS_SINE)
 
@@ -480,6 +494,8 @@ func _montar_controles_hud() -> void:
 	_nome_dica.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	texto.add_child(_nome_dica)
 	_dica = Tema.rotulo("", Tema.T_CORPO)
+	# o leitor de tela lê a fala nova sem o jogador precisar procurar
+	_dica.accessibility_live = AccessibilityServer.AccessibilityLiveMode.LIVE_POLITE
 	texto.add_child(_dica)
 
 	# botão principal embaixo, à direita, logo abaixo da caixa
@@ -506,6 +522,7 @@ func _botao_quadrado(nome: String, icone: String, dica: String, topo: float) -> 
 	var b := Button.new()
 	b.name = nome
 	b.tooltip_text = dica
+	b.accessibility_name = dica
 	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	b.offset_left = -56
 	b.offset_right = -8
@@ -533,9 +550,11 @@ func _falar(humor: String, texto: String) -> void:
 	if humor == "":
 		_nome_dica.text = "Postinho"
 		_retrato_dica.texture = load("res://arte/hd/icones/hospital.png")
+		_retrato_dica.accessibility_name = "Postinho"
 	else:
 		_nome_dica.text = caso.paciente.nome
 		_retrato_dica.texture = load("res://arte/hd/retratos/%s_%s.png" % [caso.paciente.retrato, humor])
+		_retrato_dica.accessibility_name = "%s, %s" % [caso.paciente.nome, HUMORES.get(humor, humor)]
 
 
 func _atualizar_hud() -> void:
@@ -561,9 +580,18 @@ func _abrir_loja() -> void:
 	var folha := PanelContainer.new()
 	folha.add_theme_stylebox_override("panel", Tema.peca("painel_resultado", 0.3, [22.0, 22.0, 22.0, 22.0]))
 	m.add_child(folha)
+	# conteúdo rola se não couber (texto enorme em tela pequena); Voltar fica sempre à vista
+	var corpo := VBoxContainer.new()
+	corpo.add_theme_constant_override("separation", 10)
+	folha.add_child(corpo)
+	var rol := ScrollContainer.new()
+	rol.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(rol)
 	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 10)
-	folha.add_child(col)
+	rol.add_child(col)
 	var t := Tema.titulo_pixel("Equipar o postinho", 22, Tema.TINTA, Tema.TETO_FIXO)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
@@ -607,6 +635,7 @@ func _abrir_loja() -> void:
 			# já comprado: um "certo" verde no lugar do preço
 			b.text = ""
 			b.tooltip_text = "Comprado"
+			b.accessibility_name = "%s: já comprado" % itens[chave][0]
 			b.disabled = true
 			var certo := Tema.icone("certo", 26)
 			certo.set_anchors_preset(Control.PRESET_CENTER)
@@ -617,6 +646,9 @@ func _abrir_loja() -> void:
 			b.add_child(certo)
 		else:
 			b.disabled = Jogo.moedas < Jogo.PRECOS[chave]
+			b.accessibility_name = "Comprar %s por %d moedas" % [itens[chave][0], Jogo.PRECOS[chave]]
+			if b.disabled:
+				b.accessibility_description = "Moedas insuficientes"
 			b.set_meta("som", "confirm-unlock")
 			b.pressed.connect(func():
 				Jogo.comprar(chave)
@@ -624,14 +656,11 @@ func _abrir_loja() -> void:
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		h.add_child(b)
 		col.add_child(p)
-	var espaco := Control.new()
-	espaco.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(espaco)
 	var fechar := Tema.botao_laranja("Voltar")
 	fechar.name = "fechar_loja"
 	fechar.set_meta("som", "modal-close-fall")
 	fechar.pressed.connect(_fechar)
-	col.add_child(fechar)
+	corpo.add_child(fechar)
 	_abrir(painel)
 
 
@@ -650,28 +679,42 @@ func _abrir_ajustes() -> void:
 	var folha := PanelContainer.new()
 	folha.add_theme_stylebox_override("panel", Tema.peca("painel_resultado", 0.3, [22.0, 22.0, 22.0, 22.0]))
 	m.add_child(folha)
+	# conteúdo rola se não couber (texto enorme em tela pequena); Voltar fica sempre à vista
+	var corpo := VBoxContainer.new()
+	corpo.add_theme_constant_override("separation", 10)
+	folha.add_child(corpo)
+	var rol := ScrollContainer.new()
+	rol.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	corpo.add_child(rol)
 	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 12)
-	folha.add_child(col)
+	rol.add_child(col)
 	var t := Tema.titulo_pixel("Ajustes", Tema.T_TITULO, Tema.TINTA, Tema.TETO_FIXO)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
 
-	# efeitos sonoros: botão que funciona como chave
-	var linha_som := HBoxContainer.new()
-	linha_som.add_theme_constant_override("separation", 8)
-	var nome_som := Tema.rotulo("Efeitos sonoros", Tema.T_CORPO, Tema.TINTA, true)
-	nome_som.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nome_som.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	linha_som.add_child(nome_som)
-	var som := Tema.botao_primario("Ligados") if Jogo.som_ligado else Tema.botao_laranja("Desligados")
-	som.name = "alternar_som"
-	som.custom_minimum_size.x = 132
-	som.pressed.connect(func():
-		Som.alternar_mudo()
-		_abrir_ajustes())
-	linha_som.add_child(som)
-	col.add_child(linha_som)
+	# chaves: botões que funcionam como liga/desliga (verde = ligado, laranja = desligado,
+	# e a palavra diz o estado)
+	col.add_child(_linha_chave("Efeitos sonoros", "alternar_som", Jogo.som_ligado, "Ligados", "Desligados", func():
+		Som.alternar_mudo()))
+	col.add_child(_linha_chave("Vibração", "alternar_vibracao", Jogo.vibracao_ligada, "Ligada", "Desligada", func():
+		Jogo.vibracao_ligada = not Jogo.vibracao_ligada
+		Jogo.salvar()
+		Som.vibrar("select-item")))
+	var pelo_sistema := Jogo.movimento_reduzido_pelo_sistema()
+	var mov := _linha_chave("Menos movimento", "alternar_movimento", Jogo.movimento_reduzido(), "Ligado", "Desligado", func():
+		Jogo.movimento_reduzido_forcado = not Jogo.movimento_reduzido_forcado
+		Jogo.salvar()
+		if balao.visible:
+			_tremer_balao())
+	if pelo_sistema:
+		# o iPhone já pede menos movimento: não dá para desligar aqui
+		(mov.find_child("alternar_movimento", true, false) as Button).disabled = true
+	col.add_child(mov)
+	col.add_child(Tema.rotulo("Já ligado pelo sistema (Reduzir Movimento)." if pelo_sistema
+		else "Troca quiques e flutuações por transições suaves.", Tema.T_NOTA, Tema.SUAVE))
 
 	# tamanho do texto
 	col.add_child(Tema.rotulo("Tamanho do texto", Tema.T_CORPO, Tema.TINTA, true))
@@ -685,6 +728,7 @@ func _abrir_ajustes() -> void:
 		b.name = "texto_%d" % i
 		b.text = "A"
 		b.tooltip_text = nomes[i]
+		b.accessibility_name = "Texto %s%s" % [nomes[i].to_lower(), " (escolhido)" if ativo else ""]
 		b.custom_minimum_size = Vector2(Tema.ALVO + 12, Tema.ALVO + 8)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", roundi(16 * Tema.FATORES_TEXTO[i] * (1.5 if ativo else 1.2)))
@@ -697,12 +741,28 @@ func _abrir_ajustes() -> void:
 	col.add_child(tamanhos)
 	col.add_child(Tema.rotulo("%s. Exemplo: “Seu Antônio parece mal. Vá até ele.”" % nomes[Jogo.tamanho_texto], Tema.T_CORPO, Tema.SUAVE))
 
-	var espaco := Control.new()
-	espaco.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(espaco)
 	var fechar := Tema.botao_laranja("Voltar")
 	fechar.name = "fechar_ajustes"
 	fechar.set_meta("som", "modal-close-fall")
 	fechar.pressed.connect(_fechar)
-	col.add_child(fechar)
+	corpo.add_child(fechar)
 	_abrir(painel)
+
+
+func _linha_chave(rotulo: String, nome: String, ligado: bool, texto_on: String, texto_off: String, ao_tocar: Callable) -> HBoxContainer:
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 8)
+	var r := Tema.rotulo(rotulo, Tema.T_CORPO, Tema.TINTA, true)
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	linha.add_child(r)
+	var b := Tema.botao_primario(texto_on) if ligado else Tema.botao_laranja(texto_off)
+	b.name = nome
+	b.custom_minimum_size.x = 132
+	b.accessibility_name = "%s: %s" % [rotulo, texto_on if ligado else texto_off]
+	b.set_meta("som", "select-item")
+	b.pressed.connect(func():
+		ao_tocar.call()
+		_abrir_ajustes())
+	linha.add_child(b)
+	return linha

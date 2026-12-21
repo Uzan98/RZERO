@@ -72,7 +72,19 @@ texto suave sobre papel em ~6,3:1.
   `NOTIFICATION_WM_WINDOW_FOCUS_OUT` → `salvar()` e pausar o relógio do
   plantão; ao voltar, retomar no mesmo atendimento.
 
-## Fase 2: acessibilidade e conforto
+## Fase 2: acessibilidade e conforto ✅ feita em 21/12/2026
+
+Feito: faixas do resultado já tinham ícone + título (ok); aba aberta agora é
+mais alta e as outras ficam mais claras; relógio vira alerta quando passa do
+tempo ideal; "Menos movimento" (segue o sistema ou o ajuste do jogo) para
+balão, estrelas e prêmios; vibração com sentido fixo por som, desligável e
+independente do som; rótulos para leitor de tela nos botões só com ícone,
+retratos, nota, estrelas e prêmios; fala da recepção anunciada ao mudar;
+`mix_with_others` ligado. Telas de loja e ajustes rolam quando o texto não cabe.
+
+**Conferir no aparelho real:** se o iOS informa o Reduzir Movimento ao Godot,
+se o VoiceOver lê os rótulos, e a força da vibração. No Android, a exportação
+precisa da permissão VIBRATE (anotar ao criar o preset).
 
 **2.1 Nunca só a cor**
 - Faixas do resultado: ícone (certo / atenção / erro) + palavra ("Acertou",

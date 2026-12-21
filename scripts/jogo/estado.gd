@@ -18,6 +18,9 @@ var melhores: Dictionary = {}
 var som_ligado := true
 ## Índice em Tema.FATORES_TEXTO (1 = padrão).
 var tamanho_texto := 1
+var vibracao_ligada := true
+## O jogador pode reduzir o movimento mesmo com o "Reduzir Movimento" do sistema desligado.
+var movimento_reduzido_forcado := false
 
 const PRECOS := {"oximetro": 40, "glicosimetro": 35, "eletrocardiografo": 120}
 
@@ -39,6 +42,17 @@ func _notification(o: int) -> void:
 			get_tree().paused = false
 		NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_WM_CLOSE_REQUEST:
 			salvar()
+
+
+## Verdadeiro se o jogador pediu menos movimento aqui ou no sistema
+## (Acessibilidade > Movimento > Reduzir Movimento). O sistema responde -1
+## quando não sabe informar; nesse caso vale só a escolha do jogo.
+func movimento_reduzido() -> bool:
+	return movimento_reduzido_forcado or DisplayServer.accessibility_should_reduce_animation() == 1
+
+
+func movimento_reduzido_pelo_sistema() -> bool:
+	return DisplayServer.accessibility_should_reduce_animation() == 1
 
 
 func mudar_tamanho_texto(indice: int) -> void:
@@ -80,7 +94,8 @@ func salvar() -> void:
 	var dados := {
 		"versao": VERSAO, "dia": dia, "xp": xp, "moedas": moedas, "reputacao": reputacao,
 		"unidade": unidade, "equipamentos": equipamentos, "melhores": melhores, "som_ligado": som_ligado,
-		"tamanho_texto": tamanho_texto,
+		"tamanho_texto": tamanho_texto, "vibracao_ligada": vibracao_ligada,
+		"movimento_reduzido": movimento_reduzido_forcado,
 	}
 	var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
 	if f:
@@ -102,6 +117,8 @@ func carregar() -> void:
 	melhores = dados.get("melhores", melhores)
 	som_ligado = bool(dados.get("som_ligado", som_ligado))
 	tamanho_texto = int(dados.get("tamanho_texto", tamanho_texto))
+	vibracao_ligada = bool(dados.get("vibracao_ligada", vibracao_ligada))
+	movimento_reduzido_forcado = bool(dados.get("movimento_reduzido", movimento_reduzido_forcado))
 
 
 func reiniciar() -> void:
