@@ -39,6 +39,8 @@ var _caixa_dica: Control
 var _desfecho_bom := true
 var _botao: Button
 var _tela: Control
+var _raiz: Control
+var _fala_atual := ["", ""]
 
 var caso: Dictionary
 ## "chegando", "esperando", "atendendo", "saindo", "fim"
@@ -179,8 +181,10 @@ func _montar_camera() -> void:
 
 
 func _enquadrar() -> void:
+	# preenche a tela sem distorcer: em telas mais altas (19.5:9) corta um pouco
+	# das laterais em vez de mostrar o vazio acima e abaixo da sala
 	var tela := get_viewport_rect().size
-	var z := tela.x / LARGURA_SALA
+	var z := maxf(tela.x / LARGURA_SALA, tela.y / ALTURA_SALA)
 	camera.zoom = Vector2(z, z)
 	camera.position = Vector2(LARGURA_SALA / 2.0, ALTURA_SALA / 2.0 + DESLOCAMENTO_CAMERA)
 
@@ -360,7 +364,7 @@ func _em(pai: Control, filho: Control, x0: float, y0: float, x1: float, y1: floa
 
 
 func _rotulo_hud(tamanho := 15, cor := Color.WHITE) -> Label:
-	var l := Tema.contornado(Tema.titulo_pixel("", tamanho, cor), Tema.MADEIRA_ESCURA, 7)
+	var l := Tema.contornado(Tema.titulo_pixel("", tamanho, cor, Tema.TETO_FIXO), Tema.MADEIRA_ESCURA, 7)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l
@@ -383,21 +387,43 @@ func _montar_hud() -> void:
 	hud = CanvasLayer.new()
 	hud.layer = 10
 	add_child(hud)
+	_montar_controles_hud()
+
+
+## Monta barra, botões e caixa de fala dentro da área segura. É chamada de novo
+## quando o jogador muda o tamanho do texto.
+func _montar_controles_hud() -> void:
+	var botao_antes := [false, "ATENDER"]
+	if _raiz:
+		botao_antes = [_botao.visible, _botao.text]
+		_raiz.queue_free()
 	var raiz := Control.new()
+	raiz.name = "raiz_hud"
 	raiz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	raiz.theme = Tema.tema()
 	hud.add_child(raiz)
+	hud.move_child(raiz, 0)
+	_raiz = raiz
+	# nada importante sob a Dynamic Island, os cantos ou o indicador de Home
+	var s := Tema.seguras(self)
+	raiz.offset_left = s.x
+	raiz.offset_top = s.y
+	raiz.offset_right = -s.z
+	raiz.offset_bottom = -s.w
 
 	# barra de cima: dia + unidade, moedas, reputação, XP
 	var barra := Tema.imagem_ui("barra_topo", 344)
-	barra.position = Vector2(8, 8)
-	barra.size = barra.custom_minimum_size
+	barra.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	barra.offset_left = -172
+	barra.offset_right = 172
+	barra.offset_top = 8
+	barra.offset_bottom = 8 + barra.custom_minimum_size.y
 	raiz.add_child(barra)
 	_rotulo_dia = _rotulo_hud(13)
 	_rotulo_dia.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_em(barra, _rotulo_dia, 0.016, 0.08, 0.25, 0.42)
-	_rotulo_unidade = Tema.titulo_pixel("Postinho", 12, Tema.MADEIRA_ESCURA)
+	_rotulo_unidade = Tema.titulo_pixel("Postinho", 12, Tema.MADEIRA_ESCURA, Tema.TETO_FIXO)
 	_rotulo_unidade.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_rotulo_unidade.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rotulo_unidade.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -406,96 +432,103 @@ func _montar_hud() -> void:
 	_rotulo_rep = _encaixe(barra, 0.516, 0.738, "coracao")
 	_rotulo_xp = _encaixe(barra, 0.765, 0.976, "estrela")
 
-	# botão da loja (quadrado de madeira) logo abaixo, à direita
-	var loja := Button.new()
-	loja.name = "loja"
-	loja.tooltip_text = "Loja"
-	loja.custom_minimum_size = Vector2(48, 47)
-	loja.size = loja.custom_minimum_size
-	loja.position = Vector2(360 - 8 - 48, 8 + barra.size.y + 2)
-	loja.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	loja.offset_left = -56
-	loja.offset_right = -8
-	loja.offset_top = 8 + barra.size.y + 2
-	loja.offset_bottom = loja.offset_top + 47
-	var q := Tema.peca("botao_quadrado", 0.29, [6.0, 6.0, 6.0, 8.0])
-	loja.add_theme_stylebox_override("normal", q)
-	loja.add_theme_stylebox_override("hover", q.copia_com_tom(Color(1.05, 1.05, 1.05)))
-	loja.add_theme_stylebox_override("pressed", Tema.peca("botao_quadrado_apertado", 0.29, [6.0, 6.0, 6.0, 8.0]))
-	var ic := Tema.icone("loja", 30)
-	ic.set_anchors_preset(Control.PRESET_CENTER)
-	ic.offset_left = -15
-	ic.offset_right = 15
-	ic.offset_top = -17
-	ic.offset_bottom = 13
-	loja.add_child(ic)
+	# botões quadrados de madeira à direita: loja e ajustes
+	var topo := 8 + barra.size.y + 4
+	var loja := _botao_quadrado("loja", "loja", "Loja", topo)
 	loja.pressed.connect(_abrir_loja)
 	raiz.add_child(loja)
+	var ajustes := _botao_quadrado("ajustes", "engrenagem", "Ajustes", topo + 48 + 8)
+	ajustes.pressed.connect(_abrir_ajustes)
+	raiz.add_child(ajustes)
 
-	# botão de som, logo abaixo da loja
-	var som := Button.new()
-	som.name = "som"
-	som.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	som.offset_left = -56
-	som.offset_right = -8
-	som.offset_top = loja.offset_bottom + 4
-	som.offset_bottom = som.offset_top + 36
-	som.add_theme_stylebox_override("normal", q)
-	som.add_theme_stylebox_override("hover", q.copia_com_tom(Color(1.05, 1.05, 1.05)))
-	som.add_theme_stylebox_override("pressed", Tema.peca("botao_quadrado_apertado", 0.29, [6.0, 6.0, 6.0, 8.0]))
-	som.add_theme_font_override("font", Tema.fonte_pixel)
-	som.add_theme_font_size_override("font_size", 14)
-	for cor in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		som.add_theme_color_override(cor, Color("#fff4cf"))
-	som.add_theme_color_override("font_outline_color", Tema.MADEIRA_ESCURA)
-	som.add_theme_constant_override("outline_size", 4)
-	som.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	som.text = "SOM" if Jogo.som_ligado else "MUDO"
-	som.pressed.connect(func():
-		Som.alternar_mudo()
-		som.text = "SOM" if Jogo.som_ligado else "MUDO")
-	raiz.add_child(som)
-
-	# caixa de fala embaixo: retrato, plaquinha com o nome e a dica
-	_caixa_dica = Tema.imagem_ui("caixa_dialogo", 344)
-	_caixa_dica.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	var alt: float = _caixa_dica.custom_minimum_size.y
-	_caixa_dica.offset_left = 8
-	_caixa_dica.offset_right = 352
-	_caixa_dica.offset_bottom = -28
-	_caixa_dica.offset_top = -28 - alt
+	# caixa de fala embaixo: retrato, plaquinha com o nome e a dica. Estica para
+	# cima quando o texto cresce.
+	_caixa_dica = PanelContainer.new()
+	_caixa_dica.name = "caixa_dica"
+	_caixa_dica.add_theme_stylebox_override("panel", Tema.peca("caixa_dialogo", 344.0 / 1142.0, [18.0, 15.0, 12.0, 13.0]))
+	_caixa_dica.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_caixa_dica.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_caixa_dica.custom_minimum_size = Vector2(344, 106)
+	_caixa_dica.offset_left = -172
+	_caixa_dica.offset_right = 172
+	_caixa_dica.offset_bottom = -(_botao_altura() + 4)
+	_caixa_dica.offset_top = _caixa_dica.offset_bottom - 106
+	_caixa_dica.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	raiz.add_child(_caixa_dica)
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 11)
+	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_caixa_dica.add_child(linha)
 	var janela := ColorRect.new()
 	janela.color = Color("#a9d6cc")
+	janela.custom_minimum_size = Vector2(74, 0)
 	janela.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_em(_caixa_dica, janela, 0.052, 0.15, 0.266, 0.87)
+	linha.add_child(janela)
 	_retrato_dica = Tema.retrato("seu_antonio", "dor")
 	_retrato_dica.set_anchors_preset(Control.PRESET_FULL_RECT)
 	janela.add_child(_retrato_dica)
-	_nome_dica = Tema.contornado(Tema.titulo_pixel("", 13, Color.WHITE), Tema.MADEIRA_ESCURA, 6)
+	var texto := VBoxContainer.new()
+	texto.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texto.add_theme_constant_override("separation", 3)
+	texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	linha.add_child(texto)
+	_nome_dica = Tema.contornado(Tema.titulo_pixel("", 13, Color.WHITE, Tema.TETO_FIXO), Tema.MADEIRA_ESCURA, 6)
 	_nome_dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nome_dica.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_nome_dica.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_em(_caixa_dica, _nome_dica, 0.3, 0.145, 0.687, 0.335)
-	_dica = Tema.rotulo("", 13)
-	_dica.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_em(_caixa_dica, _dica, 0.3, 0.37, 0.965, 0.9)
+	_nome_dica.custom_minimum_size = Vector2(133, 21)
+	_nome_dica.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	texto.add_child(_nome_dica)
+	_dica = Tema.rotulo("", Tema.T_CORPO)
+	texto.add_child(_dica)
 
-	# botão principal encaixado no canto da caixa
+	# botão principal embaixo, à direita, logo abaixo da caixa
 	_botao = Tema.botao_primario("Atender")
 	_botao.name = "botao_principal"
 	_botao.visible = false
 	_botao.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_botao.offset_right = -14
 	_botao.offset_left = -14 - 150
-	_botao.offset_bottom = -6
-	_botao.offset_top = -6 - 46
+	_botao.offset_bottom = -2
+	_botao.offset_top = -2 - _botao_altura()
 	_botao.pressed.connect(_ao_botao)
 	raiz.add_child(_botao)
+	_botao.visible = botao_antes[0]
+	_botao.text = botao_antes[1]
+	_falar(_fala_atual[0], _fala_atual[1])
+
+
+func _botao_altura() -> float:
+	return maxf(46, Tema.ALVO)
+
+
+func _botao_quadrado(nome: String, icone: String, dica: String, topo: float) -> Button:
+	var b := Button.new()
+	b.name = nome
+	b.tooltip_text = dica
+	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	b.offset_left = -56
+	b.offset_right = -8
+	b.offset_top = topo
+	b.offset_bottom = topo + 48
+	var q := Tema.peca("botao_quadrado", 0.29, [6.0, 6.0, 6.0, 8.0])
+	b.add_theme_stylebox_override("normal", q)
+	b.add_theme_stylebox_override("hover", q.copia_com_tom(Color(1.05, 1.05, 1.05)))
+	b.add_theme_stylebox_override("pressed", Tema.peca("botao_quadrado_apertado", 0.29, [6.0, 6.0, 6.0, 8.0]))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var ic := Tema.icone(icone, 30)
+	ic.set_anchors_preset(Control.PRESET_CENTER)
+	ic.offset_left = -15
+	ic.offset_right = 15
+	ic.offset_top = -17
+	ic.offset_bottom = 13
+	b.add_child(ic)
+	return b
 
 
 ## Atualiza a caixa de fala. `humor` vazio = sem paciente (mostra o ícone do postinho).
 func _falar(humor: String, texto: String) -> void:
+	_fala_atual = [humor, texto]
 	_dica.text = texto
 	if humor == "":
 		_nome_dica.text = "Postinho"
@@ -523,24 +556,23 @@ func _abrir_loja() -> void:
 	painel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for lado in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + lado, 10)
 	painel.add_child(m)
+	Tema.margem_segura(m, Tema.seguras(self), Vector4(10, 10, 10, 10))
 	var folha := PanelContainer.new()
 	folha.add_theme_stylebox_override("panel", Tema.peca("painel_resultado", 0.3, [22.0, 22.0, 22.0, 22.0]))
 	m.add_child(folha)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	folha.add_child(col)
-	var t := Tema.titulo_pixel("Equipar o postinho", 22)
+	var t := Tema.titulo_pixel("Equipar o postinho", 22, Tema.TINTA, Tema.TETO_FIXO)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
 	var saldo := HBoxContainer.new()
 	saldo.alignment = BoxContainer.ALIGNMENT_CENTER
 	saldo.add_child(Tema.icone("moeda", 22))
-	saldo.add_child(Tema.titulo_pixel("%d moedas" % Jogo.moedas, 16, Tema.MADEIRA_ESCURA))
+	saldo.add_child(Tema.titulo_pixel("%d moedas" % Jogo.moedas, 16, Tema.MADEIRA_ESCURA, Tema.TETO_FIXO))
 	col.add_child(saldo)
-	col.add_child(Tema.rotulo("Cada equipamento libera exames nos atendimentos.", 13, Tema.SUAVE))
+	col.add_child(Tema.rotulo("Cada equipamento libera exames nos atendimentos.", Tema.T_APOIO, Tema.SUAVE))
 	var itens := {
 		"oximetro": ["Oxímetro", "Mede a saturação de O₂.", "oximetro"],
 		"glicosimetro": ["Glicosímetro", "Libera a glicemia capilar.", "glicosimetro"],
@@ -549,20 +581,28 @@ func _abrir_loja() -> void:
 	for chave in itens:
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", Tema.peca("linha_verde", 0.26, [14.0, 10.0, 12.0, 12.0]))
+		# nome na linha de cima (cabe inteiro mesmo com texto grande); descrição e preço embaixo
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 2)
+		p.add_child(v)
+		var cima := HBoxContainer.new()
+		cima.add_theme_constant_override("separation", 8)
+		cima.add_child(Tema.icone(itens[chave][2], 34))
+		var nome := Tema.rotulo(itens[chave][0], Tema.T_DESTAQUE, Tema.TINTA, true)
+		nome.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nome.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		cima.add_child(nome)
+		v.add_child(cima)
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
-		p.add_child(h)
-		h.add_child(Tema.icone(itens[chave][2], 34))
-		var v := VBoxContainer.new()
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		v.add_theme_constant_override("separation", 0)
-		v.add_child(Tema.rotulo(itens[chave][0], 15, Tema.TINTA, true))
-		v.add_child(Tema.rotulo(itens[chave][1], 13, Tema.SUAVE))
-		h.add_child(v)
+		var desc := Tema.rotulo(itens[chave][1], Tema.T_APOIO, Tema.SUAVE)
+		desc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(desc)
+		v.add_child(h)
 		var b := Tema.botao_dourado("%d" % Jogo.PRECOS[chave])
 		b.name = "comprar_" + chave
-		b.custom_minimum_size = Vector2(78, 40)
-		b.add_theme_font_size_override("font_size", 20)
+		b.custom_minimum_size = Vector2(78, Tema.ALVO)
+		b.add_theme_font_size_override("font_size", Tema.tam(20, Tema.TETO_FIXO))
 		if Jogo.tem(chave):
 			# já comprado: um "certo" verde no lugar do preço
 			b.text = ""
@@ -589,6 +629,79 @@ func _abrir_loja() -> void:
 	col.add_child(espaco)
 	var fechar := Tema.botao_laranja("Voltar")
 	fechar.name = "fechar_loja"
+	fechar.set_meta("som", "modal-close-fall")
+	fechar.pressed.connect(_fechar)
+	col.add_child(fechar)
+	_abrir(painel)
+
+
+## Ajustes: só o que é do jogo (o resto segue o sistema). Fase 3 amplia.
+func _abrir_ajustes() -> void:
+	if fase == "atendendo":
+		return
+	var painel := Panel.new()
+	painel.name = "ajustes_painel"
+	painel.theme = Tema.tema()
+	painel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	painel.add_child(m)
+	Tema.margem_segura(m, Tema.seguras(self), Vector4(10, 10, 10, 10))
+	var folha := PanelContainer.new()
+	folha.add_theme_stylebox_override("panel", Tema.peca("painel_resultado", 0.3, [22.0, 22.0, 22.0, 22.0]))
+	m.add_child(folha)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	folha.add_child(col)
+	var t := Tema.titulo_pixel("Ajustes", Tema.T_TITULO, Tema.TINTA, Tema.TETO_FIXO)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(t)
+
+	# efeitos sonoros: botão que funciona como chave
+	var linha_som := HBoxContainer.new()
+	linha_som.add_theme_constant_override("separation", 8)
+	var nome_som := Tema.rotulo("Efeitos sonoros", Tema.T_CORPO, Tema.TINTA, true)
+	nome_som.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nome_som.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	linha_som.add_child(nome_som)
+	var som := Tema.botao_primario("Ligados") if Jogo.som_ligado else Tema.botao_laranja("Desligados")
+	som.name = "alternar_som"
+	som.custom_minimum_size.x = 132
+	som.pressed.connect(func():
+		Som.alternar_mudo()
+		_abrir_ajustes())
+	linha_som.add_child(som)
+	col.add_child(linha_som)
+
+	# tamanho do texto
+	col.add_child(Tema.rotulo("Tamanho do texto", Tema.T_CORPO, Tema.TINTA, true))
+	var tamanhos := HBoxContainer.new()
+	tamanhos.add_theme_constant_override("separation", 8)
+	var nomes := ["Pequeno", "Padrão", "Grande", "Enorme"]
+	for i in Tema.FATORES_TEXTO.size():
+		# o tamanho escolhido fica preenchido de verde; os outros, em papel
+		var ativo: bool = i == Jogo.tamanho_texto
+		var b := Tema.botao_primario("A") if ativo else Button.new()
+		b.name = "texto_%d" % i
+		b.text = "A"
+		b.tooltip_text = nomes[i]
+		b.custom_minimum_size = Vector2(Tema.ALVO + 12, Tema.ALVO + 8)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", roundi(16 * Tema.FATORES_TEXTO[i] * (1.5 if ativo else 1.2)))
+		b.set_meta("som", "select-item")
+		b.pressed.connect(func():
+			Jogo.mudar_tamanho_texto(i)
+			_montar_controles_hud()
+			_abrir_ajustes())
+		tamanhos.add_child(b)
+	col.add_child(tamanhos)
+	col.add_child(Tema.rotulo("%s. Exemplo: “Seu Antônio parece mal. Vá até ele.”" % nomes[Jogo.tamanho_texto], Tema.T_CORPO, Tema.SUAVE))
+
+	var espaco := Control.new()
+	espaco.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(espaco)
+	var fechar := Tema.botao_laranja("Voltar")
+	fechar.name = "fechar_ajustes"
 	fechar.set_meta("som", "modal-close-fall")
 	fechar.pressed.connect(_fechar)
 	col.add_child(fechar)

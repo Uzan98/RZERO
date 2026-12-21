@@ -40,7 +40,7 @@ const BORDAS := {
 	"balao": [52, 28, 28, 28],
 	"fita": [44, 34, 44, 34],
 	"pilula": [48, 38, 48, 42],
-	"caixa_dialogo": [44, 44, 44, 44],
+	"caixa_dialogo": [44, 125, 44, 60],
 	"caixa_dupla": [40, 90, 40, 40],
 	"painel_resultado": [70, 70, 70, 70],
 	"faixa_verde": [30, 30, 30, 30], "faixa_vermelha": [30, 30, 30, 30], "faixa_amarela": [30, 30, 30, 30],
@@ -52,6 +52,58 @@ static var fonte_negrito: FontFile = load("res://arte/fontes/AtkinsonHyperlegibl
 static var fonte_pixel: FontFile = load("res://arte/fontes/Jersey15-Regular.ttf")
 
 static var _tema: Theme
+
+## Escala de texto (pt do iOS no tamanho padrão; 1 unidade do jogo ≈ 1 pt).
+const T_TITULO := 22
+const T_SUBTITULO := 20
+const T_DESTAQUE := 17
+const T_CORPO := 17
+const T_APOIO := 15
+const T_NOTA := 13
+const T_LEGENDA := 12
+## Alvo mínimo de toque (HIG: 44×44 pt).
+const ALVO := 44.0
+## Tamanhos de texto que o jogador pode escolher.
+const FATORES_TEXTO := [0.88, 1.0, 1.18, 1.41]
+## Teto do fator para números do HUD e botões de largura fixa.
+const TETO_FIXO := 1.18
+
+static var fator_texto := 1.0
+## Margens seguras forçadas (testes): x = esquerda, y = topo, z = direita, w = baixo.
+static var seguras_simuladas := Vector4(-1, -1, -1, -1)
+
+
+## Tamanho de fonte já multiplicado pelo ajuste do jogador.
+static func tam(tamanho: float, teto := 9.0) -> int:
+	return roundi(tamanho * minf(fator_texto, teto))
+
+
+## Margens da área segura em unidades do jogo (Dynamic Island, cantos, indicador de Home).
+static func seguras(no: Node) -> Vector4:
+	if seguras_simuladas.x >= 0:
+		return seguras_simuladas
+	if not OS.has_feature("mobile"):
+		return Vector4.ZERO
+	var area := DisplayServer.get_display_safe_area()
+	var janela := DisplayServer.window_get_size()
+	var escala := no.get_tree().root.get_final_transform().get_scale().x
+	if escala <= 0 or area.size.x <= 0:
+		return Vector4.ZERO
+	return Vector4(area.position.x, area.position.y, janela.x - area.end.x, janela.y - area.end.y) / escala
+
+
+## Aplica margens seguras `s` (de seguras()) mais uma folga num MarginContainer.
+static func margem_segura(m: MarginContainer, s: Vector4, folga := Vector4(6, 6, 6, 6)) -> void:
+	m.add_theme_constant_override("margin_left", int(s.x + folga.x))
+	m.add_theme_constant_override("margin_top", int(s.y + folga.y))
+	m.add_theme_constant_override("margin_right", int(s.z + folga.z))
+	m.add_theme_constant_override("margin_bottom", int(s.w + folga.w))
+
+
+## Troca o tamanho do texto; quem montou a interface precisa remontá-la.
+static func mudar_fator_texto(f: float) -> void:
+	fator_texto = f
+	_tema = null
 
 
 ## Peça de interface que estica em 9 partes.
@@ -137,13 +189,13 @@ static func tema() -> Theme:
 		return _tema
 	var t := Theme.new()
 	t.default_font = fonte_texto
-	t.default_font_size = 15
+	t.default_font_size = tam(T_CORPO)
 
 	t.set_color("font_color", "Label", TINTA)
 	t.set_color("default_color", "RichTextLabel", TINTA)
 	t.set_font("bold_font", "RichTextLabel", fonte_negrito)
-	t.set_font_size("normal_font_size", "RichTextLabel", 14)
-	t.set_font_size("bold_font_size", "RichTextLabel", 14)
+	t.set_font_size("normal_font_size", "RichTextLabel", tam(T_APOIO))
+	t.set_font_size("bold_font_size", "RichTextLabel", tam(T_APOIO))
 
 	var base := peca("linha_verde", 0.26, [14.0, 9.0, 14.0, 10.0])
 	t.set_stylebox("normal", "Button", base)
@@ -155,7 +207,7 @@ static func tema() -> Theme:
 		t.set_color(estado, "Button", TINTA)
 	t.set_color("font_disabled_color", "Button", SUAVE)
 	t.set_font("font", "Button", fonte_negrito)
-	t.set_font_size("font_size", "Button", 14)
+	t.set_font_size("font_size", "Button", tam(T_DESTAQUE))
 
 	t.set_stylebox("panel", "PanelContainer", peca("pilula", 0.3, [16.0, 12.0, 16.0, 12.0]))
 	t.set_stylebox("panel", "Panel", fundo_madeira())
@@ -164,10 +216,10 @@ static func tema() -> Theme:
 	return t
 
 
-static func rotulo(texto: String, tamanho := 15, cor := TINTA, negrito := false) -> Label:
+static func rotulo(texto: String, tamanho: float = T_CORPO, cor := TINTA, negrito := false, teto := 9.0) -> Label:
 	var l := Label.new()
 	l.text = texto
-	l.add_theme_font_size_override("font_size", tamanho)
+	l.add_theme_font_size_override("font_size", tam(tamanho, teto))
 	l.add_theme_color_override("font_color", cor)
 	if negrito:
 		l.add_theme_font_override("font", fonte_negrito)
@@ -176,9 +228,9 @@ static func rotulo(texto: String, tamanho := 15, cor := TINTA, negrito := false)
 	return l
 
 
-static func titulo_pixel(texto: String, tamanho := 22, cor := TINTA) -> Label:
+static func titulo_pixel(texto: String, tamanho: float = 22, cor := TINTA, teto := 9.0) -> Label:
 	# A Jersey 15 é estreita: compensamos o tamanho para equivaler ao texto comum.
-	var l := rotulo(texto, roundi(tamanho * 1.35), cor)
+	var l := rotulo(texto, tamanho * 1.35, cor, false, teto)
 	l.add_theme_font_override("font", fonte_pixel)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	return l
@@ -194,7 +246,7 @@ static func contornado(l: Label, contorno := MADEIRA_ESCURA, espessura := 6) -> 
 static func _botao_colorido(texto: String, cor: String, contorno: Color) -> Button:
 	var b := Button.new()
 	b.text = texto
-	b.custom_minimum_size.y = 46
+	b.custom_minimum_size.y = maxf(46, ALVO)
 	var normal := peca("botao_" + cor, 0.3, [18.0, 8.0, 18.0, 11.0])
 	b.add_theme_stylebox_override("normal", normal)
 	b.add_theme_stylebox_override("hover", normal.copia_com_tom(Color(1.05, 1.05, 1.05)))
@@ -206,7 +258,7 @@ static func _botao_colorido(texto: String, cor: String, contorno: Color) -> Butt
 	b.add_theme_color_override("font_outline_color", contorno)
 	b.add_theme_constant_override("outline_size", 7)
 	b.add_theme_font_override("font", fonte_pixel)
-	b.add_theme_font_size_override("font_size", 24)
+	b.add_theme_font_size_override("font_size", tam(24, TETO_FIXO))
 	return b
 
 

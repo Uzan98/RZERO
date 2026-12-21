@@ -43,11 +43,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margem := MarginContainer.new()
 	margem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margem.add_theme_constant_override("margin_left", 6)
-	margem.add_theme_constant_override("margin_right", 6)
-	margem.add_theme_constant_override("margin_top", 4)
-	margem.add_theme_constant_override("margin_bottom", 6)
 	add_child(margem)
+	Tema.margem_segura(margem, Tema.seguras(self), Vector4(6, 4, 6, 6))
 	var prancheta := PanelContainer.new()
 	prancheta.add_theme_stylebox_override("panel", EstiloHD.vertical("prancheta", 200, 70, [24.0, 82.0, 24.0, 26.0]))
 	margem.add_child(prancheta)
@@ -72,18 +69,18 @@ func _ready() -> void:
 	var nomes := VBoxContainer.new()
 	nomes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nomes.add_theme_constant_override("separation", -4)
-	nomes.add_child(Tema.titulo_pixel(String(pac.nome).to_upper(), 17))
+	nomes.add_child(Tema.titulo_pixel(String(pac.nome).to_upper(), 17, Tema.TINTA, Tema.TETO_FIXO))
 	var idade := HBoxContainer.new()
 	idade.add_theme_constant_override("separation", 3)
 	idade.add_child(Tema.icone("coracao", 14))
-	idade.add_child(Tema.titulo_pixel("%d ANOS" % int(pac.idade), 12, Tema.SUAVE))
+	idade.add_child(Tema.titulo_pixel("%d ANOS" % int(pac.idade), Tema.T_LEGENDA, Tema.SUAVE, Tema.TETO_FIXO))
 	nomes.add_child(idade)
 	linha_nome.add_child(nomes)
 	var relogio := HBoxContainer.new()
 	relogio.add_theme_constant_override("separation", 3)
 	relogio.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	relogio.add_child(Tema.icone("relogio", 18))
-	_relogio = Tema.titulo_pixel("0 min", 14, Tema.TINTA)
+	_relogio = Tema.titulo_pixel("0 min", 14, Tema.TINTA, Tema.TETO_FIXO)
 	_relogio.autowrap_mode = TextServer.AUTOWRAP_OFF
 	relogio.add_child(_relogio)
 	linha_nome.add_child(relogio)
@@ -91,7 +88,7 @@ func _ready() -> void:
 	# fala do paciente num balão
 	var fala := PanelContainer.new()
 	fala.add_theme_stylebox_override("panel", Tema.peca("balao", 0.27, [17.0, 7.0, 10.0, 8.0]))
-	fala.add_child(Tema.rotulo("“%s”" % pac.queixa, 13))
+	fala.add_child(Tema.rotulo("“%s”" % pac.queixa, Tema.T_CORPO))
 	direita.add_child(fala)
 
 	# abas coloridas
@@ -104,9 +101,10 @@ func _ready() -> void:
 		b.name = "aba_" + a[0]
 		b.text = String(a[1]).to_upper()
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size.y = 40
+		b.custom_minimum_size.y = Tema.ALVO
 		b.add_theme_font_override("font", Tema.fonte_pixel)
-		b.add_theme_font_size_override("font_size", 15)
+		# abas têm largura fixa: o rótulo não passa do tamanho padrão
+		b.add_theme_font_size_override("font_size", Tema.tam(15 * 1.35, 1.0))
 		for estado in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			b.add_theme_color_override(estado, Color.WHITE)
 		b.add_theme_color_override("font_outline_color", Tema.TINTAS_ABA[Tema.CORES_ABA[a[0]]].darkened(0.3))
@@ -134,7 +132,7 @@ func _ready() -> void:
 	var titulo := PanelContainer.new()
 	titulo.add_theme_stylebox_override("panel", Tema.peca("fita", 0.26, [14.0, 4.0, 14.0, 4.0]))
 	titulo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	titulo.add_child(Tema.titulo_pixel("PRONTUÁRIO", 15))
+	titulo.add_child(Tema.titulo_pixel("PRONTUÁRIO", 15, Tema.TINTA, Tema.TETO_FIXO))
 	conteudo.add_child(titulo)
 	_pront = VBoxContainer.new()
 	_pront.add_theme_constant_override("separation", 8)
@@ -164,7 +162,7 @@ func _pintar_abas() -> void:
 
 func _botao_acao(icone: String, esquerda: String, direita: String, cor_direita := Tema.SUAVE, relogio := true) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size.y = 44
+	b.custom_minimum_size.y = Tema.ALVO
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var cor: String = Tema.CORES_ABA[aba]
 	var est := Tema.peca("linha_" + cor, 0.26, [12.0, 8.0, 12.0, 9.0])
@@ -180,20 +178,20 @@ func _botao_acao(icone: String, esquerda: String, direita: String, cor_direita :
 	linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if icone != "":
 		linha.add_child(Tema.icone(icone, 22))
-	var l1 := Tema.rotulo(esquerda, 14, Tema.TINTA, true)
+	var l1 := Tema.rotulo(esquerda, Tema.T_DESTAQUE, Tema.TINTA, true)
 	l1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l1.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	linha.add_child(l1)
 	if direita != "":
 		if relogio:
 			linha.add_child(Tema.icone("relogio", 14))
-		var l2 := Tema.rotulo(direita, 12, cor_direita, true)
+		var l2 := Tema.rotulo(direita, Tema.T_NOTA, cor_direita, true, Tema.TETO_FIXO)
 		l2.autowrap_mode = TextServer.AUTOWRAP_OFF
 		l2.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		linha.add_child(l2)
 	b.add_child(linha)
 	# altura acompanha o texto quando ele quebra linha
-	l1.resized.connect(func(): b.custom_minimum_size.y = maxf(44, l1.size.y + 18))
+	l1.resized.connect(func(): b.custom_minimum_size.y = maxf(Tema.ALVO, l1.size.y + 18))
 	return b
 
 
@@ -229,8 +227,8 @@ func _desenhar_acoes() -> void:
 		var sep := HSeparator.new()
 		sep.add_theme_constant_override("separation", 10)
 		_acoes.add_child(sep)
-		_acoes.add_child(Tema.titulo_pixel("DECISÃO FINAL", 16))
-		_acoes.add_child(Tema.rotulo("Escolher o destino encerra o atendimento. Toque duas vezes para confirmar.", 13, Tema.SUAVE))
+		_acoes.add_child(Tema.titulo_pixel("DECISÃO FINAL", 16, Tema.TINTA, Tema.TETO_FIXO))
+		_acoes.add_child(Tema.rotulo("Escolher o destino encerra o atendimento. Toque duas vezes para confirmar.", Tema.T_APOIO, Tema.SUAVE))
 		for d in at.caso.destinos:
 			var armado: bool = _armado == d.id
 			var b := _botao_acao("alerta" if armado else "ambulancia" if d.id == "samu" else "casa",
@@ -276,14 +274,14 @@ func _desenhar_prontuario() -> void:
 		_pront.remove_child(filho)
 		filho.queue_free()
 	if prontuario.is_empty():
-		_pront.add_child(Tema.rotulo("Nada registrado ainda. Escolha o que fazer acima.", 13, Tema.SUAVE))
+		_pront.add_child(Tema.rotulo("Nada registrado ainda. Escolha o que fazer acima.", Tema.T_APOIO, Tema.SUAVE))
 		return
 	for acao in prontuario:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 2)
 		var cat: String = Tema.CORES_ABA.get(acao.get("categoria", aba), "verde")
-		v.add_child(Tema.rotulo("• " + acao.rotulo, 13, Tema.TINTAS_ABA[cat], true))
-		v.add_child(Tema.rotulo(acao.resposta, 13))
+		v.add_child(Tema.rotulo("• " + acao.rotulo, Tema.T_APOIO, Tema.TINTAS_ABA[cat], true))
+		v.add_child(Tema.rotulo(acao.resposta, Tema.T_CORPO))
 		if acao.has("anexo") and acao.anexo.tipo == "ecg":
 			var rol := ScrollContainer.new()
 			rol.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -291,5 +289,5 @@ func _desenhar_prontuario() -> void:
 			rol.custom_minimum_size.y = g.custom_minimum_size.y + 10
 			rol.add_child(g)
 			v.add_child(rol)
-			v.add_child(Tema.rotulo("Arraste para o lado para ver todas as derivações.", 12, Tema.SUAVE))
+			v.add_child(Tema.rotulo("Arraste para o lado para ver todas as derivações.", Tema.T_NOTA, Tema.SUAVE))
 		_pront.add_child(v)

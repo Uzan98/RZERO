@@ -1,6 +1,9 @@
 extends Node
 ## Roteiro automático: joga o postinho e salva capturas de cada tela.
-##   xvfb-run -a godot --path . --audio-driver Dummy res://testes/capturas.tscn -- <pasta>
+##   xvfb-run -a godot --path . --audio-driver Dummy res://testes/capturas.tscn -- <pasta> [aparelho] [texto]
+## aparelho: "comum" (sem recortes), "iphone" (Dynamic Island: 59 em cima, 34 embaixo)
+## ou "ipad" (24 em cima, 20 embaixo). Use --resolution com a proporção do aparelho.
+## texto: índice em Tema.FATORES_TEXTO (0 a 3; 1 = padrão).
 
 var pasta := "user://capturas"
 var cena: Node
@@ -11,6 +14,9 @@ func _ready() -> void:
 	if args.size() > 0:
 		pasta = args[0]
 	DirAccess.make_dir_recursive_absolute(pasta)
+	var aparelho: String = args[1] if args.size() > 1 else "comum"
+	Tema.seguras_simuladas = {"iphone": Vector4(0, 59, 0, 34), "ipad": Vector4(0, 24, 0, 20)}.get(aparelho, Vector4.ZERO)
+	Jogo.mudar_tamanho_texto(int(args[2]) if args.size() > 2 else 1)
 	Jogo.reiniciar()
 	Jogo.moedas = 200
 	Jogo.comprar("eletrocardiografo")
@@ -79,6 +85,9 @@ func _rodar() -> void:
 	cena._abrir_loja()
 	await _esperar(0.3)
 	await _foto("7-loja")
+	cena._abrir_ajustes()
+	await _esperar(0.3)
+	await _foto("7b-ajustes")
 	cena._fechar()
 	while cena.fase != "fim":
 		await _esperar(0.2)

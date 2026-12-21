@@ -8,6 +8,7 @@ var falhas := 0
 
 func _ready() -> void:
 	Jogo.reiniciar()
+	Jogo.mudar_tamanho_texto(1)
 	cena = load("res://cenas/postinho.tscn").instantiate()
 	add_child(cena)
 	await _rodar()
@@ -19,6 +20,16 @@ func checar(cond: bool, msg: String) -> void:
 	print(("  ok   " if cond else "  FALHOU ") + msg)
 	if not cond:
 		falhas += 1
+
+
+## HIG: todo botão visível precisa de pelo menos 44×44 pt (1 unidade ≈ 1 pt).
+func checar_alvos(raiz: Node, onde: String) -> void:
+	var pequenos: Array[String] = []
+	for no in raiz.find_children("*", "BaseButton", true, false):
+		var b := no as BaseButton
+		if b.is_visible_in_tree() and (b.size.x < Tema.ALVO - 0.5 or b.size.y < Tema.ALVO - 0.5):
+			pequenos.append("%s %dx%d" % [b.name, b.size.x, b.size.y])
+	checar(pequenos.is_empty(), "alvos de toque ≥ 44 em %s %s" % [onde, "" if pequenos.is_empty() else str(pequenos)])
 
 
 func _esperar(seg: float) -> void:
@@ -58,12 +69,19 @@ func _rodar() -> void:
 	await _clicar(cena.get_canvas_transform() * cena.ponto_toque_paciente())
 	await _esperar(2.5)
 	checar(cena._botao.visible, "perto do paciente aparece o botão Atender")
+	checar_alvos(cena.hud, "HUD")
 	await _clicar_no(cena._botao)
 	await _esperar(0.2)
 	checar(cena.fase == "atendendo", "botão Atender abre o atendimento")
 
 	var ui: AtendimentoUI = cena._tela
 	await _esperar(0.2)
+	for a in ["anamnese", "exame_fisico", "exames", "medidas"]:
+		ui._trocar_aba(a)
+		await _esperar(0.1)
+		checar_alvos(ui, "atendimento/" + a)
+	ui._trocar_aba("anamnese")
+	await _esperar(0.1)
 	var b: Button = ui.find_child("acao_caracterizar-dor", true, false)
 	await _clicar_no(b)
 	checar(ui.prontuario.size() == 1, "clicar numa ação registra no prontuário")
@@ -86,6 +104,8 @@ func _rodar() -> void:
 	checar(cena._tela is ResultadoUI, "segundo toque encerra e mostra o resultado")
 
 	var res: ResultadoUI = cena._tela
+	await _esperar(0.3)
+	checar_alvos(res, "resultado")
 	var voltar: Button = res.find_child("voltar", true, false)
 	var rol: ScrollContainer = res.get_child(0)
 	rol.ensure_control_visible(voltar)
@@ -93,3 +113,33 @@ func _rodar() -> void:
 	await _clicar_no(voltar)
 	await _esperar(0.2)
 	checar(cena._tela == null and cena.fase == "saindo", "Voltar ao postinho fecha o resultado")
+
+	# loja e ajustes
+	await _clicar_no(cena.hud.find_child("loja", true, false))
+	await _esperar(0.2)
+	checar(cena._tela != null and cena._tela.name == "loja_painel", "botão da loja abre a loja")
+	checar_alvos(cena._tela, "loja")
+	cena._fechar()
+	await _esperar(0.1)
+	await _clicar_no(cena.hud.find_child("ajustes", true, false))
+	await _esperar(0.2)
+	checar(cena._tela != null and cena._tela.name == "ajustes_painel", "engrenagem abre os ajustes")
+	checar_alvos(cena._tela, "ajustes")
+	var som_antes: bool = Jogo.som_ligado
+	await _clicar_no(cena._tela.find_child("alternar_som", true, false))
+	await _esperar(0.1)
+	checar(Jogo.som_ligado != som_antes, "botão de efeitos sonoros alterna o som")
+	await _clicar_no(cena._tela.find_child("alternar_som", true, false))
+	await _esperar(0.1)
+	await _clicar_no(cena._tela.find_child("texto_3", true, false))
+	await _esperar(0.2)
+	checar(Jogo.tamanho_texto == 3 and is_equal_approx(Tema.fator_texto, 1.41), "escolher Enorme aumenta o texto")
+	checar(cena._dica.get_theme_font_size("font_size") == Tema.tam(Tema.T_CORPO), "a caixa de fala usa o texto novo")
+	checar_alvos(cena.hud, "HUD com texto enorme")
+	await _clicar_no(cena._tela.find_child("texto_1", true, false))
+	await _esperar(0.2)
+	checar(Jogo.tamanho_texto == 1, "voltar ao tamanho padrão")
+	await _clicar_no(cena._tela.find_child("fechar_ajustes", true, false))
+	await _esperar(0.1)
+	checar(cena._tela == null, "Voltar fecha os ajustes")
+	await _esperar(0.6)  # deixa o último som terminar antes de sair

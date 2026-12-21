@@ -39,7 +39,7 @@ texto suave sobre papel em ~6,3:1.
 
 ---
 
-## Fase 1: base de layout e leitura (antes de qualquer teste no iPhone)
+## Fase 1: base de layout e leitura ✅ feita em 21/12/2026
 
 **1.1 Área segura** (`scripts/ui/tema.gd` + `postinho.gd`)
 - Criar `Tema.margens_seguras() -> Vector4` que lê
