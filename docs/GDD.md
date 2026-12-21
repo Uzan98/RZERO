@@ -1,148 +1,108 @@
-# RZERO — Documento de Design (GDD)
+# RZERO: documento de design
 
-> Jogo educativo de carreira médica em pixel art, para estudantes de medicina.
-> Versão do documento: 0.3 (dezembro de 2026) · motor: Godot 4
+> Versão 1.0 (dezembro de 2026). Substitui o protótipo do postinho, que continua no histórico do `main`.
+> Motor: Godot 4.8 · celular em pé · Android, iOS e web.
 
-## 1. Visão
+## 1. A ideia em uma frase
 
-Um jogo aconchegante em pixel art em que o jogador vive a carreira médica: da faculdade até virar especialista.
-Cada paciente é um caso clínico de verdade. Acertar dá progresso; errar ensina.
+Você é um interno no **ano zero**, tudo o que vem antes do R1. Cada noite é um plantão de 5 a 8 minutos em que você **aposta no diagnóstico** antes de ter certeza.
 
-- **Público:** estudantes de medicina (revisão para provas, internato e residência).
-- **Plataforma:** app para Android e iOS (lojas), com o mesmo código rodando no navegador durante o desenvolvimento e os testes.
-- **Custo:** Google Play US$25 (uma vez), Apple US$99/ano (só a partir da etapa de iOS), 15% de comissão das lojas sobre as vendas. O resto é R$0.
-- **Língua:** português do Brasil.
+O nome vem daí: R1 é quem entrou na residência. R0 é você.
 
 ### Pilares
-1. **Medicina correta antes de tudo.** Todo conteúdo tem referência e passa por revisão humana antes de publicar.
-2. **Cabe no intervalo.** Uma sessão completa dura ~5 minutos.
-3. **Errar ensina, não pune.** O jogador nunca fica travado.
-4. **Ver a carreira crescer.** Progresso visível: unidade reformada, equipamentos novos, fases liberadas.
 
-## 2. Carreira (estrutura macro)
+1. **Raciocinar é a diversão.** Nenhuma recompensa vem de tocar por tocar; toda emoção sai de uma decisão clínica.
+2. **Medicina correta.** Toda conduta tem referência e revisão humana antes de ir para a loja.
+3. **Errar com convicção é o melhor professor.** O erro dói na partida, explica na hora e volta dias depois para você acertar.
+4. **O plantão acaba.** O jogo tem ponto de parada natural e respeita quem fecha o app.
 
-| Fase | Cenário | Prova de passagem | Na versão 1? |
-|---|---|---|---|
-| Faculdade | Campus, sala de aula, biblioteca | Formatura | Sim (curta, tutorial) |
-| Postinho | UBS de bairro | Prova para a UPA | Sim |
-| UPA | Pronto atendimento | Prova para o hospital | Trancada |
-| Hospital | Enfermaria e PS | Prova de residência | Trancada |
-| Residência | Hospital-escola da especialidade | Prova de título | Trancada |
-| Especialista | Consultório próprio | — | Trancada |
+## 2. O laço de jogo
 
-- O avanço precisa de **XP suficiente** e de passar na **prova de passagem** (chefão da fase).
-- Na prova de residência o jogador **escolhe a especialidade**. Cada especialidade é um pacote com casos, equipamentos e cenário próprios.
+### A cada 10 segundos: a leitura
+Você escolhe uma pista (perguntar, examinar, pedir exame). O achado aparece e o jogo pergunta: **isso favorece ou afasta qual hipótese?**
+Você toca na hipótese. A resposta vem na hora: a barra se move, o combo sobe ou zera e uma frase explica por quê.
 
-## 3. Ciclo de jogo
+### A cada 1 a 2 minutos: a aposta
+Com poucas ações e o paciente piorando no monitor, você decide quando parar de procurar. Aí fecha o diagnóstico escolhendo **quanta certeza tem**:
 
-### Sessão: 1 plantão = 1 dia no jogo
-1. Começa o dia na unidade. Energia cheia.
-2. Chegam de 3 a 5 pacientes (cada atendimento gasta energia).
-3. Pode haver um **evento** no dia: aula de ECG, quiz relâmpago, plantão noturno.
-4. Fim do plantão: resumo do dia (XP, moedas, reputação, o que aprendeu). O progresso é salvo.
-
-### Atendimento (caso clínico)
-1. **História:** o paciente conta a queixa; o jogador escolhe as perguntas.
-2. **Exame físico:** escolhe o que examinar.
-3. **Exames complementares:** só os que a unidade tem (depende dos equipamentos).
-4. **Hipótese e conduta:** tratar, observar, encaminhar ou chamar o SAMU.
-5. **Desfecho e feedback:** o que aconteceu com o paciente, a conduta ideal e a referência.
-
-Cada escolha pode valer pontos, custar tempo ou mudar o estado do paciente.
-
-### Erro
-- O paciente piora ou volta, e a **reputação** da unidade cai um pouco.
-- O feedback mostra a conduta certa com a referência.
-- Não há morte permanente nem perda de progresso.
-
-## 4. Economia e progressão
-
-| Recurso | Como ganha | Para que serve |
+| Certeza | Acertou | Errou |
 |---|---|---|
-| XP | Atendimentos e eventos | Libera a prova de passagem |
-| Moedas | Atendimentos bem feitos | Reformas, equipamentos, visual |
-| Reputação | Acertos (cai com erros) | Multiplica moedas; casos mais raros aparecem com reputação alta |
-| Energia | Recarrega a cada dia | Limita os atendimentos por plantão |
+| Palpite | 100 | não perde fôlego |
+| Provável | 200 | −1 fôlego |
+| Certeza | 300 | −3 fôlegos |
 
-### Onde gastar moedas
-- **Reformas:** consultório, sala de espera, decoração. Mudam o visual da unidade.
-- **Equipamentos:** liberam opções de exame nos casos. Ensinam o que cada nível de atenção tem disponível.
-  - Exemplos do postinho: esfigmomanômetro (já vem), oxímetro, glicosímetro, eletrocardiógrafo.
-- **Visual do personagem:** jaleco, estetoscópio, cabelo. Puramente estético.
+Os valores foram calibrados para premiar quem conhece a própria incerteza. "Provável" compensa a partir de uns 67% de chance de acerto; "Certeza", a partir de uns 80%.
+Depois vem a **conduta**: ideal, aceitável ou perigosa.
 
-## 5. Conteúdo da versão 1 (cardiologia e emergência)
+### A cada paciente: a melhoria
+Entre um paciente e outro, escolha 1 de 3 melhorias (comum, rara ou lendária). Elas se combinam e fazem cada plantão ser diferente.
 
-### Faculdade (tutorial, 10 a 15 min)
-- Aula: como ler um ECG normal (jogo visual).
-- Prova: quiz com tempo, 10 questões.
-- Formatura: libera o postinho.
+### A cada plantão: chefe, história e caderno
+Quatro pacientes e um **caso-chefe**. No fim: resumo, uma cena da história e as doenças novas no **caderno**.
 
-### Postinho (3 casos)
-1. **Hipertensão arterial:** conduzir no próprio postinho (diagnóstico, metas, tratamento inicial).
-2. **Palpitação:** precisa de ECG; o jogador só consegue o exame se já comprou o eletrocardiógrafo.
-3. **Dor torácica típica:** reconhecer o risco, fazer as medidas iniciais e chamar o SAMU. Tentar resolver no postinho custa reputação.
+### Entre plantões: a passagem de plantão
+A preceptora faz até 3 perguntas rápidas sobre doenças que você já viu e que estão vencendo na repetição espaçada. Acertar dá vantagem no plantão. É a revisão, disfarçada de história.
 
-### Eventos
-- Quiz relâmpago (20 questões de cardio no banco).
-- Desafio de ECG (traçados gerados por código).
+## 3. Por que prende e por que ensina
 
-### Regras de conteúdo
-- Casos e questões **originais**. Não copiar provas nem comentários de cursinho.
-- Toda conduta cita a referência (diretriz brasileira ou protocolo do Ministério da Saúde) e o ano.
-- Claude escreve o rascunho; a revisão médica humana aprova antes de publicar.
-- Cada questão tem um botão "reportar erro/sugestão".
+O sistema de recompensa responde menos ao prêmio e mais à **diferença entre o esperado e o que veio**. O diagnóstico já é isso: dúvida, aposta, revelação. As mesmas peças que prendem são as que fixam:
+
+| Peça do jogo | O que faz o jogador sentir | O que faz pelo aprendizado |
+|---|---|---|
+| Ler cada pista antes da explicação | Microaposta a cada 10 s | Recuperação ativa em vez de releitura |
+| Aposta de certeza | Tensão e revelação | Calibração; erro dito com confiança tende a ser mais bem corrigido |
+| Resposta imediata com o porquê | Combo, som, vibração | Correção enquanto o raciocínio está fresco |
+| Paciente que volta | "Dessa vez eu pego" | Repetição espaçada |
+| Melhorias aleatórias | Surpresa e construção | Convida a jogar de novo, com casos em outra ordem |
+| Caso-chefe | Pico de dificuldade | Integra o que foi visto na noite |
+| Caderno e domínio | Coleção que cresce | Mostra o que falta estudar |
+
+### Limites que não cruzamos
+- Nada de sorteio pago. Melhorias só se ganham jogando.
+- Sequência diária com **folga**: um dia sem jogar não zera nada.
+- Depois de 3 plantões no dia, o jogo sugere descansar.
+- Sem notificação que culpa, sem cronômetro que obriga a voltar, sem anúncio.
+- A métrica principal é **doença dominada**, não tempo de tela.
+
+## 4. História: o ano zero
+
+**Lugar:** Hospital Santa Aurora, 60 leitos, numa cidade de serra que existe só no jogo.
+
+| Personagem | Quem é |
+|---|---|
+| **Você** | Interno. Chegou com nota boa e medo de errar. |
+| **Dra. Helena Prado** | Preceptora. Exata, seca, justa. Guarda um prontuário antigo na gaveta. |
+| **Josué** | Técnico de enfermagem há 22 anos. Vê antes de todo mundo. |
+| **Nanda** | Sua dupla. Engraçada, brilhante, dormindo cada vez menos. |
+| **Caio** | O rival. Filho de médico, certeza demais. |
+| **Dona Iracema** | A paciente que sempre volta. |
+
+**Três atos:** (1) *Aprender a ver*: os primeiros plantões e o primeiro erro com nome. (2) *Aprender a dizer "não sei"*: Nanda se esgota, Caio erra feio e o prontuário da gaveta se abre. (3) *Aprender a decidir*: a noite em que a serra fecha e você fica sem preceptora; depois, a prova de residência.
+
+O tema é o mesmo da mecânica: **a distância entre certeza e verdade.**
+
+## 5. Progressão
+
+- **Fôlego (5):** a vida do plantão. Zerou, a preceptora assume e o plantão acaba com o resumo. O XP e o caderno ficam.
+- **XP e título:** Interno perdido → Interno → Interno de confiança → Doutorando → Formado → R1.
+- **Caderno:** cada doença tem domínio de 0 a 5. Acertar com certeza sobe mais rápido; errar traz de volta amanhã. Intervalos: 1, 3, 7, 16 e 35 dias.
+- **Plantão do dia:** mesma sequência para todo mundo, resultado compartilhável em texto.
+
+## 6. Arte, som e interface
+
+- Ilustração pintada à mão, noite: azul-marinho, verde-petróleo, âmbar de luminária, coral de alerta.
+- O paciente ocupa o centro. Respira, treme e muda de cor com o estado clínico.
+- O monitor é desenhado por código e mostra a frequência real do caso.
+- Texto em Atkinson Hyperlegible; títulos em Bricolage Grotesque.
+- Regras da `docs/design/hig-resumo.md`: alvos de 44 pt, texto ajustável, menos movimento, nunca só cor.
+
+## 7. Conteúdo
+
+- Formato em `docs/formato-de-caso.md`, conferido por `nucleo/validador.gd`.
+- Primeira leva: 10 casos de emergência, 2 deles chefes.
+- Claude rascunha com referência; a revisão médica humana aprova. Caso em rascunho aparece marcado e **não entra na versão da loja**.
 - Aviso fixo: conteúdo educacional, não substitui orientação médica.
 
-## 6. Arte e som
+## 8. Negócio
 
-- **Estilo:** pixel art com iluminação, sombras suaves, partículas e animações fluidas.
-- **Interface:** moderna e limpa, com **texto nítido** (fonte normal, não pixelada) para os casos serem fáceis de ler.
-- **Fontes da arte:** pixel art gerada no Gemini e usada em resolução original (visão isométrica, como os mockups). As folhas vêm com fundo magenta liso e são recortadas por `ferramentas/arte/importar_hd.py`; a disposição de cada sala fica em `content/mapas/`.
-- **Escala:** blocos de 16×16; personagens com cerca de 16×32.
-- **ECG e esquemas:** desenhados por código dentro do Godot. Sem problema de licença e variações ilimitadas.
-- Jogo original: inspirado no gênero de simulação aconchegante, sem copiar arte, nomes ou elementos de outros jogos.
-
-## 7. Tecnologia
-
-- **Motor:** Godot 4 (gratuito, código aberto, sem royalties), linguagem GDScript, renderizador Compatibility (OpenGL ES 3, roda em celulares modestos).
-- **Tela:** retrato, base de 360×640 com escala `canvas_items`. Mundo em pixel art 16×16 com câmera em zoom inteiro; interface com texto nítido em alta resolução.
-- **Conteúdo em dados:** casos em JSON (`content/casos/`), validados por `scripts/motor/validador.gd`. Adicionar um caso não exige mexer no código.
-- **Salvamento:** no próprio aparelho (`user://`). Sem conta na versão 1.
-- **Build Android:** exportação do Godot em Linux (GitHub Actions ou local).
-- **Build iOS sem Mac:** o Godot gera o projeto Xcode; a compilação e a assinatura rodam em macOS na nuvem (GitHub Actions ou Codemagic, plano gratuito) com chave da API do App Store Connect, e o app vai direto ao TestFlight. Testes em iPhone real via TestFlight.
-- **Versão web:** exportação web do Godot para testes rápidos com colegas (GitHub Pages, grátis). A mesma página hospeda a política de privacidade exigida pelas lojas.
-- **Analytics:** Cloudflare Web Analytics ou GoatCounter (grátis, sem cookies).
-- **Futuro:** login e nuvem (Supabase, plano gratuito), compras dentro do app para os pacotes, exportar para computador (Steam) com o mesmo projeto.
-
-### Métricas da versão 1
-- Quantos terminam o tutorial.
-- Quantos terminam o primeiro plantão no postinho.
-- Quantos voltam no dia seguinte (D1) e em 7 dias (D7).
-- Erros reportados por questão.
-
-## 8. Monetização (futuro, nada na versão 1)
-
-- **Grátis para sempre:** faculdade até a prova de residência.
-- **Pacotes pagos:** cada especialidade da residência; visuais extras.
-- **Como cobrar:** compra dentro do app (Google Play Billing e Apple In-App Purchase). As lojas exigem isso para conteúdo digital e ficam com 15% (programas para quem fatura menos de US$1 milhão/ano).
-- A estrutura de conteúdo já separa casos por pacote para isso funcionar depois.
-
-## 9. Divulgação
-
-- Reels curtos: "você acerta esse ECG?" e "o que você faria com esse paciente?", com link para jogar.
-- Os traçados e casos do jogo viram o próprio material dos vídeos.
-
-## 10. Roteiro
-
-1. **Protótipo cinza:** um caso clínico jogável do início ao fim, sem arte. Valida o motor de casos.
-2. **Postinho jogável:** cenário em pixel art, plantão com energia, 3 casos, moedas e uma reforma.
-3. **Faculdade (tutorial):** aula de ECG, prova e formatura.
-4. **Polimento:** salvamento, analytics, botão de reportar erro, aviso educacional, política de privacidade.
-5. **Google Play:** conta (US$25), teste fechado com pelo menos 12 testadores por 14 dias (os colegas), depois publicação.
-6. **iOS:** conta Apple (US$99/ano), build na nuvem, TestFlight, revisão da Apple, publicação.
-
-## 11. Decisões em aberto
-
-- Nome definido: RZERO. Falta checar o @ do Instagram e o domínio.
-- Personagem: gênero e aparência personalizáveis desde o início?
-- Música: pacote CC0 ou sem música na versão 1.
+Base grátis e completa (ato 1 a 3). Pacotes pagos de especialidade depois do lançamento, sempre com conteúdo fixo e visível antes da compra.

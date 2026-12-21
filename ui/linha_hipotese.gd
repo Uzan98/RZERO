@@ -1,0 +1,89 @@
+class_name LinhaHipotese
+extends Button
+## Uma hipótese: nome sobre a barra de probabilidade.
+
+const TEXTO_NIVEL := ["quase descartada", "pouco provável", "possível", "provável", "muito provável"]
+
+var interativa := false:
+	set(v):
+		interativa = v
+		disabled = not v
+		queue_redraw()
+var marca := "":
+	set(v):
+		marca = v
+		_icone.mudar({"certo": "certo", "errado": "errado"}.get(v, ""), Tema.VERDE if v == "certo" else Tema.CORAL)
+		queue_redraw()
+var riscada := false:
+	set(v):
+		riscada = v
+		_descrever()
+		queue_redraw()
+
+var _valor := 0.0
+var _nome := ""
+var _rotulo: Label
+var _icone: Icone
+
+
+func _init(nome: String, valor: float) -> void:
+	_nome = nome
+	_valor = valor
+	set_meta("som", "")
+	custom_minimum_size.y = Tema.ALVO
+	for estado: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		add_theme_stylebox_override(estado, StyleBoxEmpty.new())
+	_rotulo = Tema.rotulo(nome, Tema.T_CORPO, Tema.CREME, "negrito", 1.2)
+	_rotulo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_rotulo.offset_left = 14
+	_rotulo.offset_right = -40
+	_rotulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_rotulo.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	add_child(_rotulo)
+	_icone = Icone.criar("", 22)
+	_icone.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_icone.offset_left = -36
+	_icone.offset_right = -14
+	_icone.offset_top = -11
+	_icone.offset_bottom = 11
+	add_child(_icone)
+	disabled = true
+	_descrever()
+
+
+func ir_para(valor: float) -> void:
+	var antes := _valor
+	create_tween().tween_method(_mudar, antes, valor, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _mudar(v: float) -> void:
+	_valor = clampf(v, 0.0, 1.0)
+	_descrever()
+	queue_redraw()
+
+
+func _descrever() -> void:
+	var nivel: String = "descartada" if riscada else TEXTO_NIVEL[clampi(int(_valor * 5.0), 0, 4)]
+	accessibility_name = "%s, %s" % [_nome, nivel]
+
+
+func _draw() -> void:
+	var area := Rect2(Vector2.ZERO, size)
+	var borda := Color.TRANSPARENT
+	if marca == "certo":
+		borda = Tema.VERDE
+	elif marca == "errado":
+		borda = Tema.CORAL
+	elif interativa:
+		borda = Color(Tema.AMBAR, 0.75)
+	draw_style_box(Tema.caixa(Tema.CARTAO_ALTO if interativa else Tema.CARTAO, 12), area)
+	if not riscada:
+		var largura := maxf(size.x * _valor, 12.0)
+		draw_style_box(Tema.caixa(Tema.VERDE_FUNDO.lerp(Color("#2f9183"), _valor), 12), Rect2(0, 0, largura, size.y))
+	if borda.a > 0:
+		var contorno := Tema.caixa(Color.TRANSPARENT, 12, borda, 2)
+		contorno.draw_center = false
+		draw_style_box(contorno, area)
+	_rotulo.modulate.a = 0.55 if riscada else 1.0
+	if riscada:
+		draw_line(Vector2(14, size.y / 2), Vector2(minf(size.x - 40, 14 + _rotulo.get_minimum_size().x), size.y / 2), Tema.SUAVE, 2)

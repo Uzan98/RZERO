@@ -1,0 +1,308 @@
+{
+  "id": "hipoglicemia",
+  "titulo": "Cadê o Antônio?",
+  "area": "Endocrinologia",
+  "dificuldade": 1,
+  "chefe": false,
+  "paciente": {
+    "nome": "Dona Iracema",
+    "idade": 72,
+    "sexo": "F",
+    "arte": "iracema",
+    "chegada": "Dona Iracema nunca errou meu nome, e hoje me chamou de Antônio.",
+    "queixa": "Ô meu bem, você já almoçou? Esse braço tá bobo hoje, mas é da idade. Cadê o Antônio, que não veio me buscar?"
+  },
+  "sinais": {
+    "fc": 114,
+    "pas": 156,
+    "pad": 84,
+    "sat": 96,
+    "fr": 18,
+    "tax": 35.9
+  },
+  "piora": {
+    "fc": 2,
+    "pas": 1,
+    "pad": 0,
+    "sat": 0,
+    "fr": 0,
+    "tax": 0
+  },
+  "acoes": 5,
+  "hipoteses": [
+    {
+      "id": "avc",
+      "nome": "AVC isquêmico",
+      "previa": 3,
+      "porque_nao": "O braço fraco e a fala enrolada enganam bem. Mas glicemia baixa imita AVC, e o déficit sumiu com glicose."
+    },
+    {
+      "id": "infeccao",
+      "nome": "Delirium por infecção",
+      "previa": 2,
+      "porque_nao": "Infecção confunde idoso, mas não achamos foco, e o quadro se instalou em uma hora, com suor frio."
+    },
+    {
+      "id": "convulsao",
+      "nome": "Estado pós-convulsivo",
+      "previa": 1,
+      "porque_nao": "Ninguém viu abalos, ela não tem epilepsia, e não havia língua mordida nem urina na roupa."
+    },
+    {
+      "id": "hipoglicemia",
+      "nome": "Hipoglicemia",
+      "previa": 1,
+      "porque_nao": "Glibenclamida, pouca comida e rim cansado: o remédio seguiu baixando o açúcar, e o cérebro sem combustível imitou um AVC."
+    }
+  ],
+  "diagnostico": "hipoglicemia",
+  "pistas": [
+    {
+      "id": "inicio",
+      "tipo": "perguntar",
+      "rotulo": "Quando começou?",
+      "custo": 1,
+      "achado": "A neta conta: “Às dez ela tava ótima. Às onze já falava enrolado e tinha molhado a blusa de suor.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "hipoglicemia",
+          "avc"
+        ]
+      },
+      "efeitos": {
+        "hipoglicemia": 1,
+        "avc": 1
+      },
+      "porque": "Déficit que surge em minutos lembra AVC. O suor frio é o detalhe: o corpo solta adrenalina quando falta açúcar."
+    },
+    {
+      "id": "remedios",
+      "tipo": "perguntar",
+      "rotulo": "Quais remédios ela usa?",
+      "custo": 1,
+      "achado": "Na bolsa: glibenclamida, losartana e sinvastatina. A neta diz que ela toma tudo certinho, com ou sem comida.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "hipoglicemia"
+        ]
+      },
+      "efeitos": {
+        "hipoglicemia": 2
+      },
+      "porque": "A glibenclamida solta insulina mesmo sem comida no prato. Em idosos é das causas mais comuns de hipoglicemia grave."
+    },
+    {
+      "id": "passado",
+      "tipo": "perguntar",
+      "rotulo": "Já teve derrame ou convulsão?",
+      "custo": 1,
+      "achado": "“Nunca, meu bem. Só a pressão e o açúcar, faz vinte anos.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "convulsao"
+        ]
+      },
+      "efeitos": {
+        "convulsao": -1
+      },
+      "porque": "Nunca ter convulsionado enfraquece a crise epiléptica. Pressão alta e diabetes são risco para AVC, mas o remédio do açúcar também derruba a glicemia."
+    },
+    {
+      "id": "comida",
+      "tipo": "perguntar",
+      "rotulo": "Comeu hoje?",
+      "custo": 1,
+      "achado": "A neta conta: “Só um cafezinho sem açúcar. Desde segunda ela anda sem fome.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "hipoglicemia"
+        ]
+      },
+      "efeitos": {
+        "hipoglicemia": 1
+      },
+      "porque": "Remédio na dose de sempre e comida pela metade: a conta do açúcar não fecha."
+    },
+    {
+      "id": "neuro",
+      "tipo": "examinar",
+      "rotulo": "Exame neurológico",
+      "custo": 1,
+      "achado": "Confusa, fala enrolada. Braço direito mais fraco que o esquerdo. Rosto simétrico.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "avc"
+        ]
+      },
+      "efeitos": {
+        "avc": 2,
+        "infeccao": -1
+      },
+      "porque": "Déficit de um lado aponta para AVC, e pensar nele está certo. Mas a falta de açúcar também dá déficit focal. Meça antes."
+    },
+    {
+      "id": "pele",
+      "tipo": "examinar",
+      "rotulo": "Pele, mãos e pupilas",
+      "custo": 1,
+      "achado": "Pele fria e encharcada, mãos tremendo. Pupilas iguais, reagem bem à luz.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "hipoglicemia"
+        ]
+      },
+      "efeitos": {
+        "hipoglicemia": 3
+      },
+      "porque": "Suor frio, tremor e coração acelerado são descarga de adrenalina. AVC sozinho raramente encharca a roupa."
+    },
+    {
+      "id": "foco",
+      "tipo": "examinar",
+      "rotulo": "Procurar foco de infecção",
+      "custo": 1,
+      "achado": "Pulmões limpos, abdome sem dor, pele íntegra, nuca livre. Sem febre.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "infeccao"
+        ]
+      },
+      "efeitos": {
+        "infeccao": -2
+      },
+      "porque": "Idoso pode ter infecção sem febre, mas nenhum foco e início em uma hora enfraquecem a ideia."
+    },
+    {
+      "id": "ecg",
+      "tipo": "exame",
+      "rotulo": "ECG de 12 derivações",
+      "custo": 1,
+      "ecg": "taqui-sinusal",
+      "achado": "Taquicardia sinusal, FC 122. Onda P presente em todos os batimentos.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Sem fibrilação atrial neste traçado, o AVC por êmbolo perde um pouco de força, mas segue possível. O ECG não responde a pergunta."
+    },
+    {
+      "id": "glicemia",
+      "tipo": "exame",
+      "rotulo": "Glicemia capilar",
+      "custo": 1,
+      "achado": "38 mg/dL.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "hipoglicemia"
+        ]
+      },
+      "efeitos": {
+        "hipoglicemia": 3,
+        "avc": -1
+      },
+      "porque": "Abaixo de 54 mg/dL o cérebro já falha. É o exame mais barato da sala e vem antes de qualquer tomografia."
+    },
+    {
+      "id": "creatinina",
+      "tipo": "exame",
+      "rotulo": "Creatinina e sódio",
+      "custo": 2,
+      "achado": "Creatinina 1,9 mg/dL (há um ano, 1,0). Sódio 138 mEq/L.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "hipoglicemia"
+        ]
+      },
+      "efeitos": {
+        "hipoglicemia": 2
+      },
+      "porque": "Rim cansado elimina mal a glibenclamida e o que sobra dela. O remédio age por mais tempo e a hipoglicemia volta."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "alta",
+      "texto": "Glicose na veia e alta com a neta assim que ela acordar",
+      "qualidade": "perigosa",
+      "porque": "A glicose dura minutos e a glibenclamida, um dia ou mais. Ela cairia de novo à noite, dormindo."
+    },
+    {
+      "id": "suco",
+      "texto": "Suco com açúcar na boca, já que ela está de olhos abertos",
+      "qualidade": "perigosa",
+      "porque": "Confusa e com a fala enrolada, ela pode mandar o suco para o pulmão. Via oral é para quem está lúcido e engole bem."
+    },
+    {
+      "id": "glucagon",
+      "texto": "Glucagon intramuscular e internação para vigiar a glicemia",
+      "qualidade": "aceitavel",
+      "porque": "Serve se não houver veia. Demora mais, falha em quem comeu pouco e, na sulfonilureia, pode estimular mais insulina: a glicemia cai de novo."
+    },
+    {
+      "id": "glicose-interna",
+      "texto": "Glicose hipertônica na veia, repetir glicemia em 15 min, internar e suspender a glibenclamida",
+      "qualidade": "ideal",
+      "porque": "Corrige na hora e vigia a recaída. Com rim ruim e sulfonilureia, a glicemia pode cair de novo por mais de 24 horas."
+    }
+  ],
+  "desfecho": {
+    "acerto": "Cinco minutos depois o braço voltou, e ela chamou Josué pelo nome certo. Perguntou se você já tinha almoçado, e desta vez queria a resposta.",
+    "erro": "A ambulância já estava na porta quando Josué furou o dedo dela e mostrou o visor. A Dra. Helena mandou voltar a maca."
+  },
+  "ensinamento": "Hipoglicemia imita AVC, inclusive com fraqueza de um lado só. Por isso a glicemia capilar vem antes da tomografia. Se a culpa é de sulfonilureia, corrigir não basta: interne e vigie, porque ela volta.",
+  "perola": "Antes de chamar de AVC, fure o dedo.",
+  "relampago": [
+    {
+      "pergunta": "Idosa com fraqueza súbita de um lado. Qual exame vem antes da tomografia?",
+      "opcoes": [
+        "Glicemia capilar",
+        "Raio-X de tórax",
+        "Eletroencefalograma"
+      ],
+      "certa": 0,
+      "porque": "Leva segundos e acha uma causa que se reverte na hora."
+    },
+    {
+      "pergunta": "Por que internar depois de hipoglicemia por glibenclamida?",
+      "opcoes": [
+        "A glicose na veia vicia",
+        "A glicemia pode cair de novo por horas",
+        "O AVC costuma vir em seguida"
+      ],
+      "certa": 1,
+      "porque": "O remédio dura muito mais que a glicose, sobretudo com o rim ruim."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026",
+      "ano": 2026,
+      "url": "https://doi.org/10.2337/dc26-S006"
+    },
+    {
+      "texto": "13. Older Adults: Standards of Care in Diabetes-2026",
+      "ano": 2026,
+      "url": "https://doi.org/10.2337/dc26-S013"
+    },
+    {
+      "texto": "American Geriatrics Society 2023 updated AGS Beers Criteria for potentially inappropriate medication use in older adults",
+      "ano": 2023,
+      "url": "https://doi.org/10.1111/jgs.18372"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}

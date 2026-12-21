@@ -1,0 +1,316 @@
+{
+  "id": "disseccao",
+  "titulo": "Igual ao meu irmão",
+  "area": "Cardiologia",
+  "dificuldade": 3,
+  "chefe": true,
+  "paciente": {
+    "nome": "Seu Geraldo",
+    "idade": 66,
+    "sexo": "M",
+    "arte": "geraldo",
+    "chegada": "Chegou cinza, segurando o peito, e não acha posição na maca.",
+    "queixa": "É infarto. Meu irmão morreu disso. Me dá logo aquele remédio de afinar o sangue, pelo amor de Deus."
+  },
+  "sinais": {
+    "fc": 82,
+    "pas": 176,
+    "pad": 70,
+    "sat": 95,
+    "fr": 24,
+    "tax": 36.3
+  },
+  "piora": {
+    "fc": 2,
+    "pas": -4,
+    "pad": -2,
+    "sat": -1,
+    "fr": 1,
+    "tax": 0
+  },
+  "acoes": 7,
+  "hipoteses": [
+    {
+      "id": "iam",
+      "nome": "Infarto sem supra",
+      "previa": 3,
+      "porque_nao": "Risco para infarto ele tinha. Mas dor máxima no primeiro segundo, que anda para a barriga e muda a pressão entre os braços, é da aorta."
+    },
+    {
+      "id": "disseccao",
+      "nome": "Dissecção de aorta",
+      "previa": 1,
+      "porque_nao": "Dor súbita que caminha, braços com pressões diferentes, sopro diastólico e uma lâmina dentro da aorta: a parede rasgou desde a saída do coração."
+    },
+    {
+      "id": "pericardite",
+      "nome": "Pericardite aguda",
+      "previa": 1,
+      "porque_nao": "Pericardite piora ao respirar e ao deitar, e alivia ao sentar. A dele não mudava com nada."
+    },
+    {
+      "id": "tep",
+      "nome": "Embolia pulmonar",
+      "previa": 2,
+      "porque_nao": "Embolia dá falta de ar mais que dor migratória, e não explica pulso fraco em um braço só."
+    }
+  ],
+  "diagnostico": "disseccao",
+  "pistas": [
+    {
+      "id": "antecedentes",
+      "tipo": "perguntar",
+      "rotulo": "Doenças e hábitos",
+      "custo": 1,
+      "achado": "“Pressão alta faz trinta anos. Larguei o remédio porque dava tosse. Fumo desde os quinze.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "iam",
+          "disseccao"
+        ]
+      },
+      "efeitos": {
+        "iam": 1,
+        "disseccao": 1
+      },
+      "porque": "Pressão alta sem controle é o principal risco da dissecção e também leva a infarto. Serve para os dois lados."
+    },
+    {
+      "id": "caminho",
+      "tipo": "perguntar",
+      "rotulo": "A dor mudou de lugar?",
+      "custo": 1,
+      "achado": "“Primeiro no peito. Depois foi pro meio das costas. Agora tá descendo pra barriga.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "disseccao"
+        ]
+      },
+      "efeitos": {
+        "disseccao": 2
+      },
+      "porque": "A dor acompanha o rasgo que desce pela aorta. Dor de infarto irradia, mas não sai andando."
+    },
+    {
+      "id": "respirar",
+      "tipo": "perguntar",
+      "rotulo": "Piora ao respirar ou deitar?",
+      "custo": 1,
+      "achado": "“Tanto faz. Sentado, deitado, prendendo o ar, dói igual.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "pericardite",
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "pericardite": -2,
+        "tep": -1
+      },
+      "porque": "Pericardite muda com a posição e com a respiração. Dor fixa e insuportável pede outra explicação."
+    },
+    {
+      "id": "inicio",
+      "tipo": "perguntar",
+      "rotulo": "Como a dor começou?",
+      "custo": 1,
+      "achado": "“De uma vez, já no máximo. Eu tava vendo o jogo, achei que tinha levado um tiro.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "disseccao"
+        ]
+      },
+      "efeitos": {
+        "disseccao": 1
+      },
+      "porque": "Dor que nasce no máximo sugere aorta. No infarto ela costuma crescer ao longo de minutos."
+    },
+    {
+      "id": "ausculta",
+      "tipo": "examinar",
+      "rotulo": "Auscultar o coração",
+      "custo": 1,
+      "achado": "Sopro diastólico suave na borda esternal esquerda. Ele diz que nunca ouviu falar de sopro. Sem atrito.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "disseccao"
+        ]
+      },
+      "efeitos": {
+        "disseccao": 2,
+        "pericardite": -1
+      },
+      "porque": "Sopro diastólico novo é a válvula aórtica vazando porque a raiz se abriu. Explica a diastólica de 70 com sistólica de 176."
+    },
+    {
+      "id": "pulsos",
+      "tipo": "examinar",
+      "rotulo": "Pulso e PA nos dois braços",
+      "custo": 1,
+      "achado": "Direito 176×70. Esquerdo 134×68, com pulso bem mais fraco.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "disseccao"
+        ]
+      },
+      "efeitos": {
+        "disseccao": 3,
+        "iam": -1,
+        "tep": -1
+      },
+      "porque": "Mais de 20 mmHg de diferença, com pulso fraco, sugere que o rasgo pegou a artéria do braço. Meça os dois lados sempre."
+    },
+    {
+      "id": "ecg",
+      "tipo": "exame",
+      "rotulo": "ECG de 12 derivações",
+      "custo": 1,
+      "ecg": "normal",
+      "achado": "Ritmo sinusal. Sem supra, sem infra, sem onda Q.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "iam",
+          "pericardite"
+        ]
+      },
+      "efeitos": {
+        "iam": -1,
+        "pericardite": -1
+      },
+      "porque": "ECG normal não exclui infarto. Mas com essa dor toda no momento do traçado, ele pede que você olhe para a aorta."
+    },
+    {
+      "id": "rx",
+      "tipo": "exame",
+      "rotulo": "Raio-X de tórax",
+      "custo": 1,
+      "achado": "Mediastino alargado, contorno da aorta borrado. Pulmões limpos.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "disseccao"
+        ]
+      },
+      "efeitos": {
+        "disseccao": 2
+      },
+      "porque": "Mediastino largo reforça a suspeita. Atenção: muita dissecção tem raio-X normal, e isso não descarta."
+    },
+    {
+      "id": "troponina",
+      "tipo": "exame",
+      "rotulo": "Troponina",
+      "custo": 2,
+      "achado": "31 ng/L (referência: até 14).",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Troponina mede dano no músculo, não a causa. Ela também sobe na dissecção, e aqui empurra você para a heparina."
+    },
+    {
+      "id": "usg",
+      "tipo": "exame",
+      "rotulo": "Ultrassom à beira-leito",
+      "custo": 2,
+      "achado": "Raiz da aorta com 4,8 cm e uma lâmina que balança dentro dela. Pequeno derrame no pericárdio, sem tamponamento.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "disseccao"
+        ]
+      },
+      "efeitos": {
+        "disseccao": 3,
+        "iam": -2,
+        "tep": -2,
+        "pericardite": -1
+      },
+      "porque": "A lâmina é a parede interna solta. Na aorta ascendente é tipo A, e o derrame avisa que ela pode romper para o pericárdio."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "vasodilatador",
+      "texto": "Nitroprussiato sozinho para baixar a pressão depressa",
+      "qualidade": "perigosa",
+      "porque": "Sem betabloqueador antes, o coração acelera e bate com mais força contra a parede rasgada. Primeiro a frequência, depois a pressão."
+    },
+    {
+      "id": "infarto",
+      "texto": "AAS, clopidogrel e heparina, porque é infarto até prova em contrário",
+      "qualidade": "perigosa",
+      "porque": "Afinar o sangue com a aorta rasgada aumenta o sangramento, facilita o tamponamento e complica a cirurgia."
+    },
+    {
+      "id": "confirmar-antes",
+      "texto": "Morfina, betabloqueador e angiotomografia fora antes de chamar o cirurgião",
+      "qualidade": "aceitavel",
+      "porque": "O remédio está certo. Mas no tipo A o risco de morte sobe a cada hora: chame o cirurgião enquanto a imagem é feita."
+    },
+    {
+      "id": "cirurgia",
+      "texto": "Sem AAS nem heparina: morfina, betabloqueador na veia e transferência já para cirurgia cardíaca",
+      "qualidade": "ideal",
+      "porque": "Alivia a dor, reduz a força sobre a parede e leva a quem resolve. Meta: FC de 60 a 80 e sistólica abaixo de 120. Com a válvula vazando, use droga de ação curta e titule devagar."
+    }
+  ],
+  "desfecho": {
+    "acerto": "A equipe já esperava na porta do centro cirúrgico. Seu Geraldo saiu com um pedaço de aorta de tecido e a pergunta certa: por que o irmão morreu mesmo?",
+    "erro": "A heparina mal tinha entrado quando a pressão sumiu e as veias do pescoço saltaram. A Dra. Helena viu o sangue em volta do coração antes de todo mundo."
+  },
+  "ensinamento": "Antes de afinar o sangue em dor torácica, faça três perguntas: começou de repente? Caminhou? Os dois braços têm a mesma pressão? Na suspeita de dissecção, controle a dor e a frequência, depois a pressão, e chame a cirurgia. Troponina alta não prova infarto.",
+  "perola": "Dor no peito se mede nos dois braços.",
+  "relampago": [
+    {
+      "pergunta": "Dissecção com PA 180×90 e FC 100. Qual droga vem primeiro?",
+      "opcoes": [
+        "Nitroprussiato",
+        "Betabloqueador na veia",
+        "Heparina"
+      ],
+      "certa": 1,
+      "porque": "Vasodilatador antes do betabloqueador acelera o coração e aumenta a força sobre a parede."
+    },
+    {
+      "pergunta": "Dissecção que pega a aorta ascendente. Qual o tratamento definitivo?",
+      "opcoes": [
+        "Cirurgia de emergência",
+        "Controle da pressão em casa",
+        "Trombólise"
+      ],
+      "certa": 0,
+      "porque": "Tipo A pode romper, tamponar ou fechar as coronárias. Remédio só ganha tempo até a cirurgia."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "2022 ACC/AHA Guideline for the Diagnosis and Management of Aortic Disease",
+      "ano": 2022,
+      "url": "https://doi.org/10.1161/CIR.0000000000001106"
+    },
+    {
+      "texto": "2024 ESC Guidelines for the management of peripheral arterial and aortic diseases",
+      "ano": 2024,
+      "url": "https://doi.org/10.1093/eurheartj/ehae179"
+    },
+    {
+      "texto": "Brazilian Guideline for the Evaluation and Diagnosis of Chest Pain in the Emergency Department - 2025 (Arquivos Brasileiros de Cardiologia)",
+      "ano": 2025,
+      "url": "https://doi.org/10.36660/abc.20250620"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}

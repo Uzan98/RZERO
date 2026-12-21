@@ -1,0 +1,312 @@
+{
+  "id": "sepse-urinaria",
+  "titulo": "Quem soltou as vacas?",
+  "area": "Infectologia",
+  "dificuldade": 3,
+  "chefe": true,
+  "paciente": {
+    "nome": "Seu Benedito",
+    "idade": 78,
+    "sexo": "M",
+    "arte": "benedito",
+    "chegada": "A filha diz que é a idade, mas idade não deixa a mão gelada assim.",
+    "queixa": "Quem soltou as vacas? Preciso fechar a porteira antes da chuva. Me solta que eu tô atrasado."
+  },
+  "sinais": {
+    "fc": 112,
+    "pas": 88,
+    "pad": 50,
+    "sat": 93,
+    "fr": 26,
+    "tax": 35.7
+  },
+  "piora": {
+    "fc": 2,
+    "pas": -2,
+    "pad": -1,
+    "sat": -1,
+    "fr": 1,
+    "tax": 0
+  },
+  "acoes": 7,
+  "hipoteses": [
+    {
+      "id": "demencia",
+      "nome": "Demência avançando",
+      "previa": 3,
+      "porque_nao": "Demência leva meses ou anos. Ele jogava truco no domingo e trocou tudo em um dia: isso é delirium, e delirium tem causa."
+    },
+    {
+      "id": "pneumonia",
+      "nome": "Pneumonia com sepse",
+      "previa": 2,
+      "porque_nao": "A saturação de 93% puxa para o pulmão, mas sem tosse e com ausculta pobre o foco era outro. A sepse sozinha já acelera a respiração."
+    },
+    {
+      "id": "sepse",
+      "nome": "Sepse de foco urinário",
+      "previa": 1,
+      "porque_nao": "Sonda recente, pouca urina, bexiga cheia, dor no flanco e choque: a infecção ficou represada na urina e ganhou o sangue."
+    },
+    {
+      "id": "avc",
+      "nome": "AVC",
+      "previa": 2,
+      "porque_nao": "AVC costuma dar déficit fixo de um lado. Ele mexia tudo igual, e a confusão ia e voltava."
+    }
+  ],
+  "diagnostico": "sepse",
+  "pistas": [
+    {
+      "id": "inicio",
+      "tipo": "perguntar",
+      "rotulo": "Desde quando está assim?",
+      "custo": 1,
+      "achado": "A filha conta: “Domingo jogou truco e ganhou. De ontem pra cá troca tudo. Uma hora melhora, outra hora piora.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "demencia"
+        ]
+      },
+      "efeitos": {
+        "demencia": -3
+      },
+      "porque": "Confusão que surge em um ou dois dias e oscila é delirium. Em idoso, ele pode ser o único sinal de uma infecção grave."
+    },
+    {
+      "id": "remedios",
+      "tipo": "perguntar",
+      "rotulo": "Remédios de todo dia",
+      "custo": 1,
+      "achado": "Losartana, hidroclorotiazida e doxazosina. Nenhum novo, nenhum dobrado.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Remédio é causa comum de delirium e a pergunta é obrigatória. Nada mudou, mas os da pressão precisam parar hoje."
+    },
+    {
+      "id": "tosse",
+      "tipo": "perguntar",
+      "rotulo": "Tosse, catarro ou engasgo?",
+      "custo": 1,
+      "achado": "A filha conta: “Não tossiu nenhuma vez. Come sozinho e não engasga.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "pneumonia"
+        ]
+      },
+      "efeitos": {
+        "pneumonia": -1
+      },
+      "porque": "Idoso pode ter pneumonia sem tosse, então ela só perde força. Não descarte ainda."
+    },
+    {
+      "id": "urina",
+      "tipo": "perguntar",
+      "rotulo": "Como está a urina?",
+      "custo": 1,
+      "achado": "A filha conta: “Tirou a sonda semana passada, é a próstata. Ontem fez umas gotinhas e gemeu.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "sepse"
+        ]
+      },
+      "efeitos": {
+        "sepse": 2
+      },
+      "porque": "Sonda recente leva bactéria para dentro, e próstata grande impede de sair. Urina parada infecta rápido."
+    },
+    {
+      "id": "pulmoes",
+      "tipo": "examinar",
+      "rotulo": "Auscultar os pulmões",
+      "custo": 1,
+      "achado": "Alguns estertores finos nas bases, que somem depois que ele tosse.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Estertor que some com a tosse é pulmão mal aberto de quem ficou deitado. Tentador, mas não é foco."
+    },
+    {
+      "id": "atencao",
+      "tipo": "examinar",
+      "rotulo": "Testar atenção e força",
+      "custo": 1,
+      "achado": "Perde-se ao dizer os dias da semana de trás para frente. Move os quatro membros igual, rosto simétrico.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "avc",
+          "demencia"
+        ]
+      },
+      "efeitos": {
+        "avc": -2,
+        "demencia": -1
+      },
+      "porque": "A falta de atenção é a marca do delirium, e na demência ela costuma ser poupada no começo. Sem déficit de um lado, o AVC perde força."
+    },
+    {
+      "id": "pele",
+      "tipo": "examinar",
+      "rotulo": "Pele e enchimento capilar",
+      "custo": 1,
+      "achado": "Joelhos com manchas arroxeadas em rede. Enchimento capilar de 5 segundos.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "sepse",
+          "pneumonia"
+        ]
+      },
+      "efeitos": {
+        "sepse": 2,
+        "pneumonia": 2,
+        "avc": -1,
+        "demencia": -2
+      },
+      "porque": "Pele em rede é tecido sem sangue suficiente. Com pressão baixa e confusão, pense em sepse e procure de onde vem."
+    },
+    {
+      "id": "abdome",
+      "tipo": "examinar",
+      "rotulo": "Palpar abdome e flancos",
+      "custo": 1,
+      "achado": "Massa lisa e dolorosa do púbis até o umbigo. Geme quando você percute o flanco direito.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "sepse"
+        ]
+      },
+      "efeitos": {
+        "sepse": 3
+      },
+      "porque": "A massa é a bexiga cheia, e o flanco dolorido sugere rim infectado. Urina presa mantém a infecção sob pressão."
+    },
+    {
+      "id": "lactato",
+      "tipo": "exame",
+      "rotulo": "Lactato",
+      "custo": 1,
+      "achado": "4,6 mmol/L (referência: até 2).",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "sepse",
+          "pneumonia"
+        ]
+      },
+      "efeitos": {
+        "sepse": 1,
+        "pneumonia": 1,
+        "demencia": -2,
+        "avc": -1
+      },
+      "porque": "Lactato alto indica gravidade, não o endereço da infecção. Repita depois do soro para ver se está caindo."
+    },
+    {
+      "id": "us-urina",
+      "tipo": "exame",
+      "rotulo": "Ultrassom e exame de urina",
+      "custo": 2,
+      "achado": "Bexiga com 750 mL, rins dilatados dos dois lados. Urina turva, nitrito positivo, muitos leucócitos.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "sepse"
+        ]
+      },
+      "efeitos": {
+        "sepse": 3,
+        "pneumonia": -2,
+        "avc": -2,
+        "demencia": -2
+      },
+      "porque": "Nitrito sozinho engana, porque bactéria na urina é comum em idoso. Com obstrução, dor no flanco e choque, o foco é esse."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "sedar-tc",
+      "texto": "Haloperidol para ele acalmar e tomografia de crânio antes do resto",
+      "qualidade": "perigosa",
+      "porque": "Acalma a agitação e esquece a causa. São horas de estrada com choque sem antibiótico e bexiga sem drenagem."
+    },
+    {
+      "id": "pacote",
+      "texto": "Culturas, antibiótico na 1ª hora, 30 mL/kg de soro reavaliando e drenar a bexiga já",
+      "qualidade": "ideal",
+      "porque": "Ataca a infecção, a circulação e a urina presa ao mesmo tempo. Se a pressão média ficar abaixo de 60 a 65, comece noradrenalina, até em veia periférica."
+    },
+    {
+      "id": "sem-drenar",
+      "texto": "Culturas, antibiótico e soro agora, sonda só depois da avaliação do urologista",
+      "qualidade": "aceitavel",
+      "porque": "O começo está certo. Mas antibiótico chega mal à urina represada, e a drenagem não devia esperar."
+    },
+    {
+      "id": "esperar-cultura",
+      "texto": "Colher urocultura e esperar o resultado para acertar o antibiótico",
+      "qualidade": "perigosa",
+      "porque": "A cultura leva dias e o choque mata em horas. Comece com um de amplo espectro e ajuste depois."
+    }
+  ],
+  "desfecho": {
+    "acerto": "Saíram 900 mL de urina turva, e a pressão respondeu. Dois dias depois, seu Benedito pediu o baralho e o nome de quem apostava contra ele.",
+    "erro": "Às quatro da manhã ele parou de falar das vacas. Parou de falar de tudo. A Dra. Helena assumiu, e seu Benedito foi para a UTI com noradrenalina."
+  },
+  "ensinamento": "Idoso que fica confuso de um dia para o outro tem delirium, e delirium é pergunta: qual é a causa? Comece pela glicemia capilar e procure infecção: sepse em idoso pode vir sem febre, até com temperatura baixa. Antibiótico na primeira hora, volume com reavaliação e controle do foco: urina presa tem que sair.",
+  "perola": "Confusão nova em idoso não é idade, é sintoma.",
+  "relampago": [
+    {
+      "pergunta": "Idoso confuso desde ontem, com atenção que vai e volta. Qual o nome disso?",
+      "opcoes": [
+        "Demência",
+        "Delirium",
+        "Depressão"
+      ],
+      "certa": 1,
+      "porque": "Início agudo, oscilação e falta de atenção definem delirium."
+    },
+    {
+      "pergunta": "Choque séptico com bexiga cheia e infectada. Além de antibiótico e volume, o que não pode esperar?",
+      "opcoes": [
+        "Haloperidol",
+        "Tomografia de crânio",
+        "Drenar a urina"
+      ],
+      "certa": 2,
+      "porque": "Sem controle do foco, o antibiótico perde a corrida."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026",
+      "ano": 2026,
+      "url": "https://doi.org/10.1097/CCM.0000000000007075"
+    },
+    {
+      "texto": "Inouye SK et al. Delirium in elderly people. Lancet",
+      "ano": 2014,
+      "url": "https://doi.org/10.1016/S0140-6736(13)60688-1"
+    },
+    {
+      "texto": "Clinical Practice Guideline for the Management of Asymptomatic Bacteriuria: 2019 Update by the Infectious Diseases Society of America",
+      "ano": 2019,
+      "url": "https://doi.org/10.1093/cid/ciy1121"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}

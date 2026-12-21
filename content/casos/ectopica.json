@@ -1,0 +1,291 @@
+{
+  "id": "ectopica",
+  "titulo": "É cólica, já passa",
+  "area": "Ginecologia e Obstetrícia",
+  "dificuldade": 2,
+  "chefe": false,
+  "paciente": {
+    "nome": "Letícia",
+    "idade": 27,
+    "sexo": "F",
+    "arte": "leticia",
+    "chegada": "Disse que era só cólica, ficou branca e deitou no chão da recepção.",
+    "queixa": "É cólica, minha menstruação é toda bagunçada. Só que hoje tá demais. E grávida eu não tô, uso DIU."
+  },
+  "sinais": {
+    "fc": 116,
+    "pas": 94,
+    "pad": 58,
+    "sat": 98,
+    "fr": 22,
+    "tax": 36.6
+  },
+  "piora": {
+    "fc": 3,
+    "pas": -3,
+    "pad": -2,
+    "sat": 0,
+    "fr": 1,
+    "tax": 0
+  },
+  "acoes": 6,
+  "hipoteses": [
+    {
+      "id": "ectopica",
+      "nome": "Gravidez ectópica rota",
+      "previa": 1,
+      "porque_nao": "Atraso, sangramento escuro, dor de um lado, beta-hCG positivo e barriga com sangue. O DIU evita gravidez, mas quando falha ela é ectópica com mais frequência."
+    },
+    {
+      "id": "cisto",
+      "nome": "Cisto ovariano roto",
+      "previa": 3,
+      "porque_nao": "Cisto roto também sangra e dói de um lado. O que muda tudo é o teste de gravidez positivo com o útero vazio."
+    },
+    {
+      "id": "dip",
+      "nome": "Doença inflamatória pélvica",
+      "previa": 1,
+      "porque_nao": "Faltaram febre e corrimento, e infecção pélvica não faz a pressão cair em uma hora."
+    },
+    {
+      "id": "apendicite",
+      "nome": "Apendicite aguda",
+      "previa": 2,
+      "porque_nao": "Apendicite evolui em um ou dois dias. Ela ficou pálida e com a pressão baixa em horas: isso é sangramento."
+    }
+  ],
+  "diagnostico": "ectopica",
+  "pistas": [
+    {
+      "id": "dor",
+      "tipo": "perguntar",
+      "rotulo": "Como é a dor?",
+      "custo": 1,
+      "achado": "“Começou de uma vez, embaixo, do lado direito. Quando eu deito, dói até a ponta do ombro.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "ectopica",
+          "cisto"
+        ]
+      },
+      "efeitos": {
+        "ectopica": 1,
+        "cisto": 1,
+        "apendicite": -1
+      },
+      "porque": "Dor no ombro ao deitar é sangue irritando o diafragma. Alguma coisa rompeu lá embaixo: trompa ou cisto."
+    },
+    {
+      "id": "febre",
+      "tipo": "perguntar",
+      "rotulo": "Febre ou corrimento?",
+      "custo": 1,
+      "achado": "“Nenhum dos dois.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "dip"
+        ]
+      },
+      "efeitos": {
+        "dip": -2
+      },
+      "porque": "Doença inflamatória pélvica pode ser discreta, mas sem febre nem corrimento ela desce na lista."
+    },
+    {
+      "id": "menstruacao",
+      "tipo": "perguntar",
+      "rotulo": "Última menstruação",
+      "custo": 1,
+      "achado": "“Faz umas sete semanas. Ontem desceu um pouquinho, escuro. Achei que era ela.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "ectopica"
+        ]
+      },
+      "efeitos": {
+        "ectopica": 2
+      },
+      "porque": "Atraso, dor e sangramento escuro formam o trio clássico. Muita gente confunde esse sangramento com menstruação."
+    },
+    {
+      "id": "historico",
+      "tipo": "perguntar",
+      "rotulo": "Histórico ginecológico",
+      "custo": 1,
+      "achado": "“Tratei uma clamídia faz três anos. Nunca engravidei.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "ectopica",
+          "dip"
+        ]
+      },
+      "efeitos": {
+        "ectopica": 1,
+        "dip": 1
+      },
+      "porque": "A infecção antiga pode deixar cicatriz na trompa, e o embrião fica preso no caminho. Também marca risco de nova infecção."
+    },
+    {
+      "id": "abdome",
+      "tipo": "examinar",
+      "rotulo": "Palpar o abdome",
+      "custo": 1,
+      "achado": "Tenso, doloroso embaixo e à direita, com dor ao soltar a mão.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Sangue, pus ou cisto roto irritam o peritônio do mesmo jeito. O exame avisa que é grave, mas não diz de onde veio."
+    },
+    {
+      "id": "perfusao",
+      "tipo": "examinar",
+      "rotulo": "Mucosas e perfusão",
+      "custo": 1,
+      "achado": "Mucosas pálidas, mãos frias, enchimento capilar de 4 segundos.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "ectopica",
+          "cisto"
+        ]
+      },
+      "efeitos": {
+        "ectopica": 2,
+        "cisto": 2,
+        "apendicite": -2,
+        "dip": -2
+      },
+      "porque": "Pálida, fria e taquicárdica: ela sangra por dentro. Pode ser trompa ou cisto rompido, e quem separa os dois é o beta-hCG."
+    },
+    {
+      "id": "hemograma",
+      "tipo": "exame",
+      "rotulo": "Hemograma",
+      "custo": 1,
+      "achado": "Hemoglobina 11,4 g/dL. Leucócitos 12.600/mm³.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Na hemorragia aguda a hemoglobina demora horas para cair. Valor quase normal não tranquiliza ninguém."
+    },
+    {
+      "id": "bhcg",
+      "tipo": "exame",
+      "rotulo": "Beta-hCG",
+      "custo": 1,
+      "achado": "Teste rápido de urina: positivo.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "ectopica"
+        ]
+      },
+      "efeitos": {
+        "ectopica": 3,
+        "cisto": -1,
+        "dip": -1
+      },
+      "porque": "Grávida com dor aguda tem ectópica até você ver o embrião no útero. DIU não dispensa o teste."
+    },
+    {
+      "id": "usg",
+      "tipo": "exame",
+      "rotulo": "Ultrassom à beira-leito",
+      "custo": 2,
+      "achado": "Líquido livre na pelve e entre o fígado e o rim. Útero vazio, DIU no lugar. Anel de parede grossa à direita, separado do ovário.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "ectopica"
+        ]
+      },
+      "efeitos": {
+        "ectopica": 3,
+        "cisto": -2,
+        "apendicite": -3,
+        "dip": -3
+      },
+      "porque": "Sangue até o fígado é volume grande. Anel fora do útero, separado do ovário, aponta para a trompa. Com beta-hCG positivo e choque, é cirurgia."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "transferir",
+      "texto": "Volume, sangue e transferência imediata para a maternidade de referência",
+      "qualidade": "aceitavel",
+      "porque": "Serve se não houver quem opere aqui. Havendo cirurgião e sala, a estrada só acrescenta sangramento."
+    },
+    {
+      "id": "metotrexato",
+      "texto": "Metotrexato intramuscular e repetir o beta-hCG em 48 horas",
+      "qualidade": "perigosa",
+      "porque": "Metotrexato é para ectópica íntegra em paciente estável. Trompa rota com hipotensão é contraindicação absoluta."
+    },
+    {
+      "id": "esperar-us",
+      "texto": "Soro até a pressão normalizar e ultrassom com especialista pela manhã",
+      "qualidade": "perigosa",
+      "porque": "Soro em excesso dilui o sangue e não fecha a trompa. De manhã pode ser tarde."
+    },
+    {
+      "id": "cirurgia",
+      "texto": "Dois acessos calibrosos, tipagem com fator Rh, sangue a caminho e cirurgia agora",
+      "qualidade": "ideal",
+      "porque": "Quem para o sangramento é a cirurgia. O Rh importa: se ela for negativa, avalie imunoglobulina anti-D conforme o protocolo."
+    }
+  ],
+  "desfecho": {
+    "acerto": "Havia um litro e meio de sangue na barriga. A cirurgiã retirou a trompa direita, e Letícia acordou perguntando se ainda pode ter filhos. Pode.",
+    "erro": "A pressão sumiu no corredor do ultrassom. A Dra. Helena empurrou a maca para o centro cirúrgico enquanto Josué buscava o sangue."
+  },
+  "ensinamento": "Toda mulher em idade fértil com dor abdominal faz beta-hCG, com DIU ou sem. Teste positivo, útero vazio e hipotensão significam ectópica rota até a cirurgia mostrar outra coisa. Hemoglobina quase normal não exclui sangramento grave.",
+  "perola": "O DIU não faz o teste por ela.",
+  "relampago": [
+    {
+      "pergunta": "Mulher de 25 anos com dor abdominal aguda. Qual exame não pode faltar?",
+      "opcoes": [
+        "Amilase",
+        "Raio-X de abdome",
+        "Beta-hCG"
+      ],
+      "certa": 2,
+      "porque": "Ele muda toda a lista de hipóteses e sai em minutos."
+    },
+    {
+      "pergunta": "Ectópica rota com pressão baixa. O que é contraindicado?",
+      "opcoes": [
+        "Metotrexato",
+        "Transfusão",
+        "Retirar a trompa"
+      ],
+      "certa": 0,
+      "porque": "O metotrexato leva dias para agir e só serve para ectópica íntegra em paciente estável."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "ACOG Practice Bulletin No. 193: Tubal Ectopic Pregnancy",
+      "ano": 2018,
+      "url": "https://doi.org/10.1097/AOG.0000000000002560"
+    },
+    {
+      "texto": "Diagnosis and Management of Ectopic Pregnancy: Green-top Guideline No. 21 (RCOG)",
+      "ano": 2016,
+      "url": "https://doi.org/10.1111/1471-0528.14189"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}

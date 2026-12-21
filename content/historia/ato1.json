@@ -1,0 +1,91 @@
+{
+  "elenco": {
+    "voce": {"nome": "Você", "arte": ""},
+    "helena": {"nome": "Dra. Helena", "arte": "helena"},
+    "josue": {"nome": "Josué", "arte": "josue"},
+    "nanda": {"nome": "Nanda", "arte": "nanda"},
+    "caio": {"nome": "Caio", "arte": "caio"}
+  },
+  "cenas": [
+    {
+      "id": "primeira-noite", "plantao": 1, "momento": "antes", "titulo": "Hospital Santa Aurora, 19h02",
+      "falas": [
+        {"quem": "josue", "texto": "Jaleco passado, sapato limpo. Primeira noite, né? Amanhã de manhã ninguém vai reconhecer esse sapato."},
+        {"quem": "nanda", "texto": "Deixa, Josué. Oi, sou a Nanda, sua dupla. Já fiz três plantões, então sou praticamente uma lenda. Café?"},
+        {"quem": "helena", "texto": "Helena Prado. Não quero saber sua nota. Quero saber uma coisa: quando você não sabe, o que você faz?",
+         "opcoes": [
+           {"texto": "Falo que não sei", "marca": "honesto", "resposta": "Ótimo. Metade dos médicos leva dez anos para aprender essa frase."},
+           {"texto": "Procuro até achar", "marca": "teimoso", "resposta": "Bonito. E enquanto você procura, o paciente espera sentado?"},
+           {"texto": "Finjo e torço", "marca": "ironico", "resposta": "Pelo menos é sincero sobre não ser sincero. Vou ficar de olho em você."}
+         ], "chave": "primeira_resposta"},
+        {"quem": "helena", "texto": "Aqui você vai dizer três coisas em voz alta: o que acha, quanta certeza tem e o que vai fazer. Errar com dúvida, a gente conserta."},
+        {"quem": "helena", "texto": "Errar com certeza é o que machuca. Leito um. Vai."}
+      ]
+    },
+    {
+      "id": "seis-da-manha", "plantao": 1, "momento": "depois", "titulo": "Copa, 6h14",
+      "falas": [
+        {"quem": "nanda", "texto": "Sobreviveu! Toma, o último pão de queijo. Guardei debaixo de um prontuário pra ninguém ver."},
+        {"quem": "caio", "texto": "Você é a dupla nova? Caio. Fechei todos os meus ontem. Todos com certeza. Quando a gente é bom, a gente sabe."},
+        {"quem": "nanda", "texto": "Quando a gente é bom, a gente confere, Caio."},
+        {"quem": "josue", "texto": "Vinte e dois anos aqui. Já vi muita gente com certeza. Os que ficaram bons foram os outros."},
+        {"quem": "helena", "texto": "Estudou o que errou? Não hoje. Dorme. O caderno espera, e eu vou perguntar de novo."}
+      ]
+    },
+    {
+      "id": "a-gaveta", "plantao": 2, "momento": "antes", "titulo": "Sala da preceptoria, 18h50",
+      "falas": [
+        {"quem": "voce", "texto": "A porta está entreaberta. A Dra. Helena guarda uma pasta velha na gaveta e gira a chave. Duas vezes."},
+        {"quem": "helena", "texto": "Bater antes de entrar também é semiologia."},
+        {"quem": "helena", "se": {"primeira_resposta": "honesto"}, "texto": "Você é quem falou que não sabe. Continue assim. É mais raro do que parece."},
+        {"quem": "helena", "se": {"primeira_resposta": "teimoso"}, "texto": "Você é quem procura até achar. Hoje quero ver você parar na hora certa."},
+        {"quem": "helena", "se": {"primeira_resposta": "ironico"}, "texto": "Você é quem finge e torce. Hoje quero ver você apostar do tamanho da sua dúvida."},
+        {"quem": "voce", "texto": "Você pergunta da pasta?",
+         "opcoes": [
+           {"texto": "Perguntar o que tem ali", "marca": "sim", "resposta": "Ela demora a responder. “Alguém de quem eu tinha certeza.” E apaga a luz."},
+           {"texto": "Deixar para lá", "marca": "nao", "resposta": "Ela percebe que você viu. E percebe que você não perguntou. “Obrigada”, diz, já de costas."}
+         ], "chave": "perguntou_da_pasta"},
+        {"quem": "josue", "texto": "Tem gente chegando. E está chovendo na serra. Noite de chuva é noite comprida."}
+      ]
+    },
+    {
+      "id": "nanda-acordada", "plantao": 2, "momento": "depois", "titulo": "Estacionamento, 7h05",
+      "falas": [
+        {"quem": "nanda", "texto": "Vou emendar mais um. Cobri a noite de uma colega, e a de amanhã também. Relaxa, eu durmo no fim de semana."},
+        {"quem": "voce", "texto": "É a terceira vez que ela diz isso este mês. As mãos dela tremem segurando o copo.",
+         "opcoes": [
+           {"texto": "“Deixa que eu cubro amanhã.”", "marca": "cobriu", "resposta": "Ela ri, depois não ri. “Sério? Tá. Tá bom. Obrigada.” Ela dorme no carro antes de ligar o motor."},
+           {"texto": "“Fala com a Helena.”", "marca": "helena", "resposta": "“E dizer o quê? Que eu não aguento?” Ela joga o copo fora. “Talvez eu fale.”"},
+           {"texto": "“Você é uma máquina.”", "marca": "elogiou", "resposta": "“Sou, né?” O sorriso demora um segundo a mais para chegar aos olhos."}
+         ], "chave": "nanda"},
+        {"quem": "josue", "texto": "Essa menina está igual à outra. A da pasta. Esquece, falei demais. Vai para casa."}
+      ]
+    },
+    {
+      "id": "caio-tem-certeza", "plantao": 3, "momento": "antes", "titulo": "Corredor, 19h20",
+      "falas": [
+        {"quem": "caio", "texto": "Atendi um senhor agora há pouco. Dor nas costas, lombalgia. Dei anti-inflamatório e mandei para casa. Três minutos. Recorde."},
+        {"quem": "nanda", "se": {"nanda": "cobriu"}, "texto": "Dormi nove horas. Lembrei como é ter opinião. Caio, você mediu a pressão nos dois braços?"},
+        {"quem": "nanda", "texto": "Três minutos dá para escutar alguém?"},
+        {"quem": "caio", "texto": "Dá para ter certeza. Quem precisa de mais tempo é quem não sabe."},
+        {"quem": "helena", "texto": "Qual era o nome dele, Caio?"},
+        {"quem": "caio", "texto": "Do lombalgia? Está no sistema."},
+        {"quem": "helena", "texto": "Plantão. Todos. E alguém me ache o telefone desse senhor."}
+      ]
+    },
+    {
+      "id": "o-telefone", "plantao": 3, "momento": "depois", "titulo": "Recepção, 5h41",
+      "falas": [
+        {"quem": "josue", "texto": "Achei o número. Chamou, chamou. Atendeu a filha. Estão vindo. Ela disse que ele ficou cinza no caminho."},
+        {"quem": "caio", "texto": "Eu tinha certeza. Eu tinha… Era dor nas costas."},
+        {"quem": "voce", "texto": "Ninguém nunca tinha visto o Caio sentado no chão.",
+         "opcoes": [
+           {"texto": "Sentar do lado dele", "marca": "sentou", "resposta": "Ele não olha para você. Mas também não levanta. A sirene aparece lá embaixo, na curva da serra."},
+           {"texto": "Ir preparar o leito", "marca": "leito", "resposta": "Josué já está com o soro na mão. “Isso. Consola depois.” A sirene aparece na curva da serra."}
+         ], "chave": "caio"},
+        {"quem": "helena", "texto": "Levanta, Caio. Você vai atender comigo. Quem erra não sai da sala."},
+        {"quem": "helena", "texto": "Foi o que me disseram em 1998. Um dia eu conto. Hoje não."}
+      ]
+    }
+  ]
+}

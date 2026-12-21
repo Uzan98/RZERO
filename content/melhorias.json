@@ -1,0 +1,15 @@
+[
+  {"id": "cafe", "nome": "Café da garrafa térmica", "icone": "cafe", "raridade": "comum", "descricao": "+1 ação em cada paciente.", "efeitos": {"acoes_extra": 1}},
+  {"id": "folego", "nome": "Cinco minutos na escada", "icone": "coracao", "raridade": "comum", "descricao": "Recupera 2 fôlegos agora.", "efeitos": {"folego": 2}},
+  {"id": "conversa", "nome": "Puxar a cadeira", "icone": "fala", "raridade": "comum", "descricao": "A primeira pergunta a cada paciente é grátis.", "efeitos": {"gratis_perguntar": 1}},
+  {"id": "maos", "nome": "Mãos quentes", "icone": "estetoscopio", "raridade": "comum", "descricao": "O primeiro exame físico de cada paciente é grátis.", "efeitos": {"gratis_examinar": 1}},
+  {"id": "anotacoes", "nome": "Caderninho de bolso", "icone": "livro", "raridade": "comum", "descricao": "+10 pontos por leitura certa, vezes o combo.", "efeitos": {"pontos_leitura": 10}},
+  {"id": "humildade", "nome": "“Não sei, vou descobrir”", "icone": "duvida", "raridade": "comum", "descricao": "Palpite certo vale +80 pontos.", "efeitos": {"bonus_palpite": 80}},
+  {"id": "laboratorio", "nome": "Amizade com o laboratório", "icone": "exame", "raridade": "rara", "descricao": "Exames demorados custam 1 ação a menos.", "efeitos": {"desconto_exame": 1}},
+  {"id": "cabeca-fria", "nome": "Cabeça fria", "icone": "escudo", "raridade": "rara", "descricao": "O primeiro erro de leitura em cada paciente não zera o combo.", "efeitos": {"escudo_combo": 1}},
+  {"id": "passo-certo", "nome": "Passo firme", "icone": "raio", "raridade": "rara", "descricao": "Cada ação que sobrar vale +25 pontos se o diagnóstico estiver certo.", "efeitos": {"bonus_sobra": 25}},
+  {"id": "aposta-alta", "nome": "Sangue nos olhos", "icone": "alvo", "raridade": "rara", "descricao": "Acertar com certeza vale +150 pontos.", "efeitos": {"bonus_certeza": 150}},
+  {"id": "tosse", "nome": "A tosse do Josué", "icone": "alerta", "raridade": "lendaria", "descricao": "Duas vezes no plantão, ele tosse antes de uma conduta perigosa.", "efeitos": {"avisa_conduta": 2}},
+  {"id": "olho-clinico", "nome": "Olho clínico", "icone": "olho", "raridade": "lendaria", "descricao": "Todo paciente chega com uma hipótese errada já riscada.", "efeitos": {"elimina_hipotese": 1}},
+  {"id": "carta-helena", "nome": "Assinatura da Dra. Helena", "icone": "assinatura", "raridade": "lendaria", "descricao": "A próxima aposta errada não custa fôlego.", "efeitos": {"protege_aposta": 1}}
+]

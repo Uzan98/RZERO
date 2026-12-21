@@ -1,0 +1,297 @@
+{
+  "id": "hsa",
+  "titulo": "Deu um estalo no supino",
+  "area": "Neurologia",
+  "dificuldade": 2,
+  "chefe": false,
+  "paciente": {
+    "nome": "Marcelo",
+    "idade": 45,
+    "sexo": "M",
+    "arte": "marcelo",
+    "chegada": "Entrou de óculos escuros às onze da noite e vira o corpo inteiro para olhar de lado.",
+    "queixa": "Tenho enxaqueca desde moleque. Só preciso daquele remédio na veia e de um quarto escuro."
+  },
+  "sinais": {
+    "fc": 78,
+    "pas": 172,
+    "pad": 98,
+    "sat": 97,
+    "fr": 18,
+    "tax": 37.1
+  },
+  "piora": {
+    "fc": -1,
+    "pas": 2,
+    "pad": 1,
+    "sat": 0,
+    "fr": 0,
+    "tax": 0
+  },
+  "acoes": 6,
+  "hipoteses": [
+    {
+      "id": "enxaqueca",
+      "nome": "Enxaqueca",
+      "previa": 3,
+      "porque_nao": "Ele tem enxaqueca, mas essa dor foi outra: máxima em segundos, com nuca rígida e pupila alterada."
+    },
+    {
+      "id": "crise-hipertensiva",
+      "nome": "Crise hipertensiva",
+      "previa": 2,
+      "porque_nao": "A pressão subiu por causa da dor e do sangramento. Pressão alta sozinha não dá nuca rígida nem pálpebra caída."
+    },
+    {
+      "id": "meningite",
+      "nome": "Meningite bacteriana",
+      "previa": 1,
+      "porque_nao": "Meningite também endurece a nuca, mas vem com febre e se instala em horas, e não num estalo."
+    },
+    {
+      "id": "hsa",
+      "nome": "Hemorragia subaracnóidea",
+      "previa": 1,
+      "porque_nao": "Dor máxima em segundos, no esforço, com nuca rígida e pupila dilatada: um aneurisma rompeu e apertava o nervo do olho."
+    }
+  ],
+  "diagnostico": "hsa",
+  "pistas": [
+    {
+      "id": "comparar",
+      "tipo": "perguntar",
+      "rotulo": "É igual às outras crises?",
+      "custo": 1,
+      "achado": "“Não. As outras vêm vindo devagar, de um lado só. Essa pegou a cabeça toda.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "enxaqueca"
+        ]
+      },
+      "efeitos": {
+        "enxaqueca": -1
+      },
+      "porque": "Quem tem enxaqueca conhece a própria dor. Quando o paciente diz que esta é diferente, acredite."
+    },
+    {
+      "id": "inicio",
+      "tipo": "perguntar",
+      "rotulo": "Como a dor começou?",
+      "custo": 1,
+      "achado": "“No supino. Senti um estalo e em segundos era a pior dor da minha vida. Faz umas duas horas.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "hsa"
+        ]
+      },
+      "efeitos": {
+        "hsa": 2,
+        "enxaqueca": -1,
+        "meningite": -1
+      },
+      "porque": "Dor que chega ao máximo em menos de um minuto é cefaleia em trovoada. Ela é hemorragia até você provar o contrário."
+    },
+    {
+      "id": "febre",
+      "tipo": "perguntar",
+      "rotulo": "Febre ou resfriado esses dias?",
+      "custo": 1,
+      "achado": "“Nada. Tava ótimo até entrar na academia.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "meningite"
+        ]
+      },
+      "efeitos": {
+        "meningite": -1
+      },
+      "porque": "Meningite bacteriana costuma dar febre e mal-estar que crescem em horas. Ele saiu de casa bem."
+    },
+    {
+      "id": "habitos",
+      "tipo": "perguntar",
+      "rotulo": "Doenças e hábitos",
+      "custo": 1,
+      "achado": "“Pressão alta, mas larguei o remédio. Fumo um maço por dia.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "crise-hipertensiva",
+          "hsa"
+        ]
+      },
+      "efeitos": {
+        "crise-hipertensiva": 1,
+        "hsa": 1
+      },
+      "porque": "Cigarro e pressão alta são risco para aneurisma e também para crise hipertensiva. Preocupa, mas não separa."
+    },
+    {
+      "id": "nuca",
+      "tipo": "examinar",
+      "rotulo": "Flexionar a nuca",
+      "custo": 1,
+      "achado": "Rígida. Ele geme quando o queixo chega perto do peito.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "hsa",
+          "meningite"
+        ]
+      },
+      "efeitos": {
+        "hsa": 2,
+        "meningite": 2,
+        "enxaqueca": -2,
+        "crise-hipertensiva": -2
+      },
+      "porque": "Sangue ou pus irritam a meninge do mesmo jeito. Na hemorragia a rigidez pode levar horas, então nuca livre não descarta."
+    },
+    {
+      "id": "pupilas",
+      "tipo": "examinar",
+      "rotulo": "Pupilas, face e força",
+      "custo": 1,
+      "achado": "Pálpebra esquerda caída, pupila esquerda maior e lenta. Força e fala normais.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "hsa"
+        ]
+      },
+      "efeitos": {
+        "hsa": 3,
+        "enxaqueca": -1,
+        "crise-hipertensiva": -1
+      },
+      "porque": "Terceiro nervo com pupila dilatada sugere aneurisma da comunicante posterior apertando o nervo ao lado."
+    },
+    {
+      "id": "pele",
+      "tipo": "examinar",
+      "rotulo": "Procurar manchas na pele",
+      "custo": 1,
+      "achado": "Sem petéquias e sem púrpura. Ouvidos e garganta normais.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "meningite"
+        ]
+      },
+      "efeitos": {
+        "meningite": -1
+      },
+      "porque": "Petéquias apontariam para meningococo. A ausência delas baixa a suspeita, mas não descarta meningite."
+    },
+    {
+      "id": "ecg",
+      "tipo": "exame",
+      "rotulo": "ECG de 12 derivações",
+      "custo": 1,
+      "ecg": "normal",
+      "achado": "Ritmo sinusal, sem alterações de ST ou de onda T.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "A hemorragia pode mudar o ECG e até imitar infarto. Normal, ele não ajuda a decidir a causa da dor."
+    },
+    {
+      "id": "sangue",
+      "tipo": "exame",
+      "rotulo": "Hemograma e proteína C reativa",
+      "custo": 2,
+      "achado": "Leucócitos 11.200/mm³. Proteína C reativa 2 mg/L (referência: até 5).",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "meningite"
+        ]
+      },
+      "efeitos": {
+        "meningite": -2
+      },
+      "porque": "Inflamação baixa enfraquece a meningite bacteriana. O leucócito um pouco alto pode ser só estresse."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "abaixar-pa",
+      "texto": "Derrubar a pressão para 120×80 em poucos minutos e reavaliar a dor",
+      "qualidade": "perigosa",
+      "porque": "Com a pressão alta dentro do crânio, a queda brusca tira sangue do cérebro. A redução é gradual, sem hipotensão."
+    },
+    {
+      "id": "transferir-ja",
+      "texto": "Analgesia, controle gradual da PA e transferência já para tomografia, com a neurocirurgia avisada",
+      "qualidade": "ideal",
+      "porque": "Nas primeiras 6 horas a tomografia enxerga quase todo sangramento. O maior risco de romper de novo é no primeiro dia."
+    },
+    {
+      "id": "triptano",
+      "texto": "Triptano, quarto escuro e reavaliar em duas horas",
+      "qualidade": "perigosa",
+      "porque": "O triptano contrai artérias, e melhorar da dor não descarta sangramento. São duas horas com um aneurisma aberto."
+    },
+    {
+      "id": "so-transferir",
+      "texto": "Transferir para tomografia já, deixando dor e pressão para o outro hospital",
+      "qualidade": "aceitavel",
+      "porque": "Acerta o principal, que é a pressa. Mas dor e pressão sem controle na estrada aumentam o risco de novo sangramento."
+    }
+  ],
+  "desfecho": {
+    "acerto": "A tomografia mostrou sangue na base do crânio. O aneurisma foi tratado na manhã seguinte, e Marcelo mandou mensagem: “Era enxaqueca nada, né?”",
+    "erro": "Uma hora depois ele vomitou e parou de responder. A Dra. Helena entubou, e a ambulância saiu com a sirene ligada."
+  },
+  "ensinamento": "Pergunte sempre quanto tempo a dor levou para chegar ao máximo. Se foram segundos, investigue hemorragia, mesmo em quem tem enxaqueca. Com exame neurológico normal, tomografia nas primeiras 6 horas, bem lida, quase não erra. Depois disso, ou com déficit como o dele, TC normal ainda pede punção lombar ou angiotomografia.",
+  "perola": "Enxaqueca sobe a ladeira; hemorragia cai do céu.",
+  "relampago": [
+    {
+      "pergunta": "Cefaleia em trovoada há 3 horas, exame neurológico normal. TC de boa qualidade, lida por radiologista: normal. E a hemorragia?",
+      "opcoes": [
+        "Muito improvável",
+        "Só a punção responde",
+        "Repetir a TC amanhã"
+      ],
+      "certa": 0,
+      "porque": "Até 6 horas do início, a sensibilidade da tomografia chega perto de 100%."
+    },
+    {
+      "pergunta": "Dor súbita, pálpebra caída e pupila dilatada do mesmo lado. Aneurisma de qual artéria?",
+      "opcoes": [
+        "Cerebral média",
+        "Oftálmica",
+        "Comunicante posterior"
+      ],
+      "certa": 2,
+      "porque": "Ela passa ao lado do terceiro nervo e, quando dilata, aperta as fibras da pupila."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "2023 Guideline for the Management of Patients With Aneurysmal Subarachnoid Hemorrhage (AHA/ASA)",
+      "ano": 2023,
+      "url": "https://doi.org/10.1161/STR.0000000000000436"
+    },
+    {
+      "texto": "Perry JJ et al. Sensitivity of computed tomography performed within six hours of onset of headache for diagnosis of subarachnoid haemorrhage: prospective cohort study. BMJ",
+      "ano": 2011,
+      "url": "https://doi.org/10.1136/bmj.d4277"
+    },
+    {
+      "texto": "Perry JJ et al. Clinical decision rules to rule out subarachnoid hemorrhage for acute headache. JAMA",
+      "ano": 2013,
+      "url": "https://doi.org/10.1001/jama.2013.278018"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}

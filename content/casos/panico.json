@@ -1,0 +1,294 @@
+{
+  "id": "panico",
+  "titulo": "Eu vou morrer aqui",
+  "area": "Psiquiatria",
+  "dificuldade": 2,
+  "chefe": false,
+  "paciente": {
+    "nome": "Camila",
+    "idade": 31,
+    "sexo": "F",
+    "arte": "camila",
+    "chegada": "Agarrou meu braço na porta e só soltou quando eu sentei do lado dela.",
+    "queixa": "Meu coração vai explodir. Tô sem ar, minha mão tá formigando. Eu vou morrer aqui, pelo amor de Deus, me ajuda."
+  },
+  "sinais": {
+    "fc": 122,
+    "pas": 138,
+    "pad": 84,
+    "sat": 99,
+    "fr": 28,
+    "tax": 36.6
+  },
+  "piora": {
+    "fc": -1,
+    "pas": -1,
+    "pad": 0,
+    "sat": 0,
+    "fr": -1,
+    "tax": 0
+  },
+  "acoes": 6,
+  "hipoteses": [
+    {
+      "id": "tep",
+      "nome": "Embolia pulmonar",
+      "previa": 2,
+      "porque_nao": "Sem fator de risco, sem perna inchada e com saturação de 99%, a chance já era baixa. O D-dímero negativo encerra a dúvida."
+    },
+    {
+      "id": "tsv",
+      "nome": "Taquicardia supraventricular",
+      "previa": 2,
+      "porque_nao": "Nessa arritmia o coração dispara e para de repente, em geral acima de 150. O ECG dela tinha onda P antes de cada batimento."
+    },
+    {
+      "id": "panico",
+      "nome": "Crise de pânico",
+      "previa": 2,
+      "porque_nao": "Medo intenso com pico em dez minutos, formigamento, crises repetidas e medo de voltar ao lugar. As causas perigosas foram afastadas com critério."
+    },
+    {
+      "id": "sca",
+      "nome": "Síndrome coronariana aguda",
+      "previa": 1,
+      "porque_nao": "Aos 31 anos, sem dor em aperto e com ECG normal durante os sintomas, a chance de infarto é muito pequena."
+    }
+  ],
+  "diagnostico": "panico",
+  "pistas": [
+    {
+      "id": "inicio",
+      "tipo": "perguntar",
+      "rotulo": "Como começou?",
+      "custo": 1,
+      "achado": "“Do nada, na fila do mercado. Em dez minutos tava no pior. Agora parece que tá aliviando um pouco.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "panico",
+          "tsv"
+        ]
+      },
+      "efeitos": {
+        "panico": 1,
+        "tsv": 1
+      },
+      "porque": "Pânico atinge o pico em minutos e depois cede. A taquicardia supraventricular também começa do nada, então falta o ECG."
+    },
+    {
+      "id": "trombose",
+      "tipo": "perguntar",
+      "rotulo": "Riscos para trombose",
+      "custo": 1,
+      "achado": "Sem cirurgia, viagem longa ou trombose na vida. Usa DIU de cobre, sem hormônio.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "tep": -2
+      },
+      "porque": "Sem fator de risco a probabilidade de embolia cai. É essa conta que decide qual exame pedir, ou nenhum."
+    },
+    {
+      "id": "antes",
+      "tipo": "perguntar",
+      "rotulo": "Já aconteceu antes?",
+      "custo": 1,
+      "achado": "“Três vezes em dois meses. Passa em meia hora. Já tô com medo de ir ao mercado sozinha.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "panico",
+          "tsv"
+        ]
+      },
+      "efeitos": {
+        "panico": 2,
+        "tsv": 2
+      },
+      "porque": "Pânico repete e faz evitar lugares. Mas taquicardia supraventricular também vem em crises e já foi confundida com pânico. Só o ECG na crise separa."
+    },
+    {
+      "id": "substancias",
+      "tipo": "perguntar",
+      "rotulo": "Café, remédio ou outra substância?",
+      "custo": 1,
+      "achado": "“Dois cafés por dia, como sempre. Energético não, droga não, remédio nenhum.”",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Estimulante pode imitar pânico, então a pergunta é obrigatória. Dois cafés de rotina não explicam nada."
+    },
+    {
+      "id": "pernas",
+      "tipo": "examinar",
+      "rotulo": "Pernas e pulmões",
+      "custo": 1,
+      "achado": "Panturrilhas iguais e sem dor. Pulmões limpos, murmúrio igual dos dois lados.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "tep": -1
+      },
+      "porque": "Pulmão limpo existe na embolia, mas perna normal e saturação de 99% baixam a suspeita."
+    },
+    {
+      "id": "maos",
+      "tipo": "examinar",
+      "rotulo": "Olhar as mãos",
+      "custo": 1,
+      "achado": "Dedos duros, em garra, formigando. Soltam depois que ela respira devagar junto com você.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "panico"
+        ]
+      },
+      "efeitos": {
+        "panico": 2,
+        "sca": -1
+      },
+      "porque": "Respirar rápido baixa o gás carbônico e dá formigamento e espasmo. Isso explica as mãos, mas embolia também faz hiperventilar: afaste antes."
+    },
+    {
+      "id": "ecg",
+      "tipo": "exame",
+      "rotulo": "ECG de 12 derivações",
+      "custo": 1,
+      "ecg": "taqui-sinusal",
+      "achado": "Taquicardia sinusal, FC 122. Onda P antes de cada QRS. ST sem alterações.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "tsv",
+          "sca"
+        ]
+      },
+      "efeitos": {
+        "tsv": -3,
+        "sca": -2
+      },
+      "porque": "Feito durante a crise, o ECG vale ouro: ritmo sinusal tira a arritmia e ST normal deixa o infarto muito improvável."
+    },
+    {
+      "id": "troponina",
+      "tipo": "exame",
+      "rotulo": "Troponina",
+      "custo": 2,
+      "achado": "Indetectável.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "sca"
+        ]
+      },
+      "efeitos": {
+        "sca": -2
+      },
+      "porque": "Sem dor típica e com ECG normal, o risco já era mínimo. O exame repetiu o que a clínica dizia e custou tempo."
+    },
+    {
+      "id": "dimero",
+      "tipo": "exame",
+      "rotulo": "D-dímero",
+      "custo": 2,
+      "achado": "280 ng/mL (referência: até 500).",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "tep": -3
+      },
+      "porque": "Probabilidade baixa com FC acima de 100: aqui o D-dímero faz sentido, e negativo dispensa a tomografia."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "acolher",
+      "texto": "Afastados arritmia e embolia (D-dímero se FC>100), acolher, respirar junto, alta com retorno e psicoterapia",
+      "qualidade": "ideal",
+      "porque": "Nomear a crise já trata. A terapia cognitivo-comportamental reduz novas crises, e o retorno decide se entra um antidepressivo."
+    },
+    {
+      "id": "angiotc",
+      "texto": "Transferir direto para angiotomografia, sem calcular a probabilidade nem pedir D-dímero",
+      "qualidade": "perigosa",
+      "porque": "Com probabilidade baixa, um D-dímero negativo encerra a dúvida. Pular essa etapa traz radiação, contraste e achados que ninguém pediu."
+    },
+    {
+      "id": "dose-unica",
+      "texto": "Benzodiazepínico em dose única, observar e encaminhar para tratamento",
+      "qualidade": "aceitavel",
+      "porque": "Alivia hoje, se a crise não ceder com acolhimento. Não previne a próxima, e ela não pode dirigir depois."
+    },
+    {
+      "id": "clonazepam",
+      "texto": "Clonazepam todo dia por três meses e alta sem retorno",
+      "qualidade": "perigosa",
+      "porque": "Cria dependência, atrapalha a memória e não é primeira linha. Terapia e antidepressivo reduzem as crises sem criar dependência."
+    }
+  ],
+  "desfecho": {
+    "acerto": "Vinte minutos depois ela ria de nervoso e devolvia o lenço de Josué. Marcou a terapia antes de sair.",
+    "erro": "Camila foi embora sem nome para o que sentiu. Voltou em quatro dias, com mais medo e outra pulseira de atendimento."
+  },
+  "ensinamento": "Pânico é diagnóstico com critérios próprios, e o ECG na crise com uma boa história exclui quase todo o resto. Exame se pede pela probabilidade: baixa com um critério alterado, D-dímero; baixa com tudo normal, nenhum. Pedir tudo também machuca.",
+  "perola": "O medo dela é real, mesmo com o exame normal.",
+  "relampago": [
+    {
+      "pergunta": "Probabilidade clínica baixa de embolia, mas FC de 118. Qual o próximo passo?",
+      "opcoes": [
+        "Angiotomografia",
+        "D-dímero",
+        "Anticoagular"
+      ],
+      "certa": 1,
+      "porque": "Com FC acima de 100 a regra PERC não libera, mas um D-dímero negativo descarta."
+    },
+    {
+      "pergunta": "Qual tratamento é primeira linha no transtorno do pânico?",
+      "opcoes": [
+        "Psicoterapia (TCC) ou ISRS",
+        "Benzodiazepínico diário",
+        "Betabloqueador"
+      ],
+      "certa": 0,
+      "porque": "TCC e antidepressivos como os ISRS reduzem as crises sem criar dependência."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "Brazilian Psychiatric Association guidelines for the treatment of panic disorder: an overview of systematic reviews",
+      "ano": 2026,
+      "url": "https://doi.org/10.47626/1516-4446-2025-4349"
+    },
+    {
+      "texto": "Brazilian Medical Association guidelines for the diagnosis and differential diagnosis of panic disorder",
+      "ano": 2013,
+      "url": "https://doi.org/10.1590/1516-4446-2012-0860"
+    },
+    {
+      "texto": "Kline JA et al. Prospective multicenter evaluation of the pulmonary embolism rule-out criteria. J Thromb Haemost",
+      "ano": 2008,
+      "url": "https://doi.org/10.1111/j.1538-7836.2008.02944.x"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}

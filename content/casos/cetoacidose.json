@@ -1,0 +1,290 @@
+{
+  "id": "cetoacidose",
+  "titulo": "O cachorro-quente da festa",
+  "area": "Endocrinologia",
+  "dificuldade": 1,
+  "chefe": false,
+  "paciente": {
+    "nome": "Rafael",
+    "idade": 19,
+    "sexo": "M",
+    "arte": "rafael",
+    "chegada": "Esvaziou duas garrafas de água na recepção e continua de boca seca.",
+    "queixa": "Tô vomitando desde ontem e a barriga dói toda. Certeza que foi o cachorro-quente da festa."
+  },
+  "sinais": {
+    "fc": 120,
+    "pas": 102,
+    "pad": 62,
+    "sat": 98,
+    "fr": 30,
+    "tax": 36.5
+  },
+  "piora": {
+    "fc": 2,
+    "pas": -2,
+    "pad": -1,
+    "sat": 0,
+    "fr": 1,
+    "tax": 0
+  },
+  "acoes": 6,
+  "hipoteses": [
+    {
+      "id": "gastroenterite",
+      "nome": "Gastroenterite",
+      "previa": 3,
+      "porque_nao": "Faltaram diarreia, febre e alguém mais doente. E gastroenterite não faz ninguém perder sete quilos em um mês."
+    },
+    {
+      "id": "apendicite",
+      "nome": "Apendicite aguda",
+      "previa": 2,
+      "porque_nao": "Na apendicite a dor costuma vir antes do vômito e se fixar embaixo, à direita. A dele era difusa e o abdome estava mole."
+    },
+    {
+      "id": "cetoacidose",
+      "nome": "Cetoacidose diabética",
+      "previa": 1,
+      "porque_nao": "Sede, muita urina e perda de peso são falta de insulina. A dor e os vômitos vieram da acidose, e a respiração funda era o corpo tentando compensar."
+    },
+    {
+      "id": "pancreatite",
+      "nome": "Pancreatite aguda",
+      "previa": 1,
+      "porque_nao": "Pancreatite dá dor forte no alto da barriga que vai para as costas. A dele era leve e espalhada, e a glicemia com cetonas já explicava tudo."
+    }
+  ],
+  "diagnostico": "cetoacidose",
+  "pistas": [
+    {
+      "id": "dor",
+      "tipo": "perguntar",
+      "rotulo": "O que veio antes: dor ou vômito?",
+      "custo": 1,
+      "achado": "“Vomitei primeiro, a dor veio depois. É na barriga inteira, não tem um lugar certo.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "apendicite",
+          "pancreatite"
+        ]
+      },
+      "efeitos": {
+        "apendicite": -2,
+        "pancreatite": -1
+      },
+      "porque": "Na apendicite típica a dor vem antes do vômito e desce para a direita. Na pancreatite ela é forte e no alto. A dele não é nenhuma das duas."
+    },
+    {
+      "id": "semanas",
+      "tipo": "perguntar",
+      "rotulo": "Como foram as últimas semanas?",
+      "custo": 1,
+      "achado": "“Emagreci uns sete quilos sem tentar. Levanto quatro vezes de noite para fazer xixi e bebo água o dia todo.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "cetoacidose"
+        ]
+      },
+      "efeitos": {
+        "cetoacidose": 2
+      },
+      "porque": "Sede, urina demais e perda de peso são diabetes até prova em contrário. Em jovem, pense no tipo 1 abrindo o quadro."
+    },
+    {
+      "id": "festa",
+      "tipo": "perguntar",
+      "rotulo": "Comeu ou bebeu algo diferente?",
+      "custo": 1,
+      "achado": "“Cachorro-quente na sexta e umas quatro cervejas. A turma toda comeu e ninguém passou mal.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "gastroenterite"
+        ]
+      },
+      "efeitos": {
+        "gastroenterite": -1
+      },
+      "porque": "Se só ele passou mal, o cachorro-quente é suspeito fraco. Comida estragada costuma derrubar mais de um da turma."
+    },
+    {
+      "id": "intestino",
+      "tipo": "perguntar",
+      "rotulo": "Teve diarreia ou febre?",
+      "custo": 1,
+      "achado": "“Nada. Nem febre, nem intestino solto.”",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "gastroenterite"
+        ]
+      },
+      "efeitos": {
+        "gastroenterite": -2
+      },
+      "porque": "Vômito sem diarreia não fecha gastroenterite. Procure a causa fora do tubo digestivo."
+    },
+    {
+      "id": "abdome",
+      "tipo": "examinar",
+      "rotulo": "Palpar o abdome",
+      "custo": 1,
+      "achado": "Dor leve e difusa. Sem defesa, sem dor à descompressão, ruídos presentes.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "apendicite",
+          "pancreatite"
+        ]
+      },
+      "efeitos": {
+        "apendicite": -3,
+        "pancreatite": -1
+      },
+      "porque": "Dor sem sinal de irritação do peritônio. A acidose dói na barriga e engana, e melhora quando a acidose é tratada."
+    },
+    {
+      "id": "respiracao",
+      "tipo": "examinar",
+      "rotulo": "Observar a respiração",
+      "custo": 1,
+      "achado": "Funda, rápida e sem pausa. Pulmões limpos. Hálito doce, de fruta passada.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "cetoacidose"
+        ]
+      },
+      "efeitos": {
+        "cetoacidose": 3,
+        "gastroenterite": -1
+      },
+      "porque": "É a respiração de Kussmaul: o pulmão joga gás carbônico fora para compensar o sangue ácido. O cheiro é de cetona."
+    },
+    {
+      "id": "glicemia",
+      "tipo": "exame",
+      "rotulo": "Glicemia capilar",
+      "custo": 1,
+      "achado": "418 mg/dL.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "cetoacidose"
+        ]
+      },
+      "efeitos": {
+        "cetoacidose": 3,
+        "gastroenterite": -1
+      },
+      "porque": "Vômito com respiração funda pede glicemia na triagem. O número alto abre a suspeita; cetonas e pH é que fecham."
+    },
+    {
+      "id": "hemograma",
+      "tipo": "exame",
+      "rotulo": "Hemograma",
+      "custo": 1,
+      "achado": "Leucócitos 14.900/mm³, sem desvio importante. Hematócrito 51%.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "A própria cetoacidose sobe os leucócitos, mesmo sem infecção. O hematócrito alto só mostra que ele está seco."
+    },
+    {
+      "id": "gasometria",
+      "tipo": "exame",
+      "rotulo": "Gasometria, cetonas e potássio",
+      "custo": 2,
+      "achado": "pH 7,22, bicarbonato 10 mEq/L, beta-hidroxibutirato 5,8 mmol/L, potássio 4,6 mEq/L.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "cetoacidose"
+        ]
+      },
+      "efeitos": {
+        "cetoacidose": 3,
+        "gastroenterite": -3,
+        "apendicite": -2,
+        "pancreatite": -2
+      },
+      "porque": "Glicose alta, cetona alta e acidose fecham o diagnóstico. O potássio parece normal, mas vai despencar quando a insulina entrar."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "soro-k-insulina",
+      "texto": "Soro fisiológico, conferir e repor potássio, insulina venosa contínua e buscar o gatilho",
+      "qualidade": "ideal",
+      "porque": "Volume primeiro, potássio conferido, insulina em seguida. Essa ordem evita arritmia e corrige a acidose pela causa."
+    },
+    {
+      "id": "bolus",
+      "texto": "Insulina na veia assim que a glicemia sair, antes do soro e do potássio",
+      "qualidade": "perigosa",
+      "porque": "A insulina empurra o potássio para dentro da célula. Sem conferir o valor antes, você pode causar uma arritmia fatal."
+    },
+    {
+      "id": "bicarbonato",
+      "texto": "Bicarbonato na veia para corrigir o pH de 7,22",
+      "qualidade": "perigosa",
+      "porque": "Com pH acima de 7,0 não traz benefício e ainda baixa o potássio. Quem corrige a acidose é a insulina com volume."
+    },
+    {
+      "id": "subcutanea",
+      "texto": "Soro, potássio conferido e insulina rápida subcutânea em doses repetidas",
+      "qualidade": "aceitavel",
+      "porque": "Funciona na cetoacidose leve ou moderada sem complicação. Mas ele chegou desidratado e taquicárdico, e a via venosa é mais previsível."
+    }
+  ],
+  "desfecho": {
+    "acerto": "De manhã a dor sumiu junto com a acidose. Rafael aprendeu a aplicar insulina e pediu desculpas ao cachorro-quente.",
+    "erro": "Duas horas depois ele não respondia ao chamado. A Dra. Helena pediu a glicemia que faltava, e Rafael foi parar na UTI."
+  },
+  "ensinamento": "Cetoacidose se veste de barriga: dor, vômito e leucócito alto. Jovem com sede, muita urina e perda de peso precisa de glicemia na chegada. No tratamento, a ordem salva: volume, potássio, insulina.",
+  "perola": "Vomitando e respirando fundo? Fure o dedo antes de culpar a comida.",
+  "relampago": [
+    {
+      "pergunta": "Cetoacidose com potássio de 3,0 mEq/L. O que vem antes da insulina?",
+      "opcoes": [
+        "Bicarbonato",
+        "Antibiótico",
+        "Repor potássio"
+      ],
+      "certa": 2,
+      "porque": "A insulina baixa ainda mais o potássio. Abaixo de 3,5 mEq/L, reponha primeiro e só depois ligue a insulina."
+    },
+    {
+      "pergunta": "O que mostra que a cetoacidose resolveu?",
+      "opcoes": [
+        "pH e cetonas normalizando",
+        "Glicemia abaixo de 200 mg/dL",
+        "Paciente com fome"
+      ],
+      "certa": 0,
+      "porque": "A glicemia cai antes da acidose sumir. Desligar a insulina só por ela traz a cetoacidose de volta."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "Hyperglycemic Crises in Adults With Diabetes: A Consensus Report (ADA, EASD, JBDS, AACE, DTS)",
+      "ano": 2024,
+      "url": "https://doi.org/10.2337/dci24-0032"
+    },
+    {
+      "texto": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026",
+      "ano": 2026,
+      "url": "https://doi.org/10.2337/dc26-S006"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}

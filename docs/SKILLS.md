@@ -1,12 +1,12 @@
 # Skills que ajudam no RZERO
 
-Lista das skills do Claude usadas ou previstas, por etapa do roteiro (docs/GDD.md, seção 10).
+Lista das skills do Claude usadas ou previstas, por etapa do roteiro (tasks/plan.md).
 
 | Etapa | Skill | Para quê | Situação |
 |---|---|---|---|
 | Polimento | soundweaver | Sons de interface (MIT) em `audio/sfx/` | usada |
-| Polimento | game-feel | Estrelas e recompensas que saltam, anotações que aparecem | usada |
-| Polimento | design:design-critique | Revisão das telas: abas maiores, textos maiores, ✓ na loja | usada |
+| Polimento | game-feel | Tremor, confete, números que saltam e suspense da aposta | usada |
+| Polimento | design:design-critique | Revisão das telas | usada |
 | Polimento | godot-ui-control | Âncoras e contêineres quando a interface mudar de tamanho | instalada |
 | Conteúdo | PubMed (conector) | Conferir referências dos casos | usada |
 | Conteúdo | osce-estacoes | Montar novos casos no formato de checklist | próxima |

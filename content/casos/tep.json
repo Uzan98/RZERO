@@ -1,0 +1,313 @@
+{
+  "id": "tep",
+  "titulo": "Todo mundo disse que era ansiedade",
+  "area": "Pneumologia",
+  "dificuldade": 2,
+  "chefe": false,
+  "paciente": {
+    "nome": "Júlia",
+    "idade": 24,
+    "sexo": "F",
+    "arte": "julia",
+    "chegada": "Veio andando da portaria e parou três vezes no corredor para puxar o ar.",
+    "queixa": "Lá em casa falaram que é ansiedade. Mas o ar não entra direito e dói do lado quando eu puxo."
+  },
+  "sinais": {
+    "fc": 118,
+    "pas": 108,
+    "pad": 70,
+    "sat": 91,
+    "fr": 28,
+    "tax": 37.2
+  },
+  "piora": {
+    "fc": 2,
+    "pas": -2,
+    "pad": -1,
+    "sat": -1,
+    "fr": 1,
+    "tax": 0
+  },
+  "acoes": 6,
+  "hipoteses": [
+    {
+      "id": "ansiedade",
+      "nome": "Crise de ansiedade",
+      "previa": 3,
+      "porque_nao": "Ansiedade acelera a respiração, mas não derruba a saturação para 91% nem incha uma perna só."
+    },
+    {
+      "id": "tep",
+      "nome": "Embolia pulmonar",
+      "previa": 1,
+      "porque_nao": "Falta de ar súbita, pílula combinada, dezoito horas sentada e uma panturrilha inchada: o trombo saiu da perna e parou no pulmão."
+    },
+    {
+      "id": "pneumonia",
+      "nome": "Pneumonia",
+      "previa": 2,
+      "porque_nao": "Pneumonia também dói ao respirar, mas costuma vir com febre, tosse e estertor. Aqui o pulmão estava limpo."
+    },
+    {
+      "id": "pneumotorax",
+      "nome": "Pneumotórax espontâneo",
+      "previa": 1,
+      "porque_nao": "Pneumotórax é súbito e dói, mas o murmúrio some de um lado. O dela estava igual nos dois."
+    }
+  ],
+  "diagnostico": "tep",
+  "pistas": [
+    {
+      "id": "inicio",
+      "tipo": "perguntar",
+      "rotulo": "Como a falta de ar começou?",
+      "custo": 1,
+      "achado": "“Do nada, hoje cedo, escovando os dentes. Subi a escada e quase não cheguei.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "tep",
+          "pneumotorax"
+        ]
+      },
+      "efeitos": {
+        "tep": 1,
+        "pneumotorax": 1,
+        "pneumonia": -1
+      },
+      "porque": "Falta de ar que começa em segundos sugere embolia ou pneumotórax. Pneumonia se instala em horas ou dias."
+    },
+    {
+      "id": "estresse",
+      "tipo": "perguntar",
+      "rotulo": "Anda muito estressada?",
+      "custo": 1,
+      "achado": "“Fim de semestre, né? Tô dormindo mal. Ontem chorei por causa de uma prova.”",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Estresse quase todo mundo tem. Ele não explica 91% de saturação, e ansiedade só se fecha depois de explicar esse número."
+    },
+    {
+      "id": "semana",
+      "tipo": "perguntar",
+      "rotulo": "O que fez de diferente na semana?",
+      "custo": 1,
+      "achado": "“Voltei da Bahia de ônibus, dezoito horas sentada. Cheguei anteontem.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "tep": 2
+      },
+      "porque": "Horas sem mexer as pernas deixam o sangue parado na panturrilha. Sozinha a viagem pesa pouco; somada a outro risco, pesa mais."
+    },
+    {
+      "id": "remedios",
+      "tipo": "perguntar",
+      "rotulo": "Toma algum remédio?",
+      "custo": 1,
+      "achado": "“Só a pílula, aquela combinada. Comecei faz uns três meses.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "tep": 1
+      },
+      "porque": "O estrogênio favorece trombose, e o risco é maior justo nos primeiros meses de uso."
+    },
+    {
+      "id": "pernas",
+      "tipo": "examinar",
+      "rotulo": "Olhar as pernas",
+      "custo": 1,
+      "achado": "Panturrilha esquerda 4 cm mais grossa que a direita, quente e dolorida ao apertar.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "tep": 3,
+        "ansiedade": -1
+      },
+      "porque": "Mais de 3 cm de diferença entre as panturrilhas sugere trombose venosa profunda, de onde sai a maioria dos êmbolos."
+    },
+    {
+      "id": "ausculta",
+      "tipo": "examinar",
+      "rotulo": "Auscultar o tórax",
+      "custo": 1,
+      "achado": "Murmúrio presente e igual dos dois lados. Sem estertor e sem sibilo.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "pneumotorax",
+          "pneumonia"
+        ]
+      },
+      "efeitos": {
+        "pneumotorax": -2,
+        "pneumonia": -2,
+        "tep": 1
+      },
+      "porque": "Saturação baixa com pulmão limpo é um descompasso: pense em vaso entupido, e não em alvéolo cheio."
+    },
+    {
+      "id": "ecg",
+      "tipo": "exame",
+      "rotulo": "ECG de 12 derivações",
+      "custo": 1,
+      "ecg": "taqui-sinusal",
+      "achado": "Taquicardia sinusal, FC 122. Sem supra nem infra de ST.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Taquicardia sinusal é comum na embolia, na ansiedade e na febre. O S1Q3T3 é famoso, mas falta na maioria dos casos."
+    },
+    {
+      "id": "rx",
+      "tipo": "exame",
+      "rotulo": "Raio-X de tórax",
+      "custo": 1,
+      "achado": "Sem consolidação, sem derrame, sem linha de pleura descolada.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "pneumonia",
+          "pneumotorax"
+        ]
+      },
+      "efeitos": {
+        "pneumonia": -2,
+        "pneumotorax": -3,
+        "tep": 1
+      },
+      "porque": "Raio-X quase normal em quem está saturando mal não tranquiliza. Ele tira os rivais e deixa a embolia na mesa."
+    },
+    {
+      "id": "dimero",
+      "tipo": "exame",
+      "rotulo": "D-dímero",
+      "custo": 2,
+      "achado": "2.850 ng/mL (referência: até 500).",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "tep": 1
+      },
+      "porque": "Reforça pouco: ele sobe também em infecção e gravidez. Com probabilidade clínica alta, nem peça: negativo não descartaria. Vá à imagem."
+    },
+    {
+      "id": "usg",
+      "tipo": "exame",
+      "rotulo": "Ultrassom à beira-leito",
+      "custo": 2,
+      "achado": "Veia poplítea esquerda dilatada, não fecha quando comprimida. Ventrículo direito maior que o esquerdo.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "tep"
+        ]
+      },
+      "efeitos": {
+        "tep": 3,
+        "ansiedade": -3,
+        "pneumonia": -2,
+        "pneumotorax": -2
+      },
+      "porque": "Veia que não comprime tem trombo. Ventrículo direito dilatado mostra que o coração já sente a obstrução."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "ansiolitico",
+      "texto": "Ansiolítico, observação e alta se ela acalmar e a saturação subir",
+      "qualidade": "perigosa",
+      "porque": "Sedar quem está com pouco oxigênio esconde a piora. O trombo continua lá quando ela chega em casa."
+    },
+    {
+      "id": "heparina",
+      "texto": "Oxigênio, heparina de baixo peso em dose plena já e transferência para angiotomografia",
+      "qualidade": "ideal",
+      "porque": "Com probabilidade alta e sem risco de sangramento, a anticoagulação começa antes da imagem. Esperar é dar tempo ao próximo êmbolo."
+    },
+    {
+      "id": "trombolise",
+      "texto": "Trombolítico agora, antes que a pressão caia",
+      "qualidade": "perigosa",
+      "porque": "Trombólise de rotina é para embolia com choque ou hipotensão persistente. Com pressão mantida, o risco de sangrar no cérebro supera o ganho."
+    },
+    {
+      "id": "oral",
+      "texto": "Oxigênio, anticoagulante oral direto e transferência para angiotomografia",
+      "qualidade": "aceitavel",
+      "porque": "Trata a embolia estável. Mas com o ventrículo direito sofrendo, começar com heparina é mais seguro caso ela piore e precise de trombólise."
+    }
+  ],
+  "desfecho": {
+    "acerto": "A heparina entrou antes de a ambulância sair. A angiotomografia mostrou trombo nos dois pulmões, e Júlia voltou um mês depois respirando bem e sem a pílula.",
+    "erro": "Ela levantou para ir ao banheiro e desmaiou na porta. Josué gritou por ajuda, a Dra. Helena assumiu e a heparina entrou com uma hora de atraso."
+  },
+  "ensinamento": "Falta de ar súbita com pulmão limpo e saturação baixa pede que você pense em embolia. Calcule a probabilidade clínica antes de pedir exame: se for alta, anticoagule e vá para a imagem. O D-dímero serve para descartar quando a probabilidade é baixa ou intermediária.",
+  "perola": "Pulmão limpo com saturação baixa: olhe as pernas.",
+  "relampago": [
+    {
+      "pergunta": "Embolia muito provável, paciente estável, angiotomografia só daqui a 3 horas. O que fazer?",
+      "opcoes": [
+        "Esperar o laudo",
+        "Anticoagular já",
+        "Pedir D-dímero"
+      ],
+      "certa": 1,
+      "porque": "Com probabilidade alta e baixo risco de sangramento, a anticoagulação vem antes da imagem."
+    },
+    {
+      "pergunta": "O que define embolia pulmonar de alto risco?",
+      "opcoes": [
+        "Dor ao respirar",
+        "D-dímero muito alto",
+        "Choque ou hipotensão persistente"
+      ],
+      "certa": 2,
+      "porque": "Quem manda é a pressão. É esse grupo que ganha com a reperfusão imediata."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "2026 AHA/ACC/ACCP/ACEP/CHEST/SCAI/SHM/SIR/SVM/SVN Guideline for the Evaluation and Management of Acute Pulmonary Embolism in Adults",
+      "ano": 2026,
+      "url": "https://doi.org/10.1161/CIR.0000000000001415"
+    },
+    {
+      "texto": "Joint Guideline on Venous Thromboembolism - 2022 (Arquivos Brasileiros de Cardiologia)",
+      "ano": 2022,
+      "url": "https://doi.org/10.36660/abc.20220213"
+    },
+    {
+      "texto": "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism",
+      "ano": 2020,
+      "url": "https://doi.org/10.1093/eurheartj/ehz405"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}

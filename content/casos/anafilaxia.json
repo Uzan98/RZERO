@@ -1,0 +1,275 @@
+{
+  "id": "anafilaxia",
+  "titulo": "O brigadeiro da madrinha",
+  "area": "Emergência",
+  "dificuldade": 1,
+  "chefe": false,
+  "paciente": {
+    "nome": "Bruna",
+    "idade": 29,
+    "sexo": "F",
+    "arte": "bruna",
+    "chegada": "Entrou de vestido de festa, rouca e coçando até a palma da mão.",
+    "queixa": "Começou a coçar tudo no meio da festa. Já tomei um antialérgico no carro. Me dá uma injeção de alergia que eu volto pro bolo."
+  },
+  "sinais": {
+    "fc": 120,
+    "pas": 94,
+    "pad": 54,
+    "sat": 93,
+    "fr": 26,
+    "tax": 36.6
+  },
+  "piora": {
+    "fc": 3,
+    "pas": -4,
+    "pad": -3,
+    "sat": -1,
+    "fr": 1,
+    "tax": 0
+  },
+  "acoes": 5,
+  "hipoteses": [
+    {
+      "id": "urticaria",
+      "nome": "Urticária aguda",
+      "previa": 3,
+      "porque_nao": "Urticária fica na pele. Quando pulmão, barriga ou pressão entram juntos, o nome muda e o remédio também."
+    },
+    {
+      "id": "asma",
+      "nome": "Crise de asma",
+      "previa": 2,
+      "porque_nao": "Asma explica o chiado, mas não explica placas no corpo, vômitos e pressão baixa."
+    },
+    {
+      "id": "anafilaxia",
+      "nome": "Anafilaxia",
+      "previa": 2,
+      "porque_nao": "Pele, pulmão, barriga e circulação ao mesmo tempo, minutos depois de comer castanha. Dois sistemas já bastariam."
+    },
+    {
+      "id": "panico",
+      "nome": "Crise de pânico",
+      "previa": 1,
+      "porque_nao": "O medo era real, mas pânico não faz placa na pele, chiado nem pressão de 94."
+    }
+  ],
+  "diagnostico": "anafilaxia",
+  "pistas": [
+    {
+      "id": "exposicao",
+      "tipo": "perguntar",
+      "rotulo": "O que comeu e quando?",
+      "custo": 1,
+      "achado": "“Um brigadeiro. Depois vi que era de castanha. Uns dez minutos e já tava me coçando.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "anafilaxia",
+          "urticaria"
+        ]
+      },
+      "efeitos": {
+        "anafilaxia": 1,
+        "urticaria": 1
+      },
+      "porque": "Castanha com sintoma em minutos é alergia. A pergunta seguinte é se ficou só na pele."
+    },
+    {
+      "id": "outros",
+      "tipo": "perguntar",
+      "rotulo": "Sentiu mais alguma coisa?",
+      "custo": 1,
+      "achado": "“Cólica forte. Vomitei duas vezes e quase apaguei no carro.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "anafilaxia"
+        ]
+      },
+      "efeitos": {
+        "anafilaxia": 2
+      },
+      "porque": "Vômito e quase desmaio logo após o alérgeno mostram que a reação saiu da pele e pegou o corpo todo."
+    },
+    {
+      "id": "antecedentes",
+      "tipo": "perguntar",
+      "rotulo": "Alergias e doenças",
+      "custo": 1,
+      "achado": "“Tenho bombinha de asma na bolsa, faz tempo que não uso. Camarão já me deu umas bolinhas.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "asma",
+          "anafilaxia",
+          "urticaria"
+        ]
+      },
+      "efeitos": {
+        "asma": 1,
+        "anafilaxia": 1,
+        "urticaria": 1
+      },
+      "porque": "Asma e reação antiga a camarão deixam em aberto crise de asma, urticária e anafilaxia. E a asma aumenta o risco de anafilaxia grave."
+    },
+    {
+      "id": "pele",
+      "tipo": "examinar",
+      "rotulo": "Olhar a pele e o rosto",
+      "custo": 1,
+      "achado": "Placas vermelhas e altas no tronco e nos braços. Lábios e pálpebras inchados.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "anafilaxia",
+          "urticaria"
+        ]
+      },
+      "efeitos": {
+        "anafilaxia": 2,
+        "urticaria": 2,
+        "asma": -1,
+        "panico": -2
+      },
+      "porque": "A pele confirma a alergia, mas não diz a gravidade. Ela aparece na urticária e na maioria das anafilaxias."
+    },
+    {
+      "id": "pulmao",
+      "tipo": "examinar",
+      "rotulo": "Auscultar pulmões e pescoço",
+      "custo": 1,
+      "achado": "Sibilos nos dois lados. Voz rouca e um ruído agudo quando ela puxa o ar.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "anafilaxia"
+        ]
+      },
+      "efeitos": {
+        "anafilaxia": 3,
+        "asma": 1,
+        "urticaria": -2
+      },
+      "porque": "Sibilo é brônquio fechando, comum na asma. Rouquidão e estridor são laringe inchando, e isso asma não faz."
+    },
+    {
+      "id": "perfusao",
+      "tipo": "examinar",
+      "rotulo": "Pulso e perfusão",
+      "custo": 1,
+      "achado": "Pulso rápido e fino. Fica tonta e pálida ao sentar, melhora quando deita.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "anafilaxia"
+        ]
+      },
+      "efeitos": {
+        "anafilaxia": 3,
+        "urticaria": -1,
+        "panico": -1
+      },
+      "porque": "Os vasos relaxaram e o líquido vazou para fora deles. Deixe deitada: levantar nessa hora já parou corações."
+    },
+    {
+      "id": "ecg",
+      "tipo": "exame",
+      "rotulo": "ECG de 12 derivações",
+      "custo": 1,
+      "ecg": "taqui-sinusal",
+      "achado": "Taquicardia sinusal, FC 122. ST sem alterações.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Só mostra um coração acelerado, o que o monitor já dizia. O tempo gasto aqui faltou para a adrenalina."
+    },
+    {
+      "id": "triptase",
+      "tipo": "exame",
+      "rotulo": "Triptase no sangue",
+      "custo": 2,
+      "achado": "Amostra colhida. O laboratório de referência libera em 48 horas.",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "Ajuda o alergista depois, mas nenhum exame confirma anafilaxia a tempo. O diagnóstico é seu, na beira do leito."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "corticoide",
+      "texto": "Anti-histamínico e corticoide na veia; adrenalina só se ela piorar",
+      "qualidade": "perigosa",
+      "porque": "Anti-histamínico alivia coceira e corticoide demora horas. Nenhum abre laringe nem sobe pressão. Atrasar a adrenalina mata."
+    },
+    {
+      "id": "braco",
+      "texto": "Adrenalina 0,5 mg intramuscular no braço, oxigênio e corticoide",
+      "qualidade": "aceitavel",
+      "porque": "A droga está certa. Mas do músculo da coxa ela chega ao sangue mais rápido, e faltou o soro para a pressão."
+    },
+    {
+      "id": "coxa",
+      "texto": "Adrenalina 0,5 mg IM na lateral da coxa, deitar, oxigênio e soro; repetir em 5 min se preciso",
+      "qualidade": "ideal",
+      "porque": "Fecha os vasos, abre os brônquios e desincha a laringe. É a primeira droga. Se a falta de ar piorar deitada, deixe-a sentada, sem levantar."
+    },
+    {
+      "id": "bolus-ev",
+      "texto": "Adrenalina 0,5 mg direto na veia, em bolus, para agir mais rápido",
+      "qualidade": "perigosa",
+      "porque": "Com pulso, essa dose em bolus na veia pode causar arritmia e infarto. Na veia, só diluída, em bomba e com monitor."
+    }
+  ],
+  "desfecho": {
+    "acerto": "Em quatro minutos a voz voltou e a pressão subiu. Bruna ficou em observação, ganhou encaminhamento ao alergista e um pedaço de bolo sem castanha.",
+    "erro": "A voz sumiu e a saturação despencou. A Dra. Helena aplicou a adrenalina na coxa por cima do vestido, sem dizer uma palavra."
+  },
+  "ensinamento": "Alergia que envolve pele e mais um sistema é anafilaxia, mesmo com pressão normal. Depois de contato com um alérgeno provável, queda de pressão, broncoespasmo ou edema de laringe já bastam, mesmo sem placas. O remédio é adrenalina intramuscular na coxa, logo. Anti-histamínico e corticoide nunca vêm na frente.",
+  "perola": "Na dúvida entre alergia forte e anafilaxia, a coxa recebe a adrenalina.",
+  "relampago": [
+    {
+      "pergunta": "Adulto em anafilaxia. Qual a adrenalina de primeira linha?",
+      "opcoes": [
+        "1 mg na veia",
+        "0,5 mg subcutânea no braço",
+        "0,5 mg intramuscular na coxa"
+      ],
+      "certa": 2,
+      "porque": "Na coxa, por via intramuscular, a absorção é rápida e o risco é baixo."
+    },
+    {
+      "pergunta": "Cinco minutos após a adrenalina, ela segue hipotensa. E agora?",
+      "opcoes": [
+        "Dobrar o corticoide",
+        "Repetir a adrenalina IM e dar volume",
+        "Aguardar mais meia hora"
+      ],
+      "certa": 1,
+      "porque": "A dose pode ser repetida a cada 5 a 15 minutos, e a hipotensão pede soro junto."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "World Allergy Organization anaphylaxis guidance 2020",
+      "ano": 2020,
+      "url": "https://doi.org/10.1016/j.waojou.2020.100472"
+    },
+    {
+      "texto": "Anaphylaxis: A 2023 practice parameter update",
+      "ano": 2024,
+      "url": "https://doi.org/10.1016/j.anai.2023.09.015"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}

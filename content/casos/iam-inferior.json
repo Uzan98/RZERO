@@ -1,0 +1,274 @@
+{
+  "id": "iam-inferior",
+  "titulo": "Foi a feijoada",
+  "area": "Cardiologia",
+  "dificuldade": 1,
+  "chefe": false,
+  "paciente": {
+    "nome": "Seu Osvaldo",
+    "idade": 61,
+    "sexo": "M",
+    "arte": "osvaldo",
+    "chegada": "Diz que é azia. Mas azia não encharca a camisa desse jeito.",
+    "queixa": "É a feijoada, tenho certeza. Tá queimando aqui na boca do estômago. Me dá um antiácido e eu vou embora."
+  },
+  "sinais": {
+    "fc": 54,
+    "pas": 102,
+    "pad": 64,
+    "sat": 96,
+    "fr": 20,
+    "tax": 36.2
+  },
+  "piora": {
+    "fc": -2,
+    "pas": -3,
+    "pad": -2,
+    "sat": 0,
+    "fr": 1,
+    "tax": 0
+  },
+  "acoes": 6,
+  "hipoteses": [
+    {
+      "id": "iam",
+      "nome": "Infarto inferior",
+      "previa": 1,
+      "porque_nao": "Dor epigástrica com suor frio, bradicardia e supra em DII, DIII e aVF: a parede inferior fica encostada no diafragma e dói como estômago."
+    },
+    {
+      "id": "drge",
+      "nome": "Refluxo / gastrite",
+      "previa": 3,
+      "porque_nao": "Refluxo queima e melhora com antiácido, mas não dá suor frio, bradicardia nem supra de ST."
+    },
+    {
+      "id": "pancreatite",
+      "nome": "Pancreatite aguda",
+      "previa": 2,
+      "porque_nao": "A dor em faixa para o dorso, com vômitos e abdome doloroso, não apareceu, e o ECG já explicava o quadro."
+    },
+    {
+      "id": "ulcera",
+      "nome": "Úlcera perfurada",
+      "previa": 1,
+      "porque_nao": "Úlcera perfurada dá dor súbita em facada e abdome em tábua. O dele estava livre."
+    }
+  ],
+  "diagnostico": "iam",
+  "pistas": [
+    {
+      "id": "inicio",
+      "tipo": "perguntar",
+      "rotulo": "Quando e como começou?",
+      "custo": 1,
+      "achado": "“Faz uma hora, carregando as compras. Sentei, tomei antiácido e não mudou nada.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "iam"
+        ]
+      },
+      "efeitos": {
+        "iam": 1,
+        "drge": -1
+      },
+      "porque": "Dor que começa no esforço e passa de 20 minutos é isquemia até prova em contrário. E melhorar com antiácido não teria descartado infarto."
+    },
+    {
+      "id": "irradiacao",
+      "tipo": "perguntar",
+      "rotulo": "A dor anda para algum lugar?",
+      "custo": 1,
+      "achado": "“Sobe um pouco pro queixo. Nas costas, não.”",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "iam"
+        ]
+      },
+      "efeitos": {
+        "iam": 1,
+        "pancreatite": -2
+      },
+      "porque": "Irradiação para mandíbula aponta para isquemia. Pancreatite costuma ir para o dorso."
+    },
+    {
+      "id": "antecedentes",
+      "tipo": "perguntar",
+      "rotulo": "Doenças e hábitos",
+      "custo": 1,
+      "achado": "Diabetes há 12 anos, fuma meio maço por dia. Bebe só no Natal.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "iam"
+        ]
+      },
+      "efeitos": {
+        "iam": 1
+      },
+      "porque": "Diabetes e tabagismo elevam o risco coronariano, e o diabetes ainda deixa o infarto mais atípico."
+    },
+    {
+      "id": "comida",
+      "tipo": "perguntar",
+      "rotulo": "O que comeu hoje?",
+      "custo": 1,
+      "achado": "“Dois pratos de feijoada no almoço. Minha mulher comeu igual e tá ótima.”",
+      "leitura": {
+        "sentido": "neutra",
+        "alvos": []
+      },
+      "efeitos": {},
+      "porque": "A feijoada é a explicação do paciente, não um achado. Comer muito não protege ninguém de infarto."
+    },
+    {
+      "id": "abdome",
+      "tipo": "examinar",
+      "rotulo": "Palpar o abdome",
+      "custo": 1,
+      "achado": "Flácido, indolor à palpação profunda, sem defesa. Ruídos presentes.",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "ulcera",
+          "pancreatite"
+        ]
+      },
+      "efeitos": {
+        "ulcera": -3,
+        "pancreatite": -2,
+        "iam": 1
+      },
+      "porque": "Dor forte no epigástrio com abdome inocente: procure a causa acima do diafragma."
+    },
+    {
+      "id": "pescoco",
+      "tipo": "examinar",
+      "rotulo": "Jugulares e pulmões",
+      "custo": 1,
+      "achado": "Jugulares cheias a 45°. Pulmões limpos.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "iam"
+        ]
+      },
+      "efeitos": {
+        "iam": 2,
+        "drge": -1
+      },
+      "porque": "Pressão baixa, jugular cheia e pulmão limpo é a tríade do infarto de ventrículo direito, que acompanha o inferior."
+    },
+    {
+      "id": "ecg",
+      "tipo": "exame",
+      "rotulo": "ECG de 12 derivações",
+      "custo": 1,
+      "ecg": "iamcsst-inferior",
+      "achado": "Supra de ST em DII, DIII e aVF, maior em DIII. Infra em DI e aVL. FC 52.",
+      "leitura": {
+        "sentido": "favorece",
+        "alvos": [
+          "iam"
+        ]
+      },
+      "efeitos": {
+        "iam": 3,
+        "drge": -3,
+        "ulcera": -2,
+        "pancreatite": -2
+      },
+      "porque": "Supra em DII, DIII e aVF com imagem em espelho em aVL é infarto inferior. Maior em DIII sugere coronária direita."
+    },
+    {
+      "id": "amilase",
+      "tipo": "exame",
+      "rotulo": "Lipase",
+      "custo": 2,
+      "achado": "38 U/L (referência: até 60).",
+      "leitura": {
+        "sentido": "afasta",
+        "alvos": [
+          "pancreatite"
+        ]
+      },
+      "efeitos": {
+        "pancreatite": -3
+      },
+      "porque": "Lipase normal praticamente descarta pancreatite aguda, mas custou um tempo que o músculo não tinha."
+    }
+  ],
+  "condutas": [
+    {
+      "id": "reperfusao",
+      "texto": "AAS e clopidogrel, ECG com V3R e V4R, sem nitrato, e trombolítico já se a angioplastia passar de 120 min",
+      "qualidade": "ideal",
+      "porque": "Procura infarto de VD antes de mexer na pré-carga e corre para abrir a artéria. Com trombolítico, o par do AAS é o clopidogrel (300 mg até 75 anos; 75 mg acima), mais enoxaparina."
+    },
+    {
+      "id": "aas-transfere",
+      "texto": "AAS e transferência, deixando a reperfusão para o hospital de destino",
+      "qualidade": "aceitavel",
+      "porque": "O AAS está certo, mas se a angioplastia passar de 120 minutos, o trombolítico tem que ser feito aqui."
+    },
+    {
+      "id": "nitrato",
+      "texto": "AAS e nitrato sublingual para aliviar a dor",
+      "qualidade": "perigosa",
+      "porque": "Com o VD infartado, o débito depende da pré-carga. O nitrato derruba a pressão que já está em 102."
+    },
+    {
+      "id": "troponina",
+      "texto": "Omeprazol na veia e esperar a troponina para decidir",
+      "qualidade": "perigosa",
+      "porque": "Com supra de ST não se espera troponina: ela pode vir normal na primeira hora enquanto o miocárdio morre."
+    }
+  ],
+  "desfecho": {
+    "acerto": "Artéria aberta em 40 minutos. No dia seguinte, seu Osvaldo pergunta se pode feijoada light.",
+    "erro": "Vinte minutos depois ele desmaia na maca. Josué puxa o carrinho, a Dra. Helena assume e a artéria abre, tarde."
+  },
+  "ensinamento": "Infarto inferior se disfarça de estômago. Em adulto com fator de risco e dor epigástrica, o ECG sai em até 10 minutos. Confirmado, procure o ventrículo direito antes de dar nitrato.",
+  "perola": "Azia que sua frio pede ECG, não antiácido.",
+  "relampago": [
+    {
+      "pergunta": "Infarto inferior, PA 95×60, jugular cheia e pulmão limpo. O que evitar?",
+      "opcoes": [
+        "Nitrato",
+        "AAS",
+        "Soro fisiológico"
+      ],
+      "certa": 0,
+      "porque": "É infarto de VD: o débito depende da pré-carga, e o nitrato a derruba."
+    },
+    {
+      "pergunta": "Supra em quais derivações define a parede inferior?",
+      "opcoes": [
+        "DII, DIII e aVF",
+        "V1 a V4",
+        "DI e aVL"
+      ],
+      "certa": 0,
+      "porque": "DII, DIII e aVF olham o coração por baixo."
+    }
+  ],
+  "referencias": [
+    {
+      "texto": "2023 ESC Guidelines for the management of acute coronary syndromes",
+      "ano": 2023,
+      "url": "https://doi.org/10.1093/eurheartj/ehad191"
+    },
+    {
+      "texto": "V Diretriz da SBC sobre Tratamento do Infarto Agudo do Miocárdio com Supradesnível do Segmento ST",
+      "ano": 2015,
+      "url": "https://doi.org/10.5935/abc.20150107"
+    }
+  ],
+  "revisao": {
+    "status": "rascunho",
+    "revisor": "",
+    "data": ""
+  }
+}
