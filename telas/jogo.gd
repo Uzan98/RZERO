@@ -56,6 +56,8 @@ func _abrir(nova: Tela) -> Variant:
 		tela.queue_free()
 	tela = nova
 	tela.palco = palco
+	palco.calmar()
+	Som.risco(0.0)
 	add_child(tela)
 	if not Progresso.movimento_reduzido():
 		tela.modulate.a = 0.0
@@ -83,8 +85,8 @@ func _plantao(p: Plantao, comecando := true) -> void:
 		var r: Variant = await _abrir(TelaAtendimento.new(p, Conteudo.caso(p.caso_atual())))
 		if r == null:
 			return
+		r.carimbo = Progresso.registrar_atendimento(r)
 		p.registrar(r)
-		Progresso.registrar_atendimento(r)
 		_guardar(p)
 	var mudancas := Progresso.concluir(p)
 	await _abrir(TelaResumo.new(p, mudancas))

@@ -91,20 +91,24 @@ Eram 10 toques e umas 110 palavras antes da primeira decisão. Agora ela acontec
 ## Fase 3: o corpo sente
 Oito momentos hoje passam sem peso. Cada um precisa ter versão com menos movimento.
 
-- [ ] **3.1 Paciente salvo** (P) [Arte]
+- [x] **3.1 Paciente salvo** (P) [Arte]
   - **Pronto:** o rosto alivia, o monitor volta ao normal na frente do jogador e o quarto clareia; sem a arte nova, funciona só com cor e monitor. **Depende de:** arte item 1. **Arquivos:** `ui/palco.gd`, `ui/monitor.gd`
-- [ ] **3.2 Certeza errada** (P)
+- [x] **3.2 Certeza errada** (P)
   - **Pronto:** o som some por meio segundo, a tela congela, os corações quebram um a um. **Depende de:** nada. **Arquivos:** `telas/tela_atendimento.gd`, `ui/placar.gd`
-- [ ] **3.3 Pista que vira o jogo e combo** (P)
+- [x] **3.3 Pista que vira o jogo e combo** (P)
   - **Pronto:** quando a hipótese líder muda, a troca é animada; combo 5 e combo perdido têm som e gesto próprios. **Depende de:** 1.3. **Arquivos:** `ui/lista_hipoteses.gd`, `ui/placar.gd`
-- [ ] **3.4 Espera do exame e última ação** (P)
+- [x] **3.4 Espera do exame e última ação** (P)
   - **Pronto:** exame de 2 ações tem espera e revelação; na última ação o monitor e o som avisam. **Depende de:** 1.2. **Arquivos:** `telas/tela_atendimento.gd`, `autoload/som.gd`
-- [ ] **3.5 Entrada do chefe** (P)
+- [x] **3.5 Entrada do chefe** (P)
   - **Pronto:** apresentação de até 2 s com nome do caso e luz diferente, que se pula com um toque. **Depende de:** nada. **Arquivos:** `telas/tela_atendimento.gd`, `ui/palco.gd`
-- [ ] **3.6 Carimbo no caderno** (P)
+- [x] **3.6 Carimbo no caderno** (P)
   - **Pronto:** doença nova, domínio novo e título novo ganham carimbo no resumo. **Depende de:** 1.10. **Arquivos:** `telas/tela_resumo.gd`, `telas/tela_caderno.gd`
-- [ ] **3.7 Música que acompanha o risco** (M)
+- [x] **3.7 Música que acompanha o risco** (M)
   - **Pronto:** 3 camadas (calma, tensa, chefe) que mudam com a estabilidade; botão separado de música e efeitos; licença anotada em `docs/CREDITOS.md`. **Depende de:** nada. **Arquivos:** `autoload/som.gd`, `telas/tela_ajustes.gd`
+
+- [ ] **3.8 [Você] Pistas-isca** (M)
+  - **Por quê:** medido com leitura toda certa, a hipótese líder só troca em 5% dos atendimentos de hipoglicemia e em 0% dos outros nove casos. Quase nenhuma pista favorece uma hipótese errada, então a primeira leitura já entrega a certa.
+  - **Pronto:** cada caso tem 1 ou 2 achados verdadeiros que favorecem outra hipótese (ex.: a queimação do seu Osvaldo a favor de refluxo); a virada aparece em 30 a 50% dos atendimentos; `ferramentas/simular.gd` ainda premia quem lê bem. **Depende de:** revisão médica (junto da 8.1). **Arquivos:** `content/casos/*.json`, `nucleo/validador.gd`
 
 **Checkpoint D:** 15 s de tela gravada, sem explicação, fazem alguém querer jogar. Medir quadros por segundo num Android simples.
 

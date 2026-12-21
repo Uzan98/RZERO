@@ -34,6 +34,12 @@ var marca := "":
 		marca = v
 		_icone.mudar({"certo": "certo", "errado": "errado"}.get(v, ""), Tema.VERDE if v == "certo" else Tema.CORAL)
 		queue_redraw()
+## Na frente das outras: ganha uma fita âmbar à esquerda.
+var lider := false:
+	set(v):
+		lider = v
+		_descrever()
+		queue_redraw()
 var riscada := false:
 	set(v):
 		riscada = v
@@ -108,7 +114,7 @@ func _mudar(v: float) -> void:
 
 func _descrever() -> void:
 	var nivel: String = "descartada" if riscada else TEXTO_NIVEL[clampi(int(_valor * 5.0), 0, 4)]
-	accessibility_name = "%s, %s" % [_nome, nivel]
+	accessibility_name = "%s, %s%s" % [_nome, nivel, ", na frente" if lider else ""]
 
 
 func _draw() -> void:
@@ -124,6 +130,8 @@ func _draw() -> void:
 	if not riscada:
 		var largura := maxf(size.x * _valor, 12.0)
 		draw_style_box(Tema.caixa(Tema.VERDE_FUNDO.lerp(Color("#2f9183"), _valor), 12), Rect2(0, 0, largura, size.y))
+	if lider:
+		draw_style_box(Tema.caixa(Tema.AMBAR, 2), Rect2(3, 10, 4, size.y - 20))
 	if borda.a > 0:
 		var contorno := Tema.caixa(Color.TRANSPARENT, 12, borda, 2)
 		contorno.draw_center = false

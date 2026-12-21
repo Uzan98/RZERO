@@ -47,6 +47,8 @@ var avisadas: Array[String] = []
 var _pesos: Dictionary = {}
 var _gratis_usadas: Dictionary = {}
 var _tropeco_perdoado := false
+## Última hipótese que esteve sozinha na frente; um empate no meio não a apaga.
+var _ultimo_lider := ""
 
 
 ## `semente` negativa mantém todas as pistas do caso (testes e conferência de conteúdo).
@@ -107,6 +109,7 @@ func ler(hipotese_id: String, sentido := "favorece") -> Dictionary:
 	var pista := pendente
 	var acertou := leitura_vale(hipotese_id, sentido)
 	var antes := probabilidades()
+	var combo_antes := combo
 	var ganho := 0
 	var perdoado := false
 	if acertou:
@@ -128,10 +131,16 @@ func ler(hipotese_id: String, sentido := "favorece") -> Dictionary:
 	lidas.append(pista.id)
 	pendente = {}
 	passos.append(["ler", hipotese_id, sentido])
+	var depois := probabilidades()
+	var na_frente := lider(depois)
+	var virou := na_frente != "" and _ultimo_lider != "" and na_frente != _ultimo_lider
+	if na_frente != "":
+		_ultimo_lider = na_frente
 	return {
-		"acertou": acertou, "perdoado": perdoado, "ganho": ganho, "combo": combo,
+		"acertou": acertou, "perdoado": perdoado, "ganho": ganho, "combo": combo, "combo_antes": combo_antes,
+		"virou": virou,
 		"alvos": pista.leitura.alvos, "sentido": pista.leitura.sentido, "porque": pista.porque,
-		"antes": antes, "depois": probabilidades(),
+		"antes": antes, "depois": depois,
 	}
 
 
@@ -157,6 +166,19 @@ func probabilidades() -> Dictionary:
 	for id: String in brutas:
 		brutas[id] /= soma
 	return brutas
+
+
+## A hipótese na frente das outras; "" enquanto houver empate.
+static func lider(probabilidades_: Dictionary) -> String:
+	var melhor := ""
+	var maior := -1.0
+	for id: String in probabilidades_:
+		if is_equal_approx(probabilidades_[id], maior):
+			melhor = ""
+		elif probabilidades_[id] > maior:
+			maior = probabilidades_[id]
+			melhor = id
+	return melhor
 
 
 # ------------------------------------------------------------------ paciente

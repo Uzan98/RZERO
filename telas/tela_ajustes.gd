@@ -13,9 +13,10 @@ func montar() -> void:
 	var fora := area_segura()
 	cabecalho(fora, "Ajustes")
 	var c := rolagem(fora)
-	c.add_child(_chave("Sons", "Efeitos e chuva", "som"))
+	c.add_child(_chave("Música", "Fica tensa quando o paciente piora", "musica"))
+	c.add_child(_chave("Sons", "Efeitos, monitor e chuva", "som"))
 	c.add_child(_chave("Vibração", "Acompanha acertos e erros", "vibracao"))
-	c.add_child(_chave("Menos movimento", "Desliga tremores, confete e balanço", "menos_movimento"))
+	c.add_child(_chave("Menos movimento", "Desliga tremor, confete, relâmpago e balanço", "menos_movimento"))
 	c.add_child(Tema.rotulo("Tamanho do texto", Tema.T_CORPO, Tema.CREME, "negrito"))
 	var grade := GridContainer.new()
 	grade.columns = 2

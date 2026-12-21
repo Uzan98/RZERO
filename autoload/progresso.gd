@@ -38,6 +38,7 @@ var cena_pendente := 0
 var apostas: Array = []
 
 var som := true
+var musica := true
 var vibracao := true
 var menos_movimento := false
 var tamanho_texto := 1
@@ -80,10 +81,14 @@ func avanco() -> Dictionary:
 	return {"atual": xp - TITULOS[n][0], "alvo": TITULOS[n + 1][0] - TITULOS[n][0], "proximo": TITULOS[n + 1][1]}
 
 
-func registrar_atendimento(r: Dictionary) -> void:
-	caderno.registrar(r.caso, r.acertou, r.certeza, Calendario.hoje())
+## Guarda o atendimento no caderno e nas apostas. Devolve o carimbo que ele ganha no resumo
+## ("nova", "subiu", "dominada") ou "".
+func registrar_atendimento(r: Dictionary) -> String:
+	var antes: int = caderno.ficha(r.caso).dominio
+	var depois := caderno.registrar(r.caso, r.acertou, r.certeza, Calendario.hoje())
 	apostas.append([int(r.certeza), bool(r.acertou)])
 	apostas = apostas.slice(-APOSTAS_GUARDADAS)
+	return Caderno.carimbo(antes, depois)
 
 
 ## Salva o plantão no ponto exato em que está, inclusive no meio de um paciente.
@@ -141,7 +146,7 @@ func salvar() -> void:
 		"dia_do_plantao_do_dia": dia_do_plantao_do_dia, "resultado_do_dia": resultado_do_dia,
 		"caderno": caderno.fichas, "escolhas": escolhas, "dicas": dicas, "em_andamento": em_andamento,
 		"cena_pendente": cena_pendente, "apostas": apostas,
-		"som": som, "vibracao": vibracao, "menos_movimento": menos_movimento, "tamanho_texto": tamanho_texto,
+		"som": som, "musica": musica, "vibracao": vibracao, "menos_movimento": menos_movimento, "tamanho_texto": tamanho_texto,
 	}
 	# Grava ao lado e troca no fim, guardando a versão anterior: queda no meio não perde o jogo.
 	var temporario := arquivo + ".novo"
@@ -177,6 +182,8 @@ func carregar() -> void:
 		set(campo, int(d.get(campo, get(campo))))
 	for campo: String in ["resultado_do_dia", "escolhas", "dicas", "em_andamento", "som", "vibracao", "menos_movimento", "apostas"]:
 		set(campo, d.get(campo, get(campo)))
+	# Quem já jogava em silêncio antes de existir música continua em silêncio.
+	musica = d.get("musica", som)
 	caderno = Caderno.new()
 	var fichas: Dictionary = d.get("caderno", {})
 	for id: String in fichas:

@@ -45,6 +45,15 @@ func registrar(id: String, acertou: bool, certeza: int, hoje: int) -> Dictionary
 	return f
 
 
+## O que mudou de `antes` (domínio) para `f` (ficha já registrada) e merece um carimbo.
+static func carimbo(antes: int, f: Dictionary) -> String:
+	if f.dominio >= DOMINIO_MAXIMO and antes < DOMINIO_MAXIMO:
+		return "dominada"
+	if f.vistas == 1:
+		return "nova"
+	return "subiu" if f.dominio > antes else ""
+
+
 ## Pergunta relâmpago: não mexe no domínio nem adia o paciente; errar o antecipa.
 func revisar(id: String, acertou: bool, hoje: int) -> void:
 	if not conhece(id):

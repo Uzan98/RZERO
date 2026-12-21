@@ -43,7 +43,8 @@ func _lista() -> void:
 		var dias: int = f.proxima - Calendario.hoje()
 		var quando := "Para rever hoje" if dias <= 0 else ("Volta amanhã" if dias == 1 else "Volta em %d dias" % dias)
 		var nome: String = Atendimento._por_id(caso.hipoteses, caso.diagnostico).nome
-		c.add_child(Botao.criar(nome, _abrir.bind(caso), "secundario", "", quando, false).anexar(FichaDoenca.Dominio.new(f.dominio)))
+		var marca: Control = Carimbo.new("dominada") if f.dominio >= Caderno.DOMINIO_MAXIMO else FichaDoenca.Dominio.new(f.dominio)
+		c.add_child(Botao.criar(nome, _abrir.bind(caso), "secundario", "", quando, false).anexar(marca))
 	var faltam := Conteudo.casos.size() - vistos.size()
 	if faltam > 0:
 		var cartao := Tema.cartao(Color(Tema.CARTAO, 0.7))

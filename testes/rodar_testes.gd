@@ -155,6 +155,63 @@ func teste_leitura_errada_zera_combo_e_nao_move_a_barra() -> void:
 	ok(Array(a.mal_lidas) == ["inicio"], "deveria explicar no desfecho")
 
 
+func teste_lider_e_virada() -> void:
+	ok(Atendimento.lider({"a": 0.25, "b": 0.25, "c": 0.25, "d": 0.25}) == "", "empate não tem líder")
+	ok(Atendimento.lider({"a": 0.2, "b": 0.5, "c": 0.3}) == "b", "a maior lidera")
+	ok(Atendimento.lider({"a": 0.1, "b": 0.45, "c": 0.45}) == "", "empate no topo não tem líder")
+	var a := _iam()
+	a.pistas = [
+		{"id": "x", "tipo": "perguntar", "custo": 1, "efeitos": {"outra": 1}, "porque": "", "leitura": {"alvos": ["outra"], "sentido": "favorece"}},
+		{"id": "y", "tipo": "perguntar", "custo": 1, "efeitos": {"iam": 3}, "porque": "", "leitura": {"alvos": ["iam"], "sentido": "favorece"}},
+	]
+	a._pesos = {"iam": 0.0, "outra": 0.0}
+	a.pedir("x")
+	ok(not a.ler("outra").virou, "a primeira a sair na frente não é virada")
+	a.pedir("y")
+	var r := a.ler("iam")
+	ok(r.virou and r.combo_antes == 1, "trocou a líder: virada")
+	a._pesos = {"iam": 1.0, "outra": 0.0}
+	a.lidas.clear()
+	a.acoes_restantes = 2
+	a.pedir("x")
+	ok(not a.ler("outra").virou, "empatar ainda não é virada")
+	a.lidas.clear()
+	a.pedir("x")
+	ok(a.ler("outra").virou, "passou à frente depois do empate: virada")
+
+
+func teste_carimbos() -> void:
+	var c := Caderno.new()
+	ok(Caderno.carimbo(0, c.registrar("tep", false, 1, 100)) == "nova", "primeira vez, mesmo errando")
+	ok(Caderno.carimbo(0, c.registrar("tep", true, 1, 101)) == "subiu", "domínio subiu")
+	ok(Caderno.carimbo(1, c.registrar("tep", true, 1, 101)) == "", "repetir no mesmo dia não carimba")
+	c.fichas.tep.dominio = 4
+	c.fichas.tep.proxima = 100
+	ok(Caderno.carimbo(4, c.registrar("tep", true, 3, 102)) == "dominada", "chegou ao máximo")
+
+
+func teste_musica_acompanha_o_risco() -> void:
+	var som: GDScript = load("res://autoload/som.gd")
+	var calmo: Dictionary = som.camadas_do_risco(0.0, false)
+	var tenso: Dictionary = som.camadas_do_risco(1.0, false)
+	ok(calmo == {"calma": 1.0, "tensa": 0.0, "chefe": 0.0}, "paciente estável só tem a camada calma")
+	ok(tenso.tensa == 1.0 and tenso.calma > 0.0 and tenso.chefe == 0.0, "risco abre a tensa sem calar a calma")
+	ok(som.camadas_do_risco(0.0, true).chefe > 0.5, "chefe tem camada própria desde a chegada")
+
+
+func teste_quem_jogava_sem_som_continua_sem_musica() -> void:
+	const ARQUIVO := "user://teste_musica.json"
+	for som: bool in [true, false]:
+		var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
+		f.store_string(JSON.stringify({"versao": 1, "som": som}))
+		f.close()
+		var g := _progresso(ARQUIVO)
+		g.carregar()
+		ok(g.musica == som, "jogo salvo antigo com som %s" % som)
+		g.free()
+	DirAccess.remove_absolute(ARQUIVO)
+
+
 func teste_leitura_tem_sentido() -> void:
 	var a := _iam()
 	a.pedir("ecg")

@@ -4,10 +4,17 @@ extends PanelContainer
 
 const VELOCIDADE := 62.0  ## unidades por segundo
 const LACUNA := 16.0
+const MOLDURA := Color(Tema.VERDE, 0.25)
 
 var padrao := "normal"
 var perigo := 0.0
 var parado := false
+## Resta no máximo uma ação: a moldura pulsa em coral.
+var alerta := false:
+	set(v):
+		if v != alerta:
+			alerta = v
+			_tempo_de_alerta = 0.0
 
 var _tela: Control
 var _valores: Dictionary = {}
@@ -16,12 +23,16 @@ var _cursor := 0.0
 var _fase := 0.0
 var _batida := 0
 var _fc := 72.0
+var _caixa: StyleBoxFlat
+var _sinais: Dictionary = {}
+var _tempo_de_alerta := 0.0
 
 signal bateu
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", Tema.caixa(Color("#04100fd9"), 12, Color(Tema.VERDE, 0.25), 1, Vector2(10, 4)))
+	_caixa = Tema.caixa(Color("#04100fd9"), 12, MOLDURA, 1, Vector2(10, 4))
+	add_theme_stylebox_override("panel", _caixa)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var fila := Tema.linha(12)
 	add_child(fila)
@@ -44,6 +55,7 @@ func _init() -> void:
 
 ## Atualiza os sinais. `perigo` (0 a 1) pinta o que está saindo do normal.
 func mostrar(sinais: Dictionary) -> void:
+	_sinais = sinais
 	_fc = clampf(sinais.fc, 25.0, 190.0)
 	_valores.fc.text = "%d" % roundi(sinais.fc)
 	_valores.pa.text = "%d/%d" % [roundi(sinais.pas), roundi(sinais.pad)]
@@ -54,11 +66,35 @@ func mostrar(sinais: Dictionary) -> void:
 	accessibility_name = "Monitor: frequência %s, pressão %s, saturação %s" % [_valores.fc.text, _valores.pa.text, _valores.sat.text]
 
 
+## Os números caminham até `sinais`, como num paciente que responde ao tratamento.
+func recuperar(sinais: Dictionary, tempo := 1.6) -> void:
+	alerta = false
+	if Progresso.movimento_reduzido():
+		mostrar(sinais)
+		return
+	var antes := _sinais
+	create_tween().tween_method(func(x: float) -> void:
+		var agora := {}
+		for chave: String in sinais:
+			agora[chave] = lerpf(antes[chave], sinais[chave], x)
+		mostrar(agora), 0.0, 1.0, tempo).set_trans(Tween.TRANS_SINE)
+
+
 func _pintar(campo: String, alterado: bool, normal: Color) -> void:
 	_valores[campo].add_theme_color_override("font_color", Tema.CORAL if alterado else normal)
 
 
+func _pulsar(delta: float) -> void:
+	_tempo_de_alerta += delta
+	var brilho := 1.0 if Progresso.movimento_reduzido() else 0.55 + 0.45 * cos(_tempo_de_alerta * TAU * 0.8)
+	var cor := Color(Tema.CORAL, brilho) if alerta else MOLDURA
+	if _caixa.border_color != cor:
+		_caixa.border_color = cor
+		_caixa.set_border_width_all(2 if alerta else 1)
+
+
 func _process(delta: float) -> void:
+	_pulsar(delta)
 	var largura := int(_tela.size.x)
 	if largura <= 0:
 		return

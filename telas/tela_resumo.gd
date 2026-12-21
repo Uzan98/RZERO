@@ -2,6 +2,9 @@ class_name TelaResumo
 extends Tela
 ## Fim do plantão: pontos, o que foi visto, XP e o que volta para revisar.
 
+const PRIMEIRO_CARIMBO := 0.7
+const ENTRE_CARIMBOS := 0.28
+
 var _plantao: Plantao
 var _mudancas: Dictionary
 
@@ -24,6 +27,7 @@ func montar() -> void:
 	c.add_child(_xp())
 	for r in _plantao.resultados:
 		c.add_child(_linha_do_caso(r))
+	_bater_carimbos(c)
 	if _mudancas.descansar:
 		var cartao := Tema.cartao(Color("#33280f"), Color(Tema.AMBAR, 0.6))
 		cartao.add_child(Tema.paragrafo("Três plantões hoje. A memória fixa enquanto você dorme: o melhor próximo passo é parar por aqui.", Tema.T_APOIO))
@@ -78,7 +82,10 @@ func _xp() -> Control:
 	var c := Tema.coluna(6)
 	var a := Progresso.avanco()
 	if _mudancas.subiu:
-		c.add_child(Tema.paragrafo("Agora você é %s" % _mudancas.titulo, Tema.T_SUBTITULO, Tema.AMBAR, "titulo"))
+		var promocao := Tema.linha(8)
+		promocao.add_child(Tema.paragrafo("Agora você é %s" % _mudancas.titulo, Tema.T_SUBTITULO, Tema.AMBAR, "titulo"))
+		promocao.add_child(Carimbo.new("titulo"))
+		c.add_child(promocao)
 	var fila := HFlowContainer.new()
 	var ganho := Tema.rotulo("+%d XP" % _mudancas.xp, Tema.T_CORPO, Tema.CREME, "negrito")
 	ganho.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -106,9 +113,23 @@ func _linha_do_caso(r: Dictionary) -> Control:
 	textos.add_child(Tema.paragrafo(Atendimento._por_id(caso.hipoteses, caso.diagnostico).nome, Tema.T_CORPO, Tema.CREME, "negrito"))
 	textos.add_child(Tema.paragrafo("Volta %s" % ("amanhã" if dias <= 1 else "em %d dias" % dias), Tema.T_NOTA, Tema.SUAVE))
 	fila.add_child(textos)
-	fila.add_child(FichaDoenca.Dominio.new(ficha.dominio))
+	var lado := Tema.coluna(3)
+	lado.size_flags_horizontal = Control.SIZE_SHRINK_END
+	lado.alignment = BoxContainer.ALIGNMENT_CENTER
+	lado.add_child(FichaDoenca.Dominio.new(ficha.dominio))
+	if r.get("carimbo", "") != "":
+		lado.add_child(Carimbo.new(r.carimbo))
+	fila.add_child(lado)
 	cartao.add_child(fila)
 	return cartao
+
+
+## Um depois do outro, de cima para baixo.
+func _bater_carimbos(c: Control) -> void:
+	var espera := PRIMEIRO_CARIMBO
+	for carimbo: Carimbo in c.find_children("*", "Carimbo", true, false):
+		carimbo.bater(espera)
+		espera += ENTRE_CARIMBOS
 
 
 func _botao_copiar() -> Botao:

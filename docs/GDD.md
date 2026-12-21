@@ -117,6 +117,20 @@ O tema é o mesmo da mecânica: **a distância entre certeza e verdade.**
 - Nada encosta na borda: `Tema.bordas` soma entalhe, barra do sistema e folga mínima, e centraliza o jogo em tela larga. Toda tela usa `area_segura()`.
 - Regras da `docs/design/hig-resumo.md`: alvos de 44 pt, texto ajustável, menos movimento, nunca só cor.
 
+### Os momentos fortes
+| Momento | O que acontece | Com Menos movimento |
+|---|---|---|
+| Paciente salvo | O monitor caminha até o normal, a cor volta e o quarto clareia | Números e luz mudam, sem contagem |
+| Certeza errada | 0,6 s de silêncio total com a tela parada; os corações quebram um a um | Igual, sem tremor; corações trocam de estado |
+| Hipótese na frente | Fita âmbar; se a liderança troca, a moldura viaja até a nova | Só a fita muda de lugar |
+| Combo ×5 e combo perdido | Arpejo e confete; a chama murcha | Sem confete, chama já murcha |
+| Exame de 2 ações | 1,2 s de espera com barra, que um toque pula | 0,6 s |
+| Última ação | Moldura do monitor pulsa em coral e o alarme toca | Moldura fixa |
+| Chefe | Até 2 s: relâmpago, luz fria e o título do caso; um toque pula | Sem relâmpago |
+| Resumo | Carimbo em doença nova, domínio que subiu, doença dominada e promoção | Carimbos só aparecem |
+
+A música tem três camadas em sincronia, e só o volume muda: a **calma** nunca some, a **tensa** abre conforme as ações acabam e a do **chefe** entra com ele. Música e sons têm botões separados.
+
 ## 7. Conteúdo
 
 - Formato em `docs/formato-de-caso.md`, conferido por `nucleo/validador.gd`.

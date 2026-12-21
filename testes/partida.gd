@@ -1,9 +1,11 @@
 extends Control
 ## Joga o jogo de verdade por toques nos botões e tira capturas:
 ##   xvfb-run -a godot --path . --audio-driver Dummy --fixed-fps 20 --resolution 390x844 \
-##     res://testes/partida.tscn -- <pasta> [iphone] [texto 0-3] [ate=N] [erra] [veterano] [retoma] [livre] [semente=N]
+##     res://testes/partida.tscn -- <pasta> [iphone] [texto 0-3] [ate=N] [erra] [veterano] [retoma] [livre] [parado] [devagar] [chefe] [caro] [semente=N]
 ## "retoma" sai no meio de cada paciente (na leitura e depois da aposta), pelo voltar do Android, e continua.
 ## "livre" segue tocando fora dos botões sempre que a tela permite.
+## "parado" liga o ajuste Menos movimento. "devagar" joga na velocidade real, com som, para gravar com
+## --write-movie. "chefe" começa no caso-chefe. "caro" pede primeiro os exames de 2 ações.
 ## Falha se um botão visível for menor que o alvo mínimo, se algo sair da tela
 ## ou encostar na borda, ou se a partida travar.
 
@@ -11,6 +13,8 @@ const PASSOS_MAXIMOS := 400
 
 var _pasta := ""
 var _erra := false
+var _caro := false
+var _velocidade := 3.0
 var _retoma := false
 var _livre := false
 var _testou_voltar := false
@@ -41,6 +45,15 @@ func _ready() -> void:
 			_retoma = true
 		elif a == "livre":
 			_livre = true
+		elif a == "parado":
+			Progresso.menos_movimento = true
+		elif a == "devagar":
+			_velocidade = 1.0
+			Progresso.som = true
+		elif a == "caro":
+			_caro = true
+		elif a == "chefe":
+			_ir_ao_chefe()
 		elif a == "erra":
 			_erra = true
 		elif a.begins_with("semente="):
@@ -51,7 +64,7 @@ func _ready() -> void:
 			Progresso.tamanho_texto = int(a)
 		else:
 			_pasta = a
-	Engine.time_scale = 3.0
+	Engine.time_scale = _velocidade
 	_jogo = load("res://telas/jogo.tscn").instantiate()
 	add_child(_jogo)
 	await _jogar()
@@ -72,6 +85,16 @@ func _envelhecer() -> void:
 		Progresso.caderno.registrar(id, true, 2, Calendario.hoje() - 30)
 
 
+## Deixa salvo um plantão em que só falta o chefe.
+func _ir_ao_chefe() -> void:
+	_envelhecer()
+	var p := Plantao.montar(Conteudo.casos, Progresso.caderno, Calendario.hoje(), 5)
+	for i in Plantao.PACIENTES:
+		p.registrar(Atendimento.new(Conteudo.caso(p.caso_atual())).resultado())
+		p.melhorias.append("feita")
+	Progresso.guardar(p)
+
+
 func _jogar() -> void:
 	for passo in PASSOS_MAXIMOS:
 		await _assentar()
@@ -83,7 +106,7 @@ func _jogar() -> void:
 			return
 		var b := _decidir()
 		if b == null:
-			await get_tree().create_timer(1.6).timeout
+			await get_tree().create_timer(2.6).timeout
 			await _conferir()
 			b = _decidir()
 		if b == null:
@@ -182,6 +205,9 @@ func _decidir_atendimento(t: TelaAtendimento) -> BaseButton:
 		if at.lidas.size() >= 4 or pistas.is_empty():
 			return _botao("Fechar diagnóstico")
 		var p: Dictionary = pistas[(at.lidas.size() * 2) % pistas.size()]
+		if _caro:
+			for q: Dictionary in pistas:
+				p = q if q.custo > p.custo else p
 		return _comeca("%s: %s" % [TelaAtendimento.TIPOS[p.tipo][0], p.rotulo])
 	for k: Dictionary in at.caso.condutas:
 		if (k.qualidade == "ideal") != _erra and _botao(k.texto):
@@ -268,6 +294,8 @@ func _onde() -> String:
 	var nome: String = t.get_script().get_global_name()
 	var rotulos: Array = t.find_children("*", "Label", true, false).filter(func(l: Label) -> bool: return l.is_visible_in_tree() and not _saindo(l))
 	if t is TelaAtendimento:
+		if not t._folha.visible:
+			return nome + "-entrada_do_chefe"
 		if t._at.caso.condutas.any(func(k: Dictionary) -> bool: return _botao(k.texto) != null):
 			return nome + "-conduta"
 		nome += "-" + ("leitura" if not t._at.pendente.is_empty() else "")

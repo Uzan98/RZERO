@@ -10,7 +10,7 @@ Como usar: anexe **duas imagens do jogo** (`arte/pacientes/osvaldo.webp` e `arte
 
 > A mesma pessoa da imagem anexada, mesma roupa e enquadramento, da coxa para cima, de frente. Agora melhor: postura relaxada, sorriso cansado de alívio, pele com cor saudável, sem suor. Fundo liso magenta (#FF00FF), sem sombra no fundo.
 
-Repita para os 10 arquivos de `arte/pacientes/`.
+Repita para os 10 arquivos de `arte/pacientes/`. Cada imagem entra no jogo sozinha se for salva como `<paciente>_alivio.webp` (ex.: `osvaldo_alivio.webp`); até lá, o alívio aparece na luz, na cor e no monitor.
 
 ## 2. Elenco, expressões
 

@@ -11,7 +11,10 @@ Cenário, pacientes e elenco são ilustrações geradas por IA (Creative Claw) p
 
 ## Sons
 - Efeitos de interface: SoundWeaver (MIT), em `audio/sfx/`.
-- Chuva, coração, suspense e bipe: sintetizados por `ferramentas/sons.py`, em `audio/ambiente/`.
+- Chuva, coração, suspense, bipe, alarme, trovão, carimbo e demais efeitos do plantão: sintetizados por `ferramentas/sons.py`, em `audio/ambiente/`.
+
+## Música
+Três camadas (calma, tensa e chefe) compostas e sintetizadas para este projeto por `ferramentas/musica.py`, em `audio/musica/`. Sem amostras nem trechos de terceiros.
 
 ## Motor
 Godot Engine 4, licença MIT (https://godotengine.org/license).

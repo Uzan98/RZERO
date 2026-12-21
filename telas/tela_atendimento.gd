@@ -21,6 +21,11 @@ const DICAS := {
 const TETO_DA_LEITURA := 1.18
 ## Depois da leitura a lista de pistas aparece sob o dedo; um toque duplo não pode gastar uma ação.
 const TRAVA_APOS_LER := 350
+## Exame caro demora a chegar (s); um toque adianta.
+const ESPERA_DO_EXAME := 1.2
+## Certeza errada: tudo para por este tempo antes da resposta.
+const SILENCIO_DO_ERRO := 0.6
+const ENTRADA_DO_CHEFE := 1.9
 const FRASES_ACERTO := ["Você viu.", "Na mosca.", "Era isso.", "Boa."]
 
 var _plantao: Plantao
@@ -38,6 +43,7 @@ var _ordem := RandomNumberGenerator.new()
 ## Para onde o "voltar" leva dentro do atendimento; vazio pausa o plantão.
 var _atras := Callable()
 var _lido_em := 0
+var _desfecho_visto := false
 
 
 func _init(plantao: Plantao, caso: Dictionary) -> void:
@@ -65,8 +71,10 @@ func montar() -> void:
 	_lista.escolheu.connect(_certeza)
 	_lista.leu.connect(_ler)
 	palco.mostrar("res://arte/pacientes/%s.webp" % _caso.paciente.arte)
-	_atualizar_paciente()
-	if _at.passos.is_empty():
+	_atualizar_paciente(false)
+	if _at.passos.is_empty() and _plantao.eh_chefe():
+		_entrada_do_chefe()
+	elif _at.passos.is_empty():
 		_chegada()
 	else:
 		_retomar()
@@ -76,14 +84,16 @@ func montar() -> void:
 func _retomar() -> void:
 	_etapa_de_chegada = false
 	_balao_ligado = false
+	if _plantao.eh_chefe():
+		palco.luz_de_chefe(false)
 	_placar.pontos(_plantao.pontos + _at.pontos)
 	_placar.folego(_plantao.folegos - _at.folegos_perdidos)
 	if not _at.conduta.is_empty():
-		_mostrar_conduta(_at.conduta)
+		_mostrar_conduta(_at.conduta, false)
 	elif not _at.avisadas.is_empty():
 		_escolher_conduta()
 	elif not _at.aposta.is_empty():
-		_mostrar_revelacao(_at.aposta)
+		_mostrar_revelacao(_at.aposta, false)
 	elif not _at.pendente.is_empty():
 		_mostrar_achado(_at.pendente)
 	else:
@@ -121,11 +131,17 @@ func _ritmo() -> String:
 	return "normal"
 
 
-func _atualizar_paciente() -> void:
+## Monitor, quarto e música seguem o estado do paciente. `avisar` toca o alarme da última ação.
+func _atualizar_paciente(avisar := true) -> void:
 	var s := _at.sinais()
 	_monitor.mostrar(s)
 	palco.respiracao = s.fr
 	palco.perigo = 1.0 - _at.estabilidade()
+	Som.risco(palco.perigo, _plantao.eh_chefe())
+	var acabando := _at.acoes_restantes <= 1 and _at.aposta.is_empty()
+	if acabando and avisar and not _monitor.alerta:
+		Som.tocar("alarme")
+	_monitor.alerta = acabando
 
 
 # ------------------------------------------------------------------ chegada
@@ -139,6 +155,42 @@ func _montar_balao() -> void:
 	_balao.add_child(Tema.paragrafo("“%s”" % _caso.paciente.queixa, Tema.T_CORPO, Tema.TINTA))
 	add_child(_balao)
 	move_child(_balao, _folha.get_index())
+
+
+## O caso-chefe se anuncia: relâmpago, luz fria e o título do caso. Um toque pula.
+func _entrada_do_chefe() -> void:
+	_folha.visible = false
+	_balao_ligado = false
+	palco.luz_de_chefe(true)
+	Som.tocar("trovao")
+	var faixa := PanelContainer.new()
+	var b := Tema.bordas(self)
+	var fundo := Tema.caixa(Color(Tema.NOITE, 0.82), 0, Color.TRANSPARENT, 0, Vector2(b.x, 18))
+	faixa.add_theme_stylebox_override("panel", fundo)
+	faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	faixa.set_anchors_preset(Control.PRESET_HCENTER_WIDE)
+	faixa.anchor_top = 0.62
+	faixa.anchor_bottom = 0.62
+	faixa.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var c := Tema.coluna(2)
+	for texto: Array in [["Caso-chefe da noite", Tema.T_CORPO, Tema.CORAL, "negrito"], ["“%s”" % _caso.titulo, 32, Tema.CREME, "titulo"]]:
+		var l := Tema.paragrafo(texto[0], texto[1], texto[2], texto[3])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		c.add_child(l)
+	faixa.add_child(c)
+	add_child(faixa)
+	Tema.anunciar(faixa, "Caso-chefe da noite: %s" % _caso.titulo)
+	faixa.modulate.a = 0.0
+	var seguir := func() -> void:
+		faixa.queue_free()
+		_folha.visible = true
+		_balao_ligado = true
+		_chegada()
+	var t := faixa.create_tween()
+	t.tween_property(faixa, "modulate:a", 1.0, 0.3).set_delay(0.25)
+	t.tween_interval(ENTRADA_DO_CHEFE - 0.55)
+	t.tween_callback(seguir)
+	tocar_para_seguir(seguir, 0.3)
 
 
 func _chegada() -> void:
@@ -231,7 +283,7 @@ func _pistas(r: Dictionary = {}) -> void:
 		c.add_child(_cartao_da_leitura(r))
 	else:
 		_dica(c, "pistas")
-	c.add_child(_barra_de_acoes())
+	c.add_child(_barra_de_acoes(r))
 	_lista.resumir()
 	c.add_child(_lista)
 	if not _at.tem_pista_possivel():
@@ -268,17 +320,44 @@ func _achado_lido(p: Dictionary) -> Control:
 	return cartao
 
 
-func _barra_de_acoes() -> Control:
+func _barra_de_acoes(r: Dictionary = {}) -> Control:
 	var fila := Tema.linha(5)
 	fila.accessibility_name = "%d ações restantes, combo %d" % [_at.acoes_restantes, _at.combo]
-	fila.add_child(Tema.rotulo("Ações", Tema.T_NOTA, Tema.SUAVE, "negrito"))
+	var ultima := _at.acoes_restantes == 1
+	fila.add_child(Tema.rotulo("Última ação" if ultima else "Ações", Tema.T_NOTA, Tema.CORAL if ultima else Tema.SUAVE, "negrito"))
 	for i in _at.acoes_totais:
 		fila.add_child(_Pingo.new(i < _at.acoes_restantes))
 	fila.add_child(Tema.espaco_elastico())
-	if _at.combo > 0:
-		fila.add_child(Icone.criar("fogo", 18, Tema.AMBAR))
-		fila.add_child(Tema.rotulo("combo ×%d" % _at.combo, Tema.T_APOIO, Tema.AMBAR, "negrito"))
+	var perdido := _perdeu_combo(r)
+	if _at.combo > 0 or perdido:
+		var cor := Tema.SUAVE if perdido else Tema.AMBAR
+		var chama := Icone.criar("fogo", 18, cor)
+		var texto := Tema.rotulo("combo perdido" if perdido else "combo ×%d" % _at.combo, Tema.T_APOIO, cor, "negrito")
+		fila.add_child(chama)
+		fila.add_child(texto)
+		if perdido:
+			_apagar(chama)
+		elif _encheu_combo(r):
+			texto.ready.connect(func() -> void: Tema.saltar(texto, Progresso.movimento_reduzido()))
 	return fila
+
+
+func _perdeu_combo(r: Dictionary) -> bool:
+	return not r.is_empty() and r.combo == 0 and r.combo_antes >= 2
+
+
+func _encheu_combo(r: Dictionary) -> bool:
+	return not r.is_empty() and r.combo == Atendimento.COMBO_MAXIMO and r.combo_antes < r.combo
+
+
+## A chama do combo murcha até a base.
+func _apagar(chama: Icone) -> void:
+	chama.pivot_offset = Vector2(9, 18)
+	if Progresso.movimento_reduzido():
+		chama.scale = Vector2(0.7, 0.45)
+		return
+	chama.ready.connect(func() -> void:
+		chama.create_tween().tween_property(chama, "scale", Vector2(0.7, 0.45), 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT))
 
 
 func _preco(custo: int) -> Control:
@@ -298,7 +377,32 @@ func _pedir(p: Dictionary) -> void:
 	_balao_ligado = false
 	_guardar()
 	_atualizar_paciente()
-	_mostrar_achado(p)
+	if int(p.custo) >= 2:
+		_esperar_exame(p)
+	else:
+		_mostrar_achado(p)
+
+
+## O exame caro não volta na hora. A pista já está paga e salva; aqui só falta a resposta.
+func _esperar_exame(p: Dictionary) -> void:
+	var c := _etapa()
+	c.add_child(_etiqueta(p.rotulo, "exame", Tema.CREME))
+	var barra := BarraXP.new(0.0)
+	c.add_child(barra)
+	c.add_child(Tema.paragrafo("Esperando o resultado…", Tema.T_APOIO, Tema.SUAVE))
+	Som.tocar("exame")
+	var tempo := ESPERA_DO_EXAME * (0.5 if Progresso.movimento_reduzido() else 1.0)
+	barra.encher(0.0, 1.0, tempo)
+	var chegou := func() -> void:
+		_mostrar_achado(p)
+		Som.tocar("notification-gentle-bell")
+		var cartao: Control = _folha.conteudo.get_child(0)
+		cartao.modulate = Color(1.6, 1.5, 1.2)
+		cartao.create_tween().tween_property(cartao, "modulate", Color.WHITE, 0.6)
+	var t := barra.create_tween()
+	t.tween_interval(tempo)
+	t.tween_callback(chegou)
+	tocar_para_seguir(chegou, 0.3)
 
 
 func _mostrar_achado(p: Dictionary) -> void:
@@ -347,11 +451,17 @@ func _ler(id: String, sentido: String) -> void:
 		_lista.marcar(id, "certo" if r.acertou else "errado")
 	_lista.animar(r.depois)
 	if r.acertou:
-		Som.tocar("coin-collect", 1.0 + 0.1 * (r.combo - 1))
 		_placar.pontos(_plantao.pontos + _at.pontos)
 		flutuar("+%d" % r.ganho if r.combo < 2 else "+%d  ×%d" % [r.ganho, r.combo], Tema.AMBAR)
+		if _encheu_combo(r):
+			Som.tocar("combo-cheio")
+			confete(Tema.AMBAR, 40)
+		else:
+			Som.tocar("coin-collect", 1.0 + 0.1 * (r.combo - 1))
+		if r.virou:
+			Som.tocar("virada")
 	else:
-		Som.tocar("error-soft-thud")
+		Som.tocar("combo-perdido" if _perdeu_combo(r) else "error-soft-thud")
 		palco.tremer(0.5)
 
 
@@ -359,7 +469,7 @@ func _cartao_da_leitura(r: Dictionary) -> Control:
 	var cor := Tema.VERDE if r.acertou else Tema.CORAL
 	var cartao := Tema.cartao(Tema.CARTAO, cor)
 	var c := Tema.coluna(3)
-	var titulo := "Boa leitura"
+	var titulo := "Virou o jogo" if r.virou else "Boa leitura"
 	if not r.acertou:
 		titulo = "Tropeço perdoado, combo mantido" if r.perdoado else "Não é por aí"
 	var texto: String = r.porque if r.acertou else "A barra não mexeu. A explicação vem no fim."
@@ -405,6 +515,7 @@ func _certeza(id: String) -> void:
 func _revelar(id: String, nivel: int) -> void:
 	var r := _at.apostar(id, nivel)
 	_guardar()
+	_monitor.alerta = false
 	var c := _etapa()
 	var frase := Tema.paragrafo(CERTEZAS[nivel][0] + "…", Tema.T_TITULO, Tema.CREME, "titulo")
 	frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -417,11 +528,27 @@ func _revelar(id: String, nivel: int) -> void:
 		await get_tree().create_timer(0.42).timeout
 		if not is_inside_tree():
 			return
+	if nivel == Atendimento.Certeza.CERTEZA and not r.acertou:
+		await _parar_tudo()
+		if not is_inside_tree():
+			return
 	palco.escurecer(0.0, 0.25)
 	_mostrar_revelacao(r)
 
 
-func _mostrar_revelacao(r: Dictionary) -> void:
+## Som, chuva, monitor e respiração param: o corpo entende antes de ler.
+func _parar_tudo() -> void:
+	Som.silenciar(SILENCIO_DO_ERRO)
+	palco.congelado = true
+	_monitor.set_process(false)
+	await get_tree().create_timer(SILENCIO_DO_ERRO).timeout
+	if is_inside_tree():
+		palco.congelado = false
+		_monitor.set_process(true)
+
+
+## `ao_vivo` é falso quando o jogador só voltou a um plantão pausado: nada comemora nem quebra de novo.
+func _mostrar_revelacao(r: Dictionary, ao_vivo := true) -> void:
 	var certa := _at.hipotese(_caso.diagnostico)
 	var c := _etapa()
 	if r.acertou:
@@ -431,29 +558,43 @@ func _mostrar_revelacao(r: Dictionary) -> void:
 		var sobra := _at.acoes_restantes
 		if sobra > 0:
 			c.add_child(Tema.paragrafo("Inclui bônus por %d %s." % [sobra, "ação que sobrou" if sobra == 1 else "ações que sobraram"], Tema.T_NOTA, Tema.SUAVE))
-		_placar.pontos(_plantao.pontos + _at.pontos)
-		flutuar("+%d" % r.ganho, Tema.AMBAR)
-		confete(Tema.AMBAR if r.certeza == Atendimento.Certeza.CERTEZA else Tema.VERDE, 26 + 24 * int(r.certeza))
-		Som.tocar("success-celebrate" if r.certeza == Atendimento.Certeza.CERTEZA else "success-warm-chime")
+		if ao_vivo:
+			_placar.pontos(_plantao.pontos + _at.pontos)
+			flutuar("+%d" % r.ganho, Tema.AMBAR)
+			confete(Tema.AMBAR if r.certeza == Atendimento.Certeza.CERTEZA else Tema.VERDE, 26 + 24 * int(r.certeza))
+			Som.tocar("success-celebrate" if r.certeza == Atendimento.Certeza.CERTEZA else "success-warm-chime")
 	else:
 		c.add_child(_etiqueta("Não era %s" % _at.hipotese(r.hipotese).nome, "errado", Tema.CORAL))
 		c.add_child(Tema.paragrafo("Era %s" % certa.nome, 28, Tema.CREME, "titulo"))
-		c.add_child(Tema.paragrafo(certa.porque_nao, Tema.T_CORPO))
 		if r.protegido:
 			c.add_child(Tema.paragrafo("A assinatura da Dra. Helena segurou essa.", Tema.T_APOIO, Tema.AMBAR, "negrito"))
 		elif r.folegos > 0:
-			c.add_child(Tema.paragrafo("−%d %s" % [r.folegos, "fôlego" if r.folegos == 1 else "fôlegos"], Tema.T_APOIO, Tema.CORAL, "negrito"))
-			_perder_folego()
-		Som.tocar("error-soft-thud", 0.85)
-		palco.tremer(1.0)
+			_perder_folego(c, r.folegos, ao_vivo)
+		c.add_child(Tema.paragrafo(certa.porque_nao, Tema.T_CORPO))
+		if ao_vivo:
+			Som.tocar("error-soft-thud", 0.85)
+			palco.tremer(1.0)
 	Tema.anunciar(c, "%s Era %s." % ["Acertou." if r.acertou else "Errou.", certa.nome])
 	_folha.acao(Botao.criar("E agora, a conduta", _escolher_conduta, "primario", "seguir"))
 	tocar_para_seguir(_escolher_conduta, 0.9)
 
 
-func _perder_folego() -> void:
-	_placar.folego(_plantao.folegos - _at.folegos_perdidos)
-	_placar.piscar_folego()
+## Os corações quebram um a um e o placar acompanha. `quantos` já saiu da conta do atendimento.
+func _perder_folego(c: VBoxContainer, quantos: int, ao_vivo: bool) -> void:
+	var fila := Tema.linha(10)
+	var perda := Tema.rotulo("−%d %s" % [quantos, "fôlego" if quantos == 1 else "fôlegos"], Tema.T_APOIO, Tema.CORAL, "negrito")
+	perda.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fila.add_child(perda)
+	var tinha := maxi(0, _plantao.folegos - _at.folegos_perdidos + quantos)
+	var folegos := Folegos.new(tinha, quantos, ao_vivo)
+	folegos.quebrou.connect(func(restam: int) -> void:
+		_placar.folego(restam)
+		_placar.piscar_folego()
+		Som.tocar("quebra", 1.0 - 0.07 * (tinha - 1 - restam))
+		palco.tremer(0.5))
+	folegos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fila.add_child(folegos)
+	c.add_child(fila)
 
 
 # ------------------------------------------------------------------ conduta
@@ -479,13 +620,15 @@ func _conduzir(id: String) -> void:
 		_mostrar_conduta(r)
 
 
-func _mostrar_conduta(r: Dictionary) -> void:
+func _mostrar_conduta(r: Dictionary, ao_vivo := true) -> void:
 	var c := _etapa()
 	var visual: Array = {
 		"ideal": ["Conduta ideal", "certo", Tema.VERDE], "aceitavel": ["Dava para ir além", "duvida", Tema.AMBAR],
 		"perigosa": ["Conduta perigosa", "alerta", Tema.CORAL],
 	}[r.qualidade]
 	c.add_child(_etiqueta(visual[0], visual[1], visual[2]))
+	if r.folegos > 0:
+		_perder_folego(c, r.folegos, ao_vivo)
 	c.add_child(Tema.paragrafo(r.porque, Tema.T_CORPO))
 	if r.qualidade != "ideal":
 		var ideal: Dictionary = _caso.condutas.filter(func(k: Dictionary) -> bool: return k.qualidade == "ideal")[0]
@@ -496,12 +639,10 @@ func _mostrar_conduta(r: Dictionary) -> void:
 		dentro.add_child(Tema.paragrafo(ideal.porque, Tema.T_APOIO, Tema.SUAVE))
 		cartao.add_child(dentro)
 		c.add_child(cartao)
-	if r.folegos > 0:
-		c.add_child(Tema.paragrafo("−1 fôlego", Tema.T_APOIO, Tema.CORAL, "negrito"))
-		_perder_folego()
+	if ao_vivo and r.folegos > 0:
 		palco.tremer(0.8)
 		Som.tocar("error-soft-thud")
-	else:
+	elif ao_vivo:
 		_placar.pontos(_plantao.pontos + _at.pontos)
 		flutuar("+%d" % r.ganho, Tema.AMBAR)
 		Som.tocar("success-warm-chime")
@@ -515,9 +656,9 @@ func _mostrar_conduta(r: Dictionary) -> void:
 func _desfecho() -> void:
 	var r := _at.resultado()
 	var bem: bool = r.acertou and r.qualidade != "perigosa"
-	palco.perigo = 0.0 if bem else 0.7
-	if bem:
-		_monitor.mostrar(_at.sinais_tratados())
+	if not _desfecho_visto:
+		_desfecho_visto = true
+		_mostrar_estado_final(bem)
 	var c := _etapa()
 	c.add_child(Tema.paragrafo(_caso.desfecho.acerto if bem else _caso.desfecho.erro, Tema.T_CORPO))
 	var perola := Tema.cartao(Color("#33280f"), Color(Tema.AMBAR, 0.7))
@@ -532,6 +673,19 @@ func _desfecho() -> void:
 		c.add_child(Botao.criar("O que passou batido", _saber_mais, "secundario", "duvida"))
 	_acao_de_encerrar()
 	tocar_para_seguir(_encerrar, 1.2)
+
+
+## O paciente responde na frente do jogador; no erro, o quarto fecha.
+func _mostrar_estado_final(bem: bool) -> void:
+	Som.risco(0.0 if bem else 0.8, false)
+	if not bem:
+		palco.perigo = 0.7
+		return
+	var sinais := _at.sinais_tratados()
+	_monitor.recuperar(sinais)
+	palco.respiracao = sinais.fr
+	palco.aliviar()
+	Som.tocar("alivio")
 
 
 ## Tudo o que ensina além da pérola, para quem quiser: leituras erradas, explicação e referências.
