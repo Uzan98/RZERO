@@ -14,7 +14,7 @@ const CERTEZAS := {
 ## Explicações do Josué, uma vez cada.
 const DICAS := {
 	"pistas": "Cada pista gasta uma ação, e quem está na maca piora enquanto espera. Achou que já sabe? Feche.",
-	"leitura": "Toque na hipótese que esse achado mexe. Se não mexe em nenhuma, diga isso também. Às vezes, mais de uma serve.",
+	"sentido": "Só leitura certa move a barra. Se errar, a explicação vem no fim.",
 	"aposta": "Aposte do tamanho da sua dúvida. Palpite errado sai de graça. Certeza errada custa três fôlegos.",
 }
 const FRASES_ACERTO := ["Você viu.", "Na mosca.", "Era isso.", "Boa."]
@@ -29,14 +29,13 @@ var _folha: Folha
 var _balao_ligado := true
 var _etapa_de_chegada := true
 var _lista: ListaHipoteses
-var _condutas_avisadas: Array[String] = []
 var _ordem := RandomNumberGenerator.new()
 
 
 func _init(plantao: Plantao, caso: Dictionary) -> void:
 	_plantao = plantao
 	_caso = caso
-	_at = Atendimento.new(caso, plantao.mods, plantao.combo)
+	_at = plantao.atender(caso)
 	_ordem.seed = hash([plantao.semente, plantao.indice, "ordem"])
 
 
@@ -55,10 +54,37 @@ func montar() -> void:
 	_lista = ListaHipoteses.new(_embaralhar(_caso.hipoteses), _at.probabilidades())
 	if _at.hipotese_descartada != "":
 		_lista.riscar(_at.hipotese_descartada)
-	_lista.escolheu.connect(_ao_escolher_hipotese)
+	_lista.escolheu.connect(_certeza)
+	_lista.leu.connect(_ler)
 	palco.mostrar("res://arte/pacientes/%s.webp" % _caso.paciente.arte)
 	_atualizar_paciente()
-	_chegada()
+	if _at.passos.is_empty():
+		_chegada()
+	else:
+		_retomar()
+
+
+## Volta ao ponto em que o jogador saiu: a aposta feita continua feita.
+func _retomar() -> void:
+	_etapa_de_chegada = false
+	_balao_ligado = false
+	_placar.pontos(_plantao.pontos + _at.pontos)
+	_placar.folego(_plantao.folegos - _at.folegos_perdidos)
+	if not _at.conduta.is_empty():
+		_mostrar_conduta(_at.conduta)
+	elif not _at.avisadas.is_empty():
+		_escolher_conduta()
+	elif not _at.aposta.is_empty():
+		_mostrar_revelacao(_at.aposta)
+	elif not _at.pendente.is_empty():
+		_mostrar_achado(_at.pendente)
+	else:
+		_pistas()
+
+
+## Cada decisão vai para o arquivo na hora em que é tomada.
+func _guardar() -> void:
+	Progresso.guardar(_plantao)
 
 
 func _exit_tree() -> void:
@@ -222,15 +248,19 @@ func _preco(custo: int) -> Control:
 func _pedir(p: Dictionary) -> void:
 	if not _at.pedir(p.id):
 		return
+	_guardar()
 	_atualizar_paciente()
+	_mostrar_achado(p)
+
+
+func _mostrar_achado(p: Dictionary) -> void:
 	var c := _folha.limpar([_lista])
 	c.add_child(_cartao_do_achado(p))
-	_dica(c, "leitura")
-	var afasta: bool = p.leitura.sentido == "afasta"
-	c.add_child(_pergunta_da_leitura(afasta))
-	_lista.perguntar(true)
+	_dica(c, "sentido")
+	c.add_child(_pergunta_da_leitura())
+	_lista.ler(true)
 	c.add_child(_lista)
-	_folha.acao(Botao.criar("Não muda nada", _ler.bind(""), "secundario", "neutra").som(""))
+	_folha.acao(Botao.criar("Não muda nada", _ler.bind("", ""), "secundario", "neutra").som(""))
 
 
 func _cartao_do_achado(p: Dictionary) -> Control:
@@ -244,36 +274,29 @@ func _cartao_do_achado(p: Dictionary) -> Control:
 	return cartao
 
 
-func _pergunta_da_leitura(afasta: bool) -> Control:
-	var texto := "Isso [color=#%s]%s[/color] qual hipótese?" % [
-		(Tema.CORAL if afasta else Tema.VERDE).to_html(false), "AFASTA" if afasta else "FAVORECE"]
-	var r := RichTextLabel.new()
-	r.bbcode_enabled = true
-	r.fit_content = true
-	r.scroll_active = false
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.add_theme_font_override("normal_font", Tema.fonte("negrito"))
-	r.add_theme_font_size_override("normal_font_size", Tema.tam(Tema.T_CORPO))
-	r.add_theme_color_override("default_color", Tema.CREME)
-	r.text = texto
-	return r
+func _pergunta_da_leitura() -> Control:
+	var c := Tema.coluna(0)
+	c.add_child(Tema.paragrafo("O que esse achado muda?", Tema.T_CORPO, Tema.CREME, "negrito"))
+	var fila := HFlowContainer.new()
+	fila.add_theme_constant_override("h_separation", 14)
+	for sentido: String in LinhaHipotese.SENTIDOS:
+		var visual: Array = LinhaHipotese.SENTIDOS[sentido]
+		var item := Tema.linha(4)
+		item.add_child(Icone.criar(visual[0], 16, visual[1]))
+		item.add_child(Tema.rotulo(sentido, Tema.T_NOTA, visual[1], "negrito"))
+		fila.add_child(item)
+	c.add_child(fila)
+	return c
 
 
-func _ao_escolher_hipotese(id: String) -> void:
-	if not _at.pendente.is_empty():
-		_ler(id)
-	else:
-		_certeza(id)
-
-
-func _ler(id: String) -> void:
+## Leitura errada não conta qual era a certa: isso entregaria o caso. A explicação vem no desfecho.
+func _ler(id: String, sentido: String) -> void:
 	var p := _at.pendente
-	var r := _at.ler(id)
-	_lista.perguntar(false)
-	for alvo: String in r.alvos:
-		_lista.marcar(alvo, "certo")
-	if not r.acertou and id != "":
-		_lista.marcar(id, "errado")
+	var r := _at.ler(id, sentido)
+	_guardar()
+	_lista.ler(false)
+	if id != "":
+		_lista.marcar(id, "certo" if r.acertou else "errado")
 	_lista.animar(r.depois)
 
 	var c := _folha.limpar([_lista])
@@ -281,10 +304,10 @@ func _ler(id: String) -> void:
 	var dentro := Tema.coluna(4)
 	var titulo := "Boa leitura"
 	if not r.acertou:
-		titulo = "Tropeço perdoado, combo mantido" if r.perdoado else "Olha de novo"
+		titulo = "Tropeço perdoado, combo mantido" if r.perdoado else "Não é por aí"
 	dentro.add_child(_etiqueta(titulo, "certo" if r.acertou else "errado", Tema.VERDE if r.acertou else Tema.CORAL))
 	dentro.add_child(Tema.paragrafo(p.achado, Tema.T_NOTA, Tema.SUAVE))
-	dentro.add_child(Tema.paragrafo(r.porque, Tema.T_CORPO))
+	dentro.add_child(Tema.paragrafo(r.porque if r.acertou else "A barra não mexeu. Guarde esse achado: a explicação vem no fim.", Tema.T_CORPO))
 	cartao.add_child(dentro)
 	c.add_child(cartao)
 	c.add_child(_lista)
@@ -331,6 +354,7 @@ func _certeza(id: String) -> void:
 
 func _revelar(id: String, nivel: int) -> void:
 	var r := _at.apostar(id, nivel)
+	_guardar()
 	var c := _folha.limpar([_lista])
 	var frase := Tema.paragrafo(CERTEZAS[nivel][0] + "…", Tema.T_TITULO, Tema.CREME, "titulo")
 	frase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -385,10 +409,10 @@ func _perder_folego() -> void:
 func _escolher_conduta() -> void:
 	var c := _folha.limpar([_lista])
 	c.add_child(Tema.paragrafo("O que você faz?", Tema.T_SUBTITULO, Tema.CREME, "titulo"))
-	if not _condutas_avisadas.is_empty():
+	if not _at.avisadas.is_empty():
 		c.add_child(_fala_josue("*tosse* … Tem certeza dessa aí?"))
 	for k: Dictionary in _embaralhar(_caso.condutas):
-		var avisada: bool = _condutas_avisadas.has(k.id)
+		var avisada: bool = _at.avisadas.has(k.id)
 		var b := Botao.criar(k.texto, _conduzir.bind(k.id), "secundario", "alerta" if avisada else "", "", false)
 		b.disabled = avisada
 		c.add_child(b.som("confirm-unlock"))
@@ -396,10 +420,14 @@ func _escolher_conduta() -> void:
 
 func _conduzir(id: String) -> void:
 	var r := _at.conduzir(id)
+	_guardar()
 	if r.avisado:
-		_condutas_avisadas.append(id)
 		_escolher_conduta()
-		return
+	else:
+		_mostrar_conduta(r)
+
+
+func _mostrar_conduta(r: Dictionary) -> void:
 	var c := _folha.limpar([_lista])
 	var visual: Array = {
 		"ideal": ["Conduta ideal", "certo", Tema.VERDE], "aceitavel": ["Dava para ir além", "duvida", Tema.AMBAR],
@@ -445,6 +473,7 @@ func _desfecho() -> void:
 	perola.add_child(dentro)
 	c.add_child(perola)
 	c.add_child(Tema.paragrafo(_caso.ensinamento, Tema.T_APOIO, Tema.CREME))
+	_o_que_passou(c)
 	c.add_child(Tema.rotulo("Por que não era", Tema.T_NOTA, Tema.SUAVE, "negrito"))
 	for h: Dictionary in _caso.hipoteses:
 		if h.id != _caso.diagnostico:
@@ -452,6 +481,21 @@ func _desfecho() -> void:
 	c.add_child(FichaDoenca.referencias(_caso))
 	var ultimo: bool = _plantao.eh_chefe() or _plantao.folegos <= r.folegos
 	_folha.acao(Botao.criar("Fechar o plantão" if ultimo else "Próximo", func() -> void: terminou.emit(r), "primario", "seguir"))
+
+
+## Explica as pistas que o jogador leu errado, com o achado de volta à vista.
+func _o_que_passou(c: VBoxContainer) -> void:
+	if _at.mal_lidas.is_empty():
+		return
+	c.add_child(Tema.rotulo("O que passou batido", Tema.T_NOTA, Tema.CORAL, "negrito"))
+	for id in _at.mal_lidas:
+		var p := Atendimento._por_id(_at.pistas, id)
+		var cartao := Tema.cartao(Tema.CARTAO)
+		var dentro := Tema.coluna(2)
+		dentro.add_child(Tema.paragrafo(p.achado, Tema.T_NOTA, Tema.SUAVE))
+		dentro.add_child(Tema.paragrafo(p.porque, Tema.T_APOIO))
+		cartao.add_child(dentro)
+		c.add_child(cartao)
 
 
 # ------------------------------------------------------------------- comuns

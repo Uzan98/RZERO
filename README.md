@@ -30,6 +30,7 @@ ferramentas/  recorte da arte e síntese dos sons de ambiente
 godot --path .                                                    # jogar
 godot --headless --path . --import                                # primeira vez: importar recursos
 godot --headless --path . --script res://testes/rodar_testes.gd   # regras e conteúdo
+godot --headless --path . --script res://ferramentas/simular.gd   # dá para vencer sem saber medicina?
 godot --headless --path . --export-release "Web" build/web/index.html
 ```
 

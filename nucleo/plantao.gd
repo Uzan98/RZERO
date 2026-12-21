@@ -23,6 +23,11 @@ var melhorias: Array[String] = []
 var mods := Modificadores.new()
 var resultados: Array[Dictionary] = []
 
+## Paciente em curso. É salvo como passos, para fechar o jogo não desfazer uma aposta.
+var _atendimento: Atendimento
+var _passos_salvos: Array = []
+var _mods_antes: Dictionary = {}
+
 
 ## Escolhe os casos: vencidos no caderno, depois inéditos, depois o resto; o chefe fecha.
 static func montar(todos: Array, caderno: Caderno, hoje: int, semente_: int) -> Plantao:
@@ -58,7 +63,23 @@ func eh_chefe() -> bool:
 	return indice == casos.size() - 1
 
 
+## Abre o paciente da vez. Se ele já tinha começado, volta exatamente onde parou.
+func atender(caso: Dictionary) -> Atendimento:
+	_mods_antes = mods.para_dicionario()
+	_atendimento = _abrir(caso)
+	if not _atendimento.refazer(_passos_salvos):
+		mods = Modificadores.de(_mods_antes)
+		_atendimento = _abrir(caso)
+	_passos_salvos = []
+	return _atendimento
+
+
+func _abrir(caso: Dictionary) -> Atendimento:
+	return Atendimento.new(caso, mods, combo, hash([semente, indice]))
+
+
 func registrar(resultado: Dictionary) -> void:
+	_atendimento = null
 	resultados.append(resultado)
 	pontos += int(resultado.pontos)
 	combo = int(resultado.combo)
@@ -110,9 +131,22 @@ func diagnosticos_certos() -> int:
 func para_dicionario() -> Dictionary:
 	return {
 		"semente": semente, "dia": dia, "casos": casos, "indice": indice, "folegos": folegos,
-		"pontos": pontos, "combo": combo, "melhorias": melhorias, "mods": mods.para_dicionario(),
-		"resultados": resultados,
+		"pontos": pontos, "combo": combo, "melhorias": melhorias,
+		"mods": _mods_antes if _atendimento else mods.para_dicionario(),
+		"passos": _atendimento.passos if _atendimento else _passos_salvos, "resultados": resultados,
 	}
+
+
+## Um plantão salvo pela metade ou de outra versão não pode travar o "Continuar".
+static func valido(d: Dictionary) -> bool:
+	for campo: String in ["semente", "dia", "indice", "folegos", "pontos", "combo"]:
+		if not (d.get(campo) is float or d.get(campo) is int):
+			return false
+	for campo: String in ["casos", "melhorias", "resultados"]:
+		if not d.get(campo) is Array:
+			return false
+	return d.get("mods") is Dictionary and d.get("passos", []) is Array and not d.casos.is_empty() \
+		and int(d.indice) == d.resultados.size() and int(d.indice) <= d.casos.size()
 
 
 static func de_dicionario(d: Dictionary) -> Plantao:
@@ -127,6 +161,7 @@ static func de_dicionario(d: Dictionary) -> Plantao:
 	p.melhorias.assign(d.melhorias)
 	p.mods = Modificadores.de(d.mods)
 	p.resultados.assign(d.resultados)
+	p._passos_salvos = d.get("passos", [])
 	return p
 
 

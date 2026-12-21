@@ -23,6 +23,8 @@ func _aplicar_texto() -> void:
 
 
 func _rodar() -> void:
+	if Progresso.cena_pendente > 0:
+		await _cena_depois()
 	while true:
 		match await _abrir(TelaInicio.new()):
 			"plantao":
@@ -51,10 +53,9 @@ func _abrir(nova: Tela) -> Variant:
 
 
 func _plantao(p: Plantao, comecando := true) -> void:
-	var numero := Progresso.capitulo + 1
 	if comecando:
 		if not p.do_dia:
-			await _cena(numero, "antes")
+			await _cena(Progresso.capitulo + 1, "antes")
 			await _passagem(p)
 		_guardar(p)
 	while not p.acabou():
@@ -73,7 +74,14 @@ func _plantao(p: Plantao, comecando := true) -> void:
 	var mudancas := Progresso.concluir(p)
 	await _abrir(TelaResumo.new(p, mudancas))
 	if not p.do_dia:
-		await _cena(numero, "depois")
+		await _cena_depois()
+
+
+## A cena que fecha o plantão. Fica pendente no jogo salvo até ser vista.
+func _cena_depois() -> void:
+	await _cena(Progresso.cena_pendente, "depois")
+	Progresso.cena_pendente = 0
+	Progresso.salvar()
 
 
 ## Retoma o plantão salvo. Se um caso saiu do jogo numa atualização, descarta.
@@ -99,7 +107,7 @@ func _cena(numero: int, momento: String) -> void:
 func _passagem(p: Plantao) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = p.semente
-	var perguntas := TelaPassagem.sortear(rng)
+	var perguntas := TelaPassagem.sortear(rng, p.casos)
 	if perguntas.is_empty():
 		return
 	var certas: int = await _abrir(TelaPassagem.new(perguntas))
@@ -108,5 +116,4 @@ func _passagem(p: Plantao) -> void:
 
 
 func _guardar(p: Plantao) -> void:
-	Progresso.em_andamento = p.para_dicionario()
-	Progresso.salvar()
+	Progresso.guardar(p)

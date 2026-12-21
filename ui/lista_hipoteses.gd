@@ -1,9 +1,10 @@
 class_name ListaHipoteses
 extends VBoxContainer
 ## As quatro hipóteses com a barra de quanto as pistas apontam para cada uma.
-## Vira lista de botões quando `perguntar` está ligado.
+## `perguntar` transforma cada linha em botão; `ler` mostra as setas de favorece e afasta.
 
 signal escolheu(id: String)
+signal leu(id: String, sentido: String)
 
 var _linhas: Dictionary = {}
 
@@ -14,6 +15,7 @@ func _init(hipoteses: Array, probabilidades: Dictionary) -> void:
 	for h: Dictionary in hipoteses:
 		var l := LinhaHipotese.new(h.nome, probabilidades[h.id])
 		l.pressed.connect(func() -> void: escolheu.emit(h.id))
+		l.leu.connect(func(sentido: String) -> void: leu.emit(h.id, sentido))
 		_linhas[h.id] = l
 		add_child(l)
 
@@ -21,7 +23,14 @@ func _init(hipoteses: Array, probabilidades: Dictionary) -> void:
 func perguntar(ligado: bool) -> void:
 	for l: LinhaHipotese in _linhas.values():
 		l.interativa = ligado and not l.riscada
+		l.lendo = false
 		l.marca = ""
+
+
+func ler(ligado: bool) -> void:
+	perguntar(false)
+	for l: LinhaHipotese in _linhas.values():
+		l.lendo = ligado and not l.riscada
 
 
 func animar(probabilidades: Dictionary) -> void:

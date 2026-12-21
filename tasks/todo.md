@@ -14,47 +14,48 @@ Plano, motivos e riscos em `tasks/plan.md`. A ordem é a de execução.
 ---
 
 ## Fase 1: vencer precisa exigir medicina
-Hoje dá para acertar 95% abrindo tudo e apostando Certeza, sem saber nada. Todo o resto se apoia nisto.
+Antes dava para acertar 95% abrindo tudo e apostando Certeza, sem saber nada. Todo o resto se apoia nisto.
 
-- [ ] **1.1 Simulador de estratégias no repositório** (P)
+- [x] **1.1 Simulador de estratégias no repositório** (P)
   - **Pronto:** `ferramentas/simular.gd` joga 3.000 plantões por estratégia e imprime acerto, pontos e fôlegos; tem pelo menos "sem ler", "sempre Certeza", "calibrado" e "caso decorado".
   - **Conferir:** reproduz os 95 a 96% de hoje. **Depende de:** nada. **Arquivos:** `ferramentas/simular.gd`
-- [ ] **1.2 Ações mais escassas, sobra mais valiosa** (P)
+- [x] **1.2 Ações mais escassas, sobra mais valiosa** (P)
   - **Pronto:** no simulador, quem só abre tudo acerta 82% ou menos; o calibrado pontua mais que o "sempre Certeza"; ação que sobra vale cerca de 40 pontos.
   - **Conferir:** simulador com −2 e −3 ações. **Depende de:** 1.1. **Arquivos:** `nucleo/atendimento.gd`, testes
-- [ ] **1.3 Ler errado não move a barra, e o sentido é escolha do jogador** (M)
-  - **Pronto:** o jogador escolhe a hipótese e se a pista favorece ou afasta; o jogo não entrega o sentido antes; leitura errada explica o porquê e deixa a barra onde estava.
+- [x] **1.3 Ler errado não move a barra, e o sentido é escolha do jogador** (M)
+  - **Pronto:** o jogador escolhe a hipótese e se a pista favorece ou afasta; o jogo não entrega o sentido antes; leitura errada deixa a barra onde estava.
+  - **Mudou:** o porquê do erro só aparece no desfecho. Explicado na hora, bastava seguir a dica e acertar 96%.
   - **Conferir:** simulador "sem ler" cai abaixo de 60%. **Depende de:** 1.2. **Arquivos:** `nucleo/atendimento.gd`, `telas/tela_atendimento.gd`, `ui/linha_hipotese.gd`, testes
-- [ ] **1.4 A barra do começo para de dar dica** (P)
+- [x] **1.4 A barra do começo para de dar dica** (P)
   - **Pronto:** hoje a maior barra inicial nunca é a certa; depois, não dá para ganhar apostando a favor nem contra ela.
   - **Conferir:** duas estratégias novas no simulador. **Depende de:** 1.1. **Arquivos:** `nucleo/atendimento.gd`, testes
-- [ ] **1.5 Condutas do mesmo tamanho: regra e casos 1 a 4** (M)
+- [x] **1.5 Condutas do mesmo tamanho: regra e casos 1 a 4** (M)
   - **Pronto:** o validador reprova caso em que a conduta ideal é a mais longa ou passa de 20% da média; os 4 primeiros casos passam; a regra só avisa nos outros. **Depende de:** nada. **Arquivos:** `nucleo/validador.gd`, 4 casos
-- [ ] **1.6 Condutas do mesmo tamanho: casos 5 a 7** (M)
+- [x] **1.6 Condutas do mesmo tamanho: casos 5 a 7** (M)
   - **Pronto:** 3 casos reescritos sem mudar a conduta. **Depende de:** 1.5
-- [ ] **1.7 Condutas do mesmo tamanho: casos 8 a 10** (M)
+- [x] **1.7 Condutas do mesmo tamanho: casos 8 a 10** (M)
   - **Pronto:** 3 casos reescritos e o validador passa a reprovar em vez de avisar. **Depende de:** 1.6
 
 **Checkpoint A**
-- [ ] Simulador: sem medicina abaixo de 60%; jogador calibrado na frente
+- [x] Simulador: sem ler 25%, lendo ao acaso 50%; calibrado na frente para quem lê 70% (1.757 contra 1.658) e empatado para quem lê 85%
 - [ ] [Você] Jogar 2 plantões e dizer se a aposta dá frio na barriga
 
-- [ ] **1.8 Cada plantão sorteia 6 pistas do caso** (M)
+- [x] **1.8 Cada plantão sorteia 6 pistas do caso** (M)
   - **Pronto:** o mesmo caso aparece com pistas diferentes; todo sorteio deixa um caminho que passa de 80% na hipótese certa; a mesma semente dá o mesmo sorteio.
   - **Conferir:** teste com 200 sementes por caso. **Depende de:** 1.3. **Arquivos:** `nucleo/atendimento.gd`, `nucleo/plantao.gd`, `nucleo/validador.gd`, testes
-- [ ] **1.9 A passagem não entrega a noite** (P)
+- [x] **1.9 A passagem não entrega a noite** (P)
   - **Pronto:** nenhuma pergunta é sobre doença que cai no plantão daquele dia. **Depende de:** nada. **Arquivos:** `telas/tela_passagem.gd`, `telas/jogo.gd`, testes
-- [ ] **1.10 O paciente que volta** (P)
+- [x] **1.10 O paciente que volta** (P)
   - **Pronto:** erro com Certeza reaparece em 1, 3 e 7 dias mesmo que o jogador acerte no meio; domínio só sobe em doença nova ou vencida (hoje dá para ir a 5 em um dia); acertar a pergunta da passagem não adia mais o paciente.
   - **Conferir:** teste com calendário simulado de 10 dias. **Depende de:** nada. **Arquivos:** `nucleo/caderno.gd`, `autoload/progresso.gd`, testes
-- [ ] **1.11 Aposta feita é aposta feita** (M)
+- [x] **1.11 Aposta feita é aposta feita** (M)
   - **Pronto:** sair e voltar mantém pistas lidas e aposta, no plantão comum e no do dia; plantão salvo incompleto é descartado sem travar o "Continuar". **Depende de:** 1.3. **Arquivos:** `nucleo/atendimento.gd`, `nucleo/plantao.gd`, `telas/jogo.gd`, `telas/tela_atendimento.gd`, testes
-- [ ] **1.12 Jogo salvo à prova de queda** (P)
+- [x] **1.12 Jogo salvo à prova de queda** (P)
   - **Pronto:** arquivo cortado no meio recupera a cópia anterior; a cena "depois" não se perde se o app fechar no resumo. **Conferir:** teste que corta o arquivo em 5 pontos. **Depende de:** nada. **Arquivos:** `autoload/progresso.gd`, `telas/jogo.gd`, testes
-- [ ] **1.13 Mexer no relógio não rende** (P)
+- [x] **1.13 Mexer no relógio não rende** (P)
   - **Pronto:** voltar a data não aumenta a sequência, não libera outro paciente do dia nem paga bolsa. Adiantar é aceito: sem servidor nem prêmio, só engana quem faz. **Depende de:** nada. **Arquivos:** `nucleo/calendario.gd`, `autoload/progresso.gd`, testes
 
-**Checkpoint B:** testes e simulador passam; regras novas escritas no `docs/GDD.md`.
+**Checkpoint B:** ✔ testes (34) e simulador passam; regras novas escritas no `docs/GDD.md`.
 
 ---
 

@@ -12,7 +12,8 @@ static func hoje() -> int:
 	return floori((Time.get_unix_time_from_system() + fuso) / DIA)
 
 
+## Data igual ou anterior à última jogada não soma: voltar o relógio não rende.
 static func nova_sequencia(sequencia: int, ultimo_dia: int, dia: int) -> int:
 	if sequencia == 0 or dia - ultimo_dia > FOLGA:
 		return 1
-	return sequencia if dia == ultimo_dia else sequencia + 1
+	return sequencia if dia <= ultimo_dia else sequencia + 1

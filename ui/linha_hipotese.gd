@@ -1,7 +1,11 @@
 class_name LinhaHipotese
 extends Button
-## Uma hipótese: nome sobre a barra de probabilidade.
+## Uma hipótese: nome sobre a barra de probabilidade. Ao fechar o diagnóstico, a linha
+## toda é um botão; ao ler uma pista, ela mostra "favorece" e "afasta".
 
+signal leu(sentido: String)
+
+const SENTIDOS := {"favorece": ["sobe", Tema.VERDE], "afasta": ["desce", Tema.CORAL]}
 const TEXTO_NIVEL := ["quase descartada", "pouco provável", "possível", "provável", "muito provável"]
 
 var interativa := false:
@@ -9,6 +13,11 @@ var interativa := false:
 		interativa = v
 		disabled = not v
 		queue_redraw()
+var lendo := false:
+	set(v):
+		lendo = v
+		_setas.visible = v
+		_rotulo.offset_right = -(Tema.ALVO * 2 + 14) if v else -40.0
 var marca := "":
 	set(v):
 		marca = v
@@ -24,6 +33,7 @@ var _valor := 0.0
 var _nome := ""
 var _rotulo: Label
 var _icone: Icone
+var _setas: HBoxContainer
 
 
 func _init(nome: String, valor: float) -> void:
@@ -47,8 +57,30 @@ func _init(nome: String, valor: float) -> void:
 	_icone.offset_top = -11
 	_icone.offset_bottom = 11
 	add_child(_icone)
+	_setas = Tema.linha(4)
+	_setas.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	_setas.offset_left = -(Tema.ALVO * 2 + 4)
+	_setas.visible = false
+	for sentido: String in SENTIDOS:
+		_setas.add_child(_seta(sentido))
+	add_child(_setas)
 	disabled = true
 	_descrever()
+
+
+func _seta(sentido: String) -> Button:
+	var b := Button.new()
+	var cor: Color = SENTIDOS[sentido][1]
+	b.accessibility_name = "%s %s" % [sentido.capitalize(), _nome]
+	b.custom_minimum_size = Vector2(Tema.ALVO, Tema.ALVO)
+	b.set_meta("som", "")
+	for estado: String in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(estado, Tema.caixa(Color(cor, 0.4 if estado == "pressed" else 0.16), 12, cor, 2))
+	var i := Icone.criar(SENTIDOS[sentido][0], 22, cor)
+	i.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 11)
+	b.add_child(i)
+	b.pressed.connect(func() -> void: leu.emit(sentido))
+	return b
 
 
 func ir_para(valor: float) -> void:

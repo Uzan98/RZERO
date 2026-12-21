@@ -11,10 +11,10 @@ var _certas := 0
 var _folha: Folha
 
 
-## Perguntas das doenças vencidas no caderno; vazio se não há o que revisar.
-static func sortear(rng: RandomNumberGenerator) -> Array[Dictionary]:
+## Perguntas de doenças já vistas que não caem hoje; vazio se não há o que revisar.
+static func sortear(rng: RandomNumberGenerator, casos_de_hoje: Array[String]) -> Array[Dictionary]:
 	var saida: Array[Dictionary] = []
-	for id in Progresso.caderno.vencidas(Calendario.hoje()).slice(0, MAXIMO):
+	for id in Progresso.caderno.para_perguntar(Calendario.hoje(), casos_de_hoje).slice(0, MAXIMO):
 		var caso := Conteudo.caso(id)
 		if not caso.is_empty():
 			var q: Dictionary = caso.relampago[rng.randi() % caso.relampago.size()].duplicate()

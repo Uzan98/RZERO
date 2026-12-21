@@ -1,7 +1,8 @@
 extends Control
 ## Joga o jogo de verdade por toques nos botões e tira capturas:
 ##   xvfb-run -a godot --path . --audio-driver Dummy --fixed-fps 20 --resolution 390x844 \
-##     res://testes/partida.tscn -- <pasta> [iphone] [texto 0-3] [ate=N] [erra] [veterano] [semente=N]
+##     res://testes/partida.tscn -- <pasta> [iphone] [texto 0-3] [ate=N] [erra] [veterano] [retoma] [semente=N]
+## "retoma" sai no meio de cada paciente (na leitura e depois da aposta) e continua.
 ## Falha se um botão visível for menor que o alvo mínimo, se algo sair da tela
 ## ou se a partida travar.
 
@@ -9,6 +10,9 @@ const PASSOS_MAXIMOS := 400
 
 var _pasta := ""
 var _erra := false
+var _retoma := false
+var _pausas: Dictionary = {}
+var _volta := ""
 var _ate := 99
 var _foto := 0
 var _vistas: Dictionary = {}
@@ -28,6 +32,8 @@ func _ready() -> void:
 			Tema.seguras_simuladas = Vector4(0, 59, 0, 34)
 		elif a == "veterano":
 			_envelhecer()
+		elif a == "retoma":
+			_retoma = true
 		elif a == "erra":
 			_erra = true
 		elif a.begins_with("semente="):
@@ -63,6 +69,8 @@ func _jogar() -> void:
 	for passo in PASSOS_MAXIMOS:
 		await _assentar()
 		await _conferir()
+		if _retoma and _jogo.tela is TelaInicio:
+			Progresso.em_andamento = JSON.parse_string(JSON.stringify(Progresso.em_andamento))
 		if _jogo.tela is TelaInicio and Progresso.plantoes >= _ate:
 			await _visitar_menus()
 			return
@@ -72,7 +80,7 @@ func _jogar() -> void:
 			await _conferir()
 			b = _decidir()
 		if b == null:
-			_problemas.append("sem botão para tocar em " + _onde())
+			_problemas.append("sem botão para tocar em %s; na tela: %s" % [_onde(), _botoes().map(func(x: BaseButton) -> String: return x.accessibility_name)])
 			return
 		_tocar(b)
 	_problemas.append("a partida não terminou")
@@ -114,20 +122,32 @@ func _decidir() -> BaseButton:
 
 func _decidir_atendimento(t: TelaAtendimento) -> BaseButton:
 	var at: Atendimento = t._at
+	var ponto := "paciente %d, lidas %s, aposta %s" % [t._plantao.indice, at.lidas, at.aposta]
+	if _volta != "":
+		if _volta != ponto:
+			_anotar("saiu em '%s' e voltou em '%s'" % [_volta, ponto])
+		_volta = ""
+	if _retoma and not _pausas.has(ponto) and (not at.pendente.is_empty() or _botao("E agora, a conduta")):
+		_pausas[ponto] = true
+		_volta = ponto
+		return _botao("Pausar plantão")
 	for nome: String in ["Atender", "Continuar", "E agora, a conduta", "O que aconteceu depois", "Próximo", "Fechar o plantão"]:
 		if _botao(nome):
 			return _botao(nome)
 	if not at.pendente.is_empty():
-		var alvos: Array = at.pendente.leitura.alvos
-		if alvos.is_empty() or (_erra and at.lidas.size() % 2 == 0):
+		if _erra and at.lidas.size() % 2 == 0:
 			return _botao("Não muda nada")
-		return t._lista._linhas[alvos[0]]
+		for h: Dictionary in at.caso.hipoteses:
+			for sentido: String in LinhaHipotese.SENTIDOS:
+				if at.leitura_vale(h.id, sentido):
+					return _botao("%s %s" % [sentido.capitalize(), h.nome])
+		return _botao("Não muda nada")
 	if _botao("Quanta") or _comeca("Palpite"):
 		return _comeca("Certeza" if at.probabilidades()[at.caso.diagnostico] > 0.8 else "Provável")
 	if _botao("Buscar mais pistas") or (_lista_ligada(t) and not _botao("Fechar diagnóstico")):
 		var chute: String = at.caso.hipoteses.filter(func(h: Dictionary) -> bool: return (h.id != at.caso.diagnostico) == _erra)[0].id
 		return t._lista._linhas[chute]
-	var pistas: Array = at.caso.pistas.filter(at.pode_pedir)
+	var pistas: Array = at.pistas.filter(at.pode_pedir)
 	if _botao("Fechar diagnóstico"):
 		if at.lidas.size() >= 4 or pistas.is_empty():
 			return _botao("Fechar diagnóstico")

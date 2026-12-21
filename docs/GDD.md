@@ -13,14 +13,20 @@ O nome vem daí: R1 é quem entrou na residência. R0 é você.
 
 1. **Raciocinar é a diversão.** Nenhuma recompensa vem de tocar por tocar; toda emoção sai de uma decisão clínica.
 2. **Medicina correta.** Toda conduta tem referência e revisão humana antes de ir para a loja.
-3. **Errar com convicção é o melhor professor.** O erro dói na partida, explica na hora e volta dias depois para você acertar.
+3. **Errar com convicção é o melhor professor.** O erro dói na partida, explica no desfecho e volta dias depois para você acertar.
 4. **O plantão acaba.** O jogo tem ponto de parada natural e respeita quem fecha o app.
 
 ## 2. O laço de jogo
 
 ### A cada 10 segundos: a leitura
-Você escolhe uma pista (perguntar, examinar, pedir exame). O achado aparece e o jogo pergunta: **isso favorece ou afasta qual hipótese?**
-Você toca na hipótese. A resposta vem na hora: a barra se move, o combo sobe ou zera e uma frase explica por quê.
+Você escolhe uma pista (perguntar, examinar, pedir exame). O achado aparece e você diz **o que ele muda**: seta para cima (favorece) ou para baixo (afasta) em uma hipótese, ou "não muda nada".
+
+- **Só leitura certa move a barra.** Ela soma pontos e combo e mostra o porquê.
+- **Leitura errada zera o combo e não conta qual era a certa.** A explicação fica para o desfecho, em "O que passou batido". Quando o jogo explicava na hora, bastava seguir a dica: 96% de acerto sem saber medicina.
+- Vale qualquer leitura que o achado sustente, não só a principal.
+- As quatro barras começam iguais. Uma hipótese já riscada sai da conta.
+
+Cada noite sorteia **6 pistas** das 8 a 10 do caso, sempre com um caminho que leva a certa a mais de 80%. São **3 a 5 ações** por paciente: não dá para abrir tudo.
 
 ### A cada 1 a 2 minutos: a aposta
 Com poucas ações e o paciente piorando no monitor, você decide quando parar de procurar. Aí fecha o diagnóstico escolhendo **quanta certeza tem**:
@@ -32,7 +38,12 @@ Com poucas ações e o paciente piorando no monitor, você decide quando parar d
 | Certeza | 300 | −3 fôlegos |
 
 Os valores foram calibrados para premiar quem conhece a própria incerteza. "Provável" compensa a partir de uns 67% de chance de acerto; "Certeza", a partir de uns 80%.
-Depois vem a **conduta**: ideal, aceitável ou perigosa.
+Cada ação que sobra vale 40 pontos quando o diagnóstico está certo.
+Depois vem a **conduta**: ideal, aceitável ou perigosa. O tamanho do texto não entrega a resposta (o validador confere).
+
+Sair no meio não desfaz nada: pistas, leituras e aposta voltam como estavam.
+
+**Conferido em `ferramentas/simular.gd`** (1.000 plantões por estratégia): quem não lê acerta 25%; quem lê ao acaso, 50%; quem lê bem 70% das vezes, 88%. Para esse jogador, apostar conforme a barra rende mais que cravar Certeza sempre (1.757 contra 1.658 pontos) e termina 93% dos plantões, contra 58%. Para quem lê 85%, os dois empatam.
 
 ### A cada paciente: a melhoria
 Entre um paciente e outro, escolha 1 de 3 melhorias (comum, rara ou lendária). Elas se combinam e fazem cada plantão ser diferente.
@@ -41,7 +52,7 @@ Entre um paciente e outro, escolha 1 de 3 melhorias (comum, rara ou lendária). 
 Quatro pacientes e um **caso-chefe**. No fim: resumo, uma cena da história e as doenças novas no **caderno**.
 
 ### Entre plantões: a passagem de plantão
-A preceptora faz até 3 perguntas rápidas sobre doenças que você já viu e que estão vencendo na repetição espaçada. Acertar dá vantagem no plantão. É a revisão, disfarçada de história.
+A preceptora faz até 3 perguntas rápidas sobre doenças que você já viu e que estão vencendo na repetição espaçada, nunca sobre uma que cai naquela noite. Acertar dá vantagem no plantão. É a revisão, disfarçada de história.
 
 ## 3. Por que prende e por que ensina
 
@@ -51,7 +62,7 @@ O sistema de recompensa responde menos ao prêmio e mais à **diferença entre o
 |---|---|---|
 | Ler cada pista antes da explicação | Microaposta a cada 10 s | Recuperação ativa em vez de releitura |
 | Aposta de certeza | Tensão e revelação | Calibração; erro dito com confiança tende a ser mais bem corrigido |
-| Resposta imediata com o porquê | Combo, som, vibração | Correção enquanto o raciocínio está fresco |
+| Certo ou errado na hora, porquê do erro no desfecho | Combo, som, vibração | O erro é explicado com o caso inteiro à vista |
 | Paciente que volta | "Dessa vez eu pego" | Repetição espaçada |
 | Melhorias aleatórias | Surpresa e construção | Convida a jogar de novo, com casos em outra ordem |
 | Caso-chefe | Pico de dificuldade | Integra o que foi visto na noite |
@@ -85,7 +96,7 @@ O tema é o mesmo da mecânica: **a distância entre certeza e verdade.**
 
 - **Fôlego (5):** a vida do plantão. Zerou, a preceptora assume e o plantão acaba com o resumo. O XP e o caderno ficam.
 - **XP e título:** Interno perdido → Interno → Interno de confiança → Doutorando → Formado → R1.
-- **Caderno:** cada doença tem domínio de 0 a 5. Acertar com certeza sobe mais rápido; errar traz de volta amanhã. Intervalos: 1, 3, 7, 16 e 35 dias.
+- **Caderno:** cada doença tem domínio de 0 a 5. Acertar com certeza sobe mais rápido, mas só sobe em doença nova ou vencida. Intervalos: 1, 3, 7, 16 e 35 dias. Errar com Certeza traz o paciente de volta em 1, 3 e 7 dias, mesmo que você acerte no meio. Acertar a pergunta da passagem não adia o paciente.
 - **Plantão do dia:** mesma sequência para todo mundo, resultado compartilhável em texto.
 
 ## 6. Arte, som e interface
