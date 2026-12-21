@@ -28,7 +28,7 @@
     "fr": 0,
     "tax": 0
   },
-  "acoes": 5,
+  "acoes": 3,
   "hipoteses": [
     {
       "id": "avc",
@@ -232,27 +232,27 @@
   "condutas": [
     {
       "id": "alta",
-      "texto": "Glicose na veia e alta com a neta assim que ela acordar",
+      "texto": "Glicose hipertônica na veia e alta com a neta assim que ela acordar",
       "qualidade": "perigosa",
       "porque": "A glicose dura minutos e a glibenclamida, um dia ou mais. Ela cairia de novo à noite, dormindo."
     },
     {
       "id": "suco",
-      "texto": "Suco com açúcar na boca, já que ela está de olhos abertos",
+      "texto": "Suco com açúcar na boca, já que ela está de olhos abertos, e observar",
       "qualidade": "perigosa",
       "porque": "Confusa e com a fala enrolada, ela pode mandar o suco para o pulmão. Via oral é para quem está lúcido e engole bem."
     },
     {
       "id": "glucagon",
-      "texto": "Glucagon intramuscular e internação para vigiar a glicemia",
+      "texto": "Glucagon intramuscular e internação para vigiar a glicemia de hora em hora",
       "qualidade": "aceitavel",
       "porque": "Serve se não houver veia. Demora mais, falha em quem comeu pouco e, na sulfonilureia, pode estimular mais insulina: a glicemia cai de novo."
     },
     {
       "id": "glicose-interna",
-      "texto": "Glicose hipertônica na veia, repetir glicemia em 15 min, internar e suspender a glibenclamida",
+      "texto": "Glicose hipertônica na veia, internar e suspender a glibenclamida",
       "qualidade": "ideal",
-      "porque": "Corrige na hora e vigia a recaída. Com rim ruim e sulfonilureia, a glicemia pode cair de novo por mais de 24 horas."
+      "porque": "Corrige na hora e vigia a recaída: repita a glicemia em 15 minutos. Com rim ruim e sulfonilureia, ela pode cair de novo por mais de 24 horas."
     }
   ],
   "desfecho": {

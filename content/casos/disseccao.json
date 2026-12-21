@@ -28,7 +28,7 @@
     "fr": 1,
     "tax": 0
   },
-  "acoes": 7,
+  "acoes": 5,
   "hipoteses": [
     {
       "id": "iam",
@@ -240,7 +240,7 @@
   "condutas": [
     {
       "id": "vasodilatador",
-      "texto": "Nitroprussiato sozinho para baixar a pressão depressa",
+      "texto": "Nitroprussiato na veia, sem outro remédio, para baixar a pressão depressa",
       "qualidade": "perigosa",
       "porque": "Sem betabloqueador antes, o coração acelera e bate com mais força contra a parede rasgada. Primeiro a frequência, depois a pressão."
     },
@@ -258,9 +258,9 @@
     },
     {
       "id": "cirurgia",
-      "texto": "Sem AAS nem heparina: morfina, betabloqueador na veia e transferência já para cirurgia cardíaca",
+      "texto": "Morfina, betabloqueador na veia e transferência já para cirurgia cardíaca",
       "qualidade": "ideal",
-      "porque": "Alivia a dor, reduz a força sobre a parede e leva a quem resolve. Meta: FC de 60 a 80 e sistólica abaixo de 120. Com a válvula vazando, use droga de ação curta e titule devagar."
+      "porque": "Sem AAS nem heparina. Alivia a dor, reduz a força sobre a parede e leva a quem resolve. Meta: FC de 60 a 80 e sistólica abaixo de 120. Com a válvula vazando, use droga de ação curta e titule devagar."
     }
   ],
   "desfecho": {

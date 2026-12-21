@@ -28,7 +28,7 @@
     "fr": 1,
     "tax": 0
   },
-  "acoes": 7,
+  "acoes": 5,
   "hipoteses": [
     {
       "id": "demencia",
@@ -242,19 +242,19 @@
     },
     {
       "id": "pacote",
-      "texto": "Culturas, antibiótico na 1ª hora, 30 mL/kg de soro reavaliando e drenar a bexiga já",
+      "texto": "Culturas, antibiótico na primeira hora, soro e drenar a bexiga agora",
       "qualidade": "ideal",
-      "porque": "Ataca a infecção, a circulação e a urina presa ao mesmo tempo. Se a pressão média ficar abaixo de 60 a 65, comece noradrenalina, até em veia periférica."
+      "porque": "Ataca a infecção, a circulação e a urina presa ao mesmo tempo. Soro: 30 mL/kg, reavaliando. Se a pressão média ficar abaixo de 60 a 65, comece noradrenalina, até em veia periférica."
     },
     {
       "id": "sem-drenar",
-      "texto": "Culturas, antibiótico e soro agora, sonda só depois da avaliação do urologista",
+      "texto": "Culturas, antibiótico e soro agora, sonda só depois do urologista",
       "qualidade": "aceitavel",
       "porque": "O começo está certo. Mas antibiótico chega mal à urina represada, e a drenagem não devia esperar."
     },
     {
       "id": "esperar-cultura",
-      "texto": "Colher urocultura e esperar o resultado para acertar o antibiótico",
+      "texto": "Colher urocultura e esperar o resultado para acertar o antibiótico de vez",
       "qualidade": "perigosa",
       "porque": "A cultura leva dias e o choque mata em horas. Comece com um de amplo espectro e ajuste depois."
     }

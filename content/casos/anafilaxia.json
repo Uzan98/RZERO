@@ -28,7 +28,7 @@
     "fr": 1,
     "tax": 0
   },
-  "acoes": 5,
+  "acoes": 3,
   "hipoteses": [
     {
       "id": "urticaria",
@@ -204,25 +204,25 @@
   "condutas": [
     {
       "id": "corticoide",
-      "texto": "Anti-histamínico e corticoide na veia; adrenalina só se ela piorar",
+      "texto": "Anti-histamínico e corticoide na veia agora; adrenalina só se ela piorar",
       "qualidade": "perigosa",
       "porque": "Anti-histamínico alivia coceira e corticoide demora horas. Nenhum abre laringe nem sobe pressão. Atrasar a adrenalina mata."
     },
     {
       "id": "braco",
-      "texto": "Adrenalina 0,5 mg intramuscular no braço, oxigênio e corticoide",
+      "texto": "Adrenalina 0,5 mg intramuscular no braço, oxigênio, corticoide e observação",
       "qualidade": "aceitavel",
       "porque": "A droga está certa. Mas do músculo da coxa ela chega ao sangue mais rápido, e faltou o soro para a pressão."
     },
     {
       "id": "coxa",
-      "texto": "Adrenalina 0,5 mg IM na lateral da coxa, deitar, oxigênio e soro; repetir em 5 min se preciso",
+      "texto": "Adrenalina 0,5 mg intramuscular na coxa, deitar, oxigênio e soro na veia",
       "qualidade": "ideal",
-      "porque": "Fecha os vasos, abre os brônquios e desincha a laringe. É a primeira droga. Se a falta de ar piorar deitada, deixe-a sentada, sem levantar."
+      "porque": "Na lateral da coxa, fecha os vasos, abre os brônquios e desincha a laringe. Sem melhora em 5 minutos, repita. Se a falta de ar piorar deitada, deixe-a sentada, sem levantar."
     },
     {
       "id": "bolus-ev",
-      "texto": "Adrenalina 0,5 mg direto na veia, em bolus, para agir mais rápido",
+      "texto": "Adrenalina 0,5 mg em bolus na veia, oxigênio e soro, para agir mais rápido",
       "qualidade": "perigosa",
       "porque": "Com pulso, essa dose em bolus na veia pode causar arritmia e infarto. Na veia, só diluída, em bomba e com monitor."
     }

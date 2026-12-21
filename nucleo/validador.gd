@@ -23,7 +23,7 @@ static func caso(c: Dictionary) -> Array[String]:
 		return e
 	for s: String in SINAIS:
 		_exigir(e, c.sinais.has(s), "falta o sinal '%s'" % s)
-	_exigir(e, c.acoes >= 5 and c.acoes <= 7, "acoes fora de 5 a 7")
+	_exigir(e, c.acoes >= 3 and c.acoes <= 5, "acoes fora de 3 a 5")
 	_exigir(e, c.dificuldade >= 1 and c.dificuldade <= 3, "dificuldade fora de 1 a 3")
 	_texto(e, "queixa", c.paciente.queixa, 140)
 
@@ -47,6 +47,7 @@ static func caso(c: Dictionary) -> Array[String]:
 		and qualidades.count("perigosa") == 2, "condutas: 1 ideal, 1 aceitável e 2 perigosas")
 	for k: Dictionary in c.condutas:
 		_texto(e, "conduta " + k.id, k.texto, 110)
+	_tamanho_das_condutas(e, c.condutas)
 
 	_exigir(e, c.relampago.size() == 2, "precisa de 2 perguntas relâmpago")
 	for q: Dictionary in c.relampago:
@@ -57,6 +58,24 @@ static func caso(c: Dictionary) -> Array[String]:
 	_exigir(e, c.revisao.status in ["rascunho", "aprovado"], "status de revisão inválido")
 	_exigir(e, c.revisao.status == "rascunho" or c.revisao.revisor != "", "aprovado sem revisor")
 	return e
+
+
+## O tamanho do texto não pode entregar a resposta: a ideal não é a mais longa
+## nem foge mais de 20% da média das outras.
+static func _tamanho_das_condutas(e: Array[String], condutas: Array) -> void:
+	var ideal := 0
+	var maior := 0
+	var soma := 0
+	for k: Dictionary in condutas:
+		var n: int = k.texto.length()
+		if k.qualidade == "ideal":
+			ideal = n
+		else:
+			maior = maxi(maior, n)
+			soma += n
+	_exigir(e, ideal < maior, "a conduta ideal é a mais longa (%d caracteres)" % ideal)
+	var media := soma / 3.0
+	_exigir(e, absf(ideal - media) <= media * 0.2, "a conduta ideal foge do tamanho das outras (%d contra %d)" % [ideal, media])
 
 
 static func _pista(e: Array[String], p: Dictionary, hipoteses: Array) -> void:

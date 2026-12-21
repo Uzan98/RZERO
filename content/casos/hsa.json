@@ -28,7 +28,7 @@
     "fr": 0,
     "tax": 0
   },
-  "acoes": 6,
+  "acoes": 4,
   "hipoteses": [
     {
       "id": "enxaqueca",
@@ -221,25 +221,25 @@
   "condutas": [
     {
       "id": "abaixar-pa",
-      "texto": "Derrubar a pressão para 120×80 em poucos minutos e reavaliar a dor",
+      "texto": "Derrubar a pressão para 120×80 em poucos minutos e só então reavaliar a dor",
       "qualidade": "perigosa",
       "porque": "Com a pressão alta dentro do crânio, a queda brusca tira sangue do cérebro. A redução é gradual, sem hipotensão."
     },
     {
       "id": "transferir-ja",
-      "texto": "Analgesia, controle gradual da PA e transferência já para tomografia, com a neurocirurgia avisada",
+      "texto": "Analgesia, controle gradual da pressão e transferência já para tomografia",
       "qualidade": "ideal",
-      "porque": "Nas primeiras 6 horas a tomografia enxerga quase todo sangramento. O maior risco de romper de novo é no primeiro dia."
+      "porque": "Nas primeiras 6 horas a tomografia enxerga quase todo sangramento. O maior risco de romper de novo é no primeiro dia: avise a neurocirurgia antes de sair."
     },
     {
       "id": "triptano",
-      "texto": "Triptano, quarto escuro e reavaliar em duas horas",
+      "texto": "Triptano, quarto escuro e silencioso, e reavaliar a dor em duas horas",
       "qualidade": "perigosa",
       "porque": "O triptano contrai artérias, e melhorar da dor não descarta sangramento. São duas horas com um aneurisma aberto."
     },
     {
       "id": "so-transferir",
-      "texto": "Transferir para tomografia já, deixando dor e pressão para o outro hospital",
+      "texto": "Transferir para tomografia já, com dor e pressão para o outro hospital",
       "qualidade": "aceitavel",
       "porque": "Acerta o principal, que é a pressa. Mas dor e pressão sem controle na estrada aumentam o risco de novo sangramento."
     }

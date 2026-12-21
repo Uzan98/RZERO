@@ -28,7 +28,7 @@
     "fr": 1,
     "tax": 0
   },
-  "acoes": 6,
+  "acoes": 4,
   "hipoteses": [
     {
       "id": "ansiedade",
@@ -243,19 +243,19 @@
     },
     {
       "id": "heparina",
-      "texto": "Oxigênio, heparina de baixo peso em dose plena já e transferência para angiotomografia",
+      "texto": "Oxigênio, heparina em dose plena já e transferência para angiotomografia",
       "qualidade": "ideal",
-      "porque": "Com probabilidade alta e sem risco de sangramento, a anticoagulação começa antes da imagem. Esperar é dar tempo ao próximo êmbolo."
+      "porque": "Com probabilidade alta e sem risco de sangramento, a heparina de baixo peso começa antes da imagem. Esperar é dar tempo ao próximo êmbolo."
     },
     {
       "id": "trombolise",
-      "texto": "Trombolítico agora, antes que a pressão caia",
+      "texto": "Oxigênio e trombolítico agora, antes que a pressão caia, e transferência já",
       "qualidade": "perigosa",
       "porque": "Trombólise de rotina é para embolia com choque ou hipotensão persistente. Com pressão mantida, o risco de sangrar no cérebro supera o ganho."
     },
     {
       "id": "oral",
-      "texto": "Oxigênio, anticoagulante oral direto e transferência para angiotomografia",
+      "texto": "Oxigênio, anticoagulante oral direto e transferência para tomografia",
       "qualidade": "aceitavel",
       "porque": "Trata a embolia estável. Mas com o ventrículo direito sofrendo, começar com heparina é mais seguro caso ela piore e precise de trombólise."
     }

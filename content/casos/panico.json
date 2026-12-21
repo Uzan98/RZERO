@@ -28,7 +28,7 @@
     "fr": -1,
     "tax": 0
   },
-  "acoes": 6,
+  "acoes": 4,
   "hipoteses": [
     {
       "id": "tep",
@@ -218,13 +218,13 @@
   "condutas": [
     {
       "id": "acolher",
-      "texto": "Afastados arritmia e embolia (D-dímero se FC>100), acolher, respirar junto, alta com retorno e psicoterapia",
+      "texto": "Afastada a embolia, acolher, respirar junto, alta com retorno e terapia",
       "qualidade": "ideal",
-      "porque": "Nomear a crise já trata. A terapia cognitivo-comportamental reduz novas crises, e o retorno decide se entra um antidepressivo."
+      "porque": "Com arritmia e embolia afastadas (D-dímero se a FC passar de 100), nomear a crise já trata. A terapia cognitivo-comportamental reduz novas crises, e o retorno decide se entra um antidepressivo."
     },
     {
       "id": "angiotc",
-      "texto": "Transferir direto para angiotomografia, sem calcular a probabilidade nem pedir D-dímero",
+      "texto": "Transferir para angiotomografia sem calcular a probabilidade de embolia",
       "qualidade": "perigosa",
       "porque": "Com probabilidade baixa, um D-dímero negativo encerra a dúvida. Pular essa etapa traz radiação, contraste e achados que ninguém pediu."
     },
@@ -236,7 +236,7 @@
     },
     {
       "id": "clonazepam",
-      "texto": "Clonazepam todo dia por três meses e alta sem retorno",
+      "texto": "Clonazepam todo dia por três meses, com a receita na mão e alta sem retorno",
       "qualidade": "perigosa",
       "porque": "Cria dependência, atrapalha a memória e não é primeira linha. Terapia e antidepressivo reduzem as crises sem criar dependência."
     }

@@ -28,7 +28,7 @@
     "fr": 1,
     "tax": 0
   },
-  "acoes": 6,
+  "acoes": 4,
   "hipoteses": [
     {
       "id": "iam",
@@ -203,9 +203,9 @@
   "condutas": [
     {
       "id": "reperfusao",
-      "texto": "AAS e clopidogrel, ECG com V3R e V4R, sem nitrato, e trombolítico já se a angioplastia passar de 120 min",
+      "texto": "AAS e clopidogrel, ECG com V4R e trombolítico se a angioplastia demorar",
       "qualidade": "ideal",
-      "porque": "Procura infarto de VD antes de mexer na pré-carga e corre para abrir a artéria. Com trombolítico, o par do AAS é o clopidogrel (300 mg até 75 anos; 75 mg acima), mais enoxaparina."
+      "porque": "Procura infarto de VD (V3R e V4R) antes de pensar em nitrato e corre para abrir a artéria: trombolítico já se a angioplastia passar de 120 minutos. Com ele, o par do AAS é o clopidogrel (300 mg até 75 anos; 75 mg acima), mais enoxaparina."
     },
     {
       "id": "aas-transfere",
@@ -215,13 +215,13 @@
     },
     {
       "id": "nitrato",
-      "texto": "AAS e nitrato sublingual para aliviar a dor",
+      "texto": "AAS, clopidogrel e nitrato sublingual, repetido até a dor no peito passar",
       "qualidade": "perigosa",
       "porque": "Com o VD infartado, o débito depende da pré-carga. O nitrato derruba a pressão que já está em 102."
     },
     {
       "id": "troponina",
-      "texto": "Omeprazol na veia e esperar a troponina para decidir",
+      "texto": "Omeprazol na veia e esperar a troponina para decidir a transferência",
       "qualidade": "perigosa",
       "porque": "Com supra de ST não se espera troponina: ela pode vir normal na primeira hora enquanto o miocárdio morre."
     }

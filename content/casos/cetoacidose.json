@@ -28,7 +28,7 @@
     "fr": 1,
     "tax": 0
   },
-  "acoes": 6,
+  "acoes": 4,
   "hipoteses": [
     {
       "id": "gastroenterite",
@@ -219,9 +219,9 @@
   "condutas": [
     {
       "id": "soro-k-insulina",
-      "texto": "Soro fisiológico, conferir e repor potássio, insulina venosa contínua e buscar o gatilho",
+      "texto": "Soro fisiológico, potássio conferido e insulina venosa contínua",
       "qualidade": "ideal",
-      "porque": "Volume primeiro, potássio conferido, insulina em seguida. Essa ordem evita arritmia e corrige a acidose pela causa."
+      "porque": "Volume primeiro, potássio conferido e reposto, insulina em seguida. Essa ordem evita arritmia e corrige a acidose pela causa. Depois, procure o gatilho."
     },
     {
       "id": "bolus",
@@ -231,13 +231,13 @@
     },
     {
       "id": "bicarbonato",
-      "texto": "Bicarbonato na veia para corrigir o pH de 7,22",
+      "texto": "Soro e bicarbonato na veia para corrigir o pH de 7,22 antes da insulina",
       "qualidade": "perigosa",
       "porque": "Com pH acima de 7,0 não traz benefício e ainda baixa o potássio. Quem corrige a acidose é a insulina com volume."
     },
     {
       "id": "subcutanea",
-      "texto": "Soro, potássio conferido e insulina rápida subcutânea em doses repetidas",
+      "texto": "Soro, potássio conferido e insulina subcutânea em doses repetidas",
       "qualidade": "aceitavel",
       "porque": "Funciona na cetoacidose leve ou moderada sem complicação. Mas ele chegou desidratado e taquicárdico, e a via venosa é mais previsível."
     }

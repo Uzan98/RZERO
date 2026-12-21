@@ -28,7 +28,7 @@
     "fr": 1,
     "tax": 0
   },
-  "acoes": 6,
+  "acoes": 4,
   "hipoteses": [
     {
       "id": "ectopica",
@@ -220,27 +220,27 @@
   "condutas": [
     {
       "id": "transferir",
-      "texto": "Volume, sangue e transferência imediata para a maternidade de referência",
+      "texto": "Volume, sangue e transferência já para a maternidade de referência",
       "qualidade": "aceitavel",
       "porque": "Serve se não houver quem opere aqui. Havendo cirurgião e sala, a estrada só acrescenta sangramento."
     },
     {
       "id": "metotrexato",
-      "texto": "Metotrexato intramuscular e repetir o beta-hCG em 48 horas",
+      "texto": "Metotrexato intramuscular, alta e repetir o beta-hCG em 48 horas",
       "qualidade": "perigosa",
       "porque": "Metotrexato é para ectópica íntegra em paciente estável. Trompa rota com hipotensão é contraindicação absoluta."
     },
     {
       "id": "esperar-us",
-      "texto": "Soro até a pressão normalizar e ultrassom com especialista pela manhã",
+      "texto": "Soro até a pressão normalizar e ultrassom com especialista de manhã cedo",
       "qualidade": "perigosa",
       "porque": "Soro em excesso dilui o sangue e não fecha a trompa. De manhã pode ser tarde."
     },
     {
       "id": "cirurgia",
-      "texto": "Dois acessos calibrosos, tipagem com fator Rh, sangue a caminho e cirurgia agora",
+      "texto": "Dois acessos calibrosos, reserva de sangue e cirurgia agora, aqui mesmo",
       "qualidade": "ideal",
-      "porque": "Quem para o sangramento é a cirurgia. O Rh importa: se ela for negativa, avalie imunoglobulina anti-D conforme o protocolo."
+      "porque": "Quem para o sangramento é a cirurgia. Peça tipagem com fator Rh: se ela for negativa, avalie imunoglobulina anti-D conforme o protocolo."
     }
   ],
   "desfecho": {
